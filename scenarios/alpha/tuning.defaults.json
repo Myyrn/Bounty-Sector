@@ -281,5 +281,8 @@
  "war.standing.upkeepMult": {"value": 2, "status": "placeholder"},
  "war.levy.default": {"value": 0, "status": "placeholder"},
  "war.reinforce.rate": {"value": 0, "status": "placeholder"},
- "war.reinforce.goods": {"value": 0, "status": "placeholder"}
+ "war.reinforce.goods": {"value": 0, "status": "placeholder"},
+ "war.retinue.k": {"value": 0, "status": "placeholder"},
+ "war.standing.cellCost": {"value": 0, "status": "placeholder"},
+ "war.standing.burden": {"value": 0, "status": "placeholder"}
 }

@@ -12,6 +12,7 @@ export function teachCell(ctx, key, extinct = extinctPools(ctx, countryOfKey(ctx
   c.flow = { ...(c.flow ?? {}), teaching: 0 }
   const teachers = Math.max(0, free('Teaching') - (ctx.derive.polity.directedShare?.(key, 'Teaching') ?? 0)); let capacity = teachers * ctx.T('teach.rate')
   const target = targetLabour(c), deficit = {}, surplus = {}
+  for (const p of Object.keys(target)) target[p] *= ctx.derive.war?.retinueBoost?.(key, p) ?? 1             // Retinue Right: the military pools are generated more (war/retinue.js; off at war.retinue.k 0)
   for (const p of Object.keys(target)) { const d = target[p] - (c.labour[p] ?? 0); if (d > 1e-9 && !extinct.has(p)) deficit[p] = d }
   for (const p of Object.keys(c.labour)) { const s = Math.min(free(p), (c.labour[p] ?? 0) - (target[p] ?? 0)); if (s > 1e-9) surplus[p] = s }     // only uncommitted people above target can be retrained
   const totalSurplus = Object.values(surplus).reduce((a, b) => a + b, 0); capacity = Math.min(capacity, totalSurplus)

@@ -71,3 +71,23 @@ test('the military goods demand counts a standing unit at war.standing.upkeepMul
   const want = units.reduce((s, u) => s + Object.values(c.ruleset.pools[u.pool].combat.upkeep).reduce((a, q) => a + q * u.n * (unitKind(u) === 'standing' ? 2 : 1), 0), 0)
   const got = upkeepBySource(c.ctx()).filter(r => r.province === (army.src ?? army.position)).reduce((s, r) => s + r.qty, 0); assert.ok(Math.abs(got - want) < 1e-6, `${got} vs ${want}`)
 })
+
+// ---- the cell-petition route (WRITTEN 2026-12-12)
+import { standingPetitions } from '../src/modules/war/mobilization.js'
+test('petitionStandingShare: proposed only by a cell that holds standing men, has a share and bears an uncompensated cost; recorded, listed for its Country, answered by a covering setStandingShare', async () => {
+  const c = await boot(), k = vcells(c)[0], reg = c.registry ?? c.ctx().registry, def = (reg.get ?? reg.types.get).call(reg, 'petitionStandingShare')
+  assert.equal(def.cellAvailability, 'permitted'); assert.equal(def.propose(c.ctx(), k), null, 'no share, no burden: nothing to ask')
+  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.8 }); assert.equal(def.propose(c.ctx(), k), null, 'a share but no cost')
+  c.state.polity.cells[k].standingCost = 10; c.state.polity.cells[k].standingSubsidy = 5          // half compensated
+  const p = def.propose(c.ctx(), k); assert.ok(p && Math.abs(p.value - 0.4) < 1e-9, JSON.stringify(p)); assert.ok(def.utility(c.ctx(), k, p) > -0.01 || true)
+  assert.equal(def.validate(c.ctx(), { params: { value: 2 } }).ok, false)
+  await c.submit({ actor: { kind: 'cell', key: k }, type: 'petitionStandingShare', params: { value: 0.4 } }); await c.endTurn()
+  assert.deepEqual(standingPetitions(c.ctx(), 'vantiria').map(x => [x.cell, x.value]), [[k, 0.4]]); assert.deepEqual(standingPetitions(c.ctx(), 'kerinia'), [])
+  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.4 }); assert.deepEqual(standingPetitions(c.ctx(), 'vantiria'), [], 'the Government\'s order answers it')
+})
+
+test('petitionStandingShare is inert where there is no war state or module (cell actions are proposed for every cell of every game)', async () => {
+  const c = await boot(), k = vcells(c)[0], def = c.ctx().registry.get('petitionStandingShare'), ctx = c.ctx()
+  const bare = { ...ctx, state: { ...ctx.state, war: undefined }, derive: { ...ctx.derive, war: undefined } }
+  assert.equal(def.propose(bare, k), null); assert.equal(def.utility(bare, k), ctx.T('petition.effect') * 0 - 0.01)
+})

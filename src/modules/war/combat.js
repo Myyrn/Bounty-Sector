@@ -1,4 +1,5 @@
 // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
+import { armorMitigation } from './armor.js'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
 const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
 const tag = (ctx, u) => stat(ctx, u).tags[0]
@@ -9,8 +10,8 @@ export function power(ctx, u, army, terrain, kind) {
   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
   return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army).atk }
 const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army).def)
-function hit(ctx, u, dmg, army, log) {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
-  const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army)); if (loss <= 0) return 0
+function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
+  const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
   u.n -= loss; const killed = loss * (1 - ctx.T('war.wounded.share')), wounded = loss - killed
   if (wounded > 0) (u.wounded ??= []).push({ n: wounded, returnTurn: ctx.state.meta.turn + ctx.T('war.wounded.delay') })
   const cell = ctx.state.polity.cells[u.originCell]
@@ -29,10 +30,10 @@ export function fight(ctx, A, D, province) {
     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
     const harass = u => (ranged(u) ? 1 : ctx.ruleset.war.harassVsMelee)
     const sa = power(ctx, a, A, terrain, 'ranged') * flankA * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flankD * harass(a)
-    hit(ctx, d, sa, D, log); hit(ctx, a, sd, A, log)
+    hit(ctx, d, sa, D, log, a, 'ranged'); hit(ctx, a, sd, A, log, d, 'ranged')
     // 2. melee (charge/reach interaction table)
     const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a)
-    hit(ctx, d, ma, D, log); hit(ctx, a, md, A, log) }
+    hit(ctx, d, ma, D, log, a, 'melee'); hit(ctx, a, md, A, log, d, 'melee') }
   // 3. rout
   const score = { A: sum(la.map(u => u.n * u.cohesion)), D: sum(ld.map(u => u.n * u.cohesion)) }, winner = score.A > score.D ? 'A' : 'D'
   const [W, L, lw, ll] = winner === 'A' ? [A, D, la, ld] : [D, A, ld, la]

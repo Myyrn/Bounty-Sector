@@ -2,13 +2,14 @@
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { fight } from './combat.js'
 import { upkeepMult } from './kinds.js'
+import { armorSpeedPenalty } from './armor.js'
 import { stepReinforcement } from './reinforce.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
 export const atWar = (ctx, a, b) => W(ctx).wars.some(w => w.active && ((w.a === a && w.b === b) || (w.a === b && w.b === a)))
 export const armyStrength = (ctx, army) => sum(army.units.map(id => W(ctx).units[id].n))
-const speedOf = (ctx, army) => Math.min(...army.units.map(id => ctx.ruleset.pools[W(ctx).units[id].pool].combat.speed))
+const speedOf = (ctx, army) => Math.min(...army.units.map(id => { const u = W(ctx).units[id]; return ctx.ruleset.pools[u.pool].combat.speed * (1 - armorSpeedPenalty(ctx, u)) }))
 const enemyArmies = (ctx, army, p) => Object.values(W(ctx).armies).filter(o => o.owner !== army.owner && o.position === p && atWar(ctx, army.owner, o.owner) && armyStrength(ctx, o) > 0)
 
 function moveArmies(ctx) {

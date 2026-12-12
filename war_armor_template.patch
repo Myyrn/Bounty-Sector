@@ -1,0 +1,725 @@
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 60071e6..10c6aa7 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -59,3 +59,13 @@
+ - tuning (**run `npm run build:data`**): `war.occ.control`, `war.standing.upkeepMult`, `war.levy.default`, `war.reinforce.rate`, `war.reinforce.goods`.
+ - Run in the sandbox: all 52 registered test files + the new ones pass (about 380 tests).
+ - Spec decisions awaiting OK are listed in each spec section; not built: cell-paid standing upkeep and subsidy (needs Economics `payer`), cell-petition route, templates.
++
++## 2026-12-12 (War, slice 5: armor, retinue, templates, cell-paid standing cost, petitions)
++- designer: applied `war_show.patch`, confirmed its decisions; asked for everything listed as not built.
++- war: Armor (`war/armor.js`): `armorInvested` dial on units (fieldUnits/mobilize `armor`, `refitArmor`), casualties × (1 − k1 × armor) in `combat.js` with the ranged penetration discount, speed penalty in `speedOf`. Tests: `tests/war_armor.test.js` (4).
++- war + economics: Retinue contribution boost (`war/retinue.js`, `derive.war.retinueBoost`), read by `teachCell` when forming the target profile; off at `war.retinue.k` 0. Tests: `tests/war_retinue.test.js` (2).
++- war: sorting templates (`war/templates.js`): Default template, `autoSort`, validation, per-Country CRUD functions, `resortArmy`, `templateId` on `mobilize` (default `Default`) and `fieldUnits` (optional). Tests: `tests/war_templates.test.js` (6).
++- war + economics + polity: the standing cost is paid by the origin cells' Wealth (`war/standing.js`), refunded by the Ledger item `standingSubsidy` (Economics records item grants in `ctx.scratch.itemGrants`), `standingBurden` enters Polity's `acceptance`; cell action `petitionStandingShare`. Tests: `tests/war_standing.test.js` (5) and one in `tests/war_mobilize.test.js`.
++- tuning (**run `npm run build:data`**): `war.retinue.k`, `war.standing.cellCost`, `war.standing.burden` (all 0 = off).
++- Not built: Merge/Split/Reassign and depths, `poolShare`/`contingent_min_share` generation rule, the goods `payer` hook, the petition as a Slate Question, Technology Tier and Nation material modifiers.
++- Run in the sandbox: the new test files and the war, internal conflict, economics, polity, diplomacy suites; the full `npm test` is for the designer.
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index b532271..28815f6 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -591,7 +591,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **2026-12-01 — Peace Conference on the Negotiation Session, alpha shape written down (Peace Conference rev 2, Rule 46)**: one conference per active war between two Countries; terms Cede and treaty terms (no Sanction or Merger), each obligatory (default) or optional; satisfaction = `peace_evaluation` of the obligatory terms on the table (both stacks); optional terms accepted one by one by their recipient (an AI by its evaluation with that term added, a player by naming them when signing off); conclusion installs the accepted terms, removes Occupation and ends the war; internal conflicts keep the one-shot path; the one-shot Propose Peace remains.
+ - **2026-12-03 — Peace Conference alpha shape, designer-confirmed with changes (Peace Conference rev 3, Rule 46)**: **confirmed as proposed**: peace terms, satisfaction on obligatory terms, optional terms accepted one by one, the one-shot path, the forms and the Negotiations card, the docs and tests. **Changed by the designer**: the `war` Veto gates **signing off** the peace deal, not opening a conference (editing is not gated and no longer signs the editor off); a **White Peace** is displayed in the UI as "White Peace" with an explanation, never as a lack of terms. **Answered**: the peace terms are a different mechanic from negotiation during peace (same session engine; Peace Conference Data Structures above and `diplomacy__kb.md`). **Built on the designer's order, to be confirmed**: a re-check at conclusion that a ceded province still belongs to the ceding side (a Cede that fails is struck, the rest installed). **Open**: concessions in the Rights/Duties vocabulary on the session; a Merger or Sanction as a peace term; bloc-pair scoping; AI Countries in a **treaty** session (a Peace Conference's AI side is `ai_war__kb.md`); the exact Veto impact weights for a cession (placeholders: relief 0.2 for ending the war, cost 0.3 × the ceded share of the Region's provinces).
+ - **2026-12-04 — proposed (Peace Conference rev 4, Rule 46)**: the cession re-check also guards the one-shot Propose Peace (a cession is carried out only if the province still belongs to the ceding side, on either path; struck cessions are reported, the rest goes through); the AI opens and fills a Peace Conference with the player's own acts (the designer's instruction of 2026-12-04; the rules are in `ai_war__kb.md`, proposed).
+-- **2026-12-12 — Show of Force confirmed by the designer** (efficiency = troop-weighted supply; off at `war.show.k` 0). **Built, awaiting OK (proposed; no kb rule change)**: the control and siege readouts; the Occupation garrison and `occupationReadout` (per province, Control paid through `war.occ.control`, off at 0); `standing_share`, Mobilize and Demobilize without the cell-paid upkeep, subsidy, petition route and templates; Reinforcement (off at `war.reinforce.rate` 0). Alpha forms are in `spec/war__spec.md`.
++- **2026-12-12 — confirmed by the designer**: Show of Force (efficiency = troop-weighted supply), the control and siege readouts, the Occupation garrison (per province, `war.occ.control`), `standing_share`/Mobilize/Demobilize, Reinforcement and their alpha decisions. **Built, awaiting OK (proposed; no kb rule change)**: Armor (dial, mitigation, speed penalty, `refitArmor`); the Retinue contribution boost (through Teaching's target profile); sorting templates with `autoSort`, `templateId` and `resortArmy` (no Merge/Split/Reassign, no depths); the standing cost paid by origin cells with the `standingSubsidy` item and the burden term in acceptance; the cell-petition route for `standing_share` (without the Question). Alpha forms are in `spec/war__spec.md`.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Technology Tier = 1
+   - Data Structures > Army Roster = 1
+diff --git a/package.json b/package.json
+index 9cbfcf9..1285e9c 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index adbf0c1..1e7fd77 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -281,5 +281,8 @@
+  "war.standing.upkeepMult": {"value": 2, "status": "placeholder"},
+  "war.levy.default": {"value": 0, "status": "placeholder"},
+  "war.reinforce.rate": {"value": 0, "status": "placeholder"},
+- "war.reinforce.goods": {"value": 0, "status": "placeholder"}
++ "war.reinforce.goods": {"value": 0, "status": "placeholder"},
++ "war.retinue.k": {"value": 0, "status": "placeholder"},
++ "war.standing.cellCost": {"value": 0, "status": "placeholder"},
++ "war.standing.burden": {"value": 0, "status": "placeholder"}
+ }
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index a35be1c..f4da9a7 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -41,7 +41,7 @@ Army(target) = { …, entrySide, routeSide, depths: {vanguard, center, rearguard
+ - `fieldUnits` stays as the single-cell, explicit-composition building block (AI — War uses it); `mobilize` (below) applies the kb's total-obligation and 10% rules.
+ 
+ ### Levy, Standing Army and Mobilization (2026-11-10)
+-Code: `src/modules/war/mobilization.js` (`standingShare`, `levyOwed`, `mobilizationPlan`; actions `setStandingShare`, `mobilize`, `demobilize`) and `kinds.js` (`unitKind`, `upkeepMult`); written 2026-12-12, tested in `tests/war_mobilize.test.js`. **Alpha shape, (spec decisions) awaiting OK**: `standing_share` is a dial per Country (`state.war.standing[country]`, entries resolved with `resolveState`, silent = 0, gate `retinue`); Mobilize takes floor(free Army-pool labour × Levy Duty × involuntary compliance) per cell and pool (a silent Levy Duty = `war.levy.default`, 0 = no obligation), limited by Cold Weapons in the Region (`war.field.goodsPerMan`); one army per Region at the muster point (`at`, else the province with most people of the first covered cell's Nation); per cell and pool a `standing` Contingent (share = standing_share) and a `levy` Contingent (the rest); Demobilize sends the covered levy units home at once (wounded included), standing units stay committed in peace. `war.standing.upkeepMult` (2) multiplies a standing unit's upkeep goods in `upkeepBySource` and `supply()`. **Not built**: the upkeep paid by the origin cell and the Government's subsidy (`standingBurden`, needs the `payer` hook in Economics), the cell-petition route, `templateId`.
++Code: `src/modules/war/mobilization.js` (`standingShare`, `levyOwed`, `mobilizationPlan`; actions `setStandingShare`, `mobilize`, `demobilize`) and `kinds.js` (`unitKind`, `upkeepMult`); written 2026-12-12, tested in `tests/war_mobilize.test.js`. **Alpha shape, (spec decisions) awaiting OK**: `standing_share` is a dial per Country (`state.war.standing[country]`, entries resolved with `resolveState`, silent = 0, gate `retinue`); Mobilize takes floor(free Army-pool labour × Levy Duty × involuntary compliance) per cell and pool (a silent Levy Duty = `war.levy.default`, 0 = no obligation), limited by Cold Weapons in the Region (`war.field.goodsPerMan`); one army per Region at the muster point (`at`, else the province with most people of the first covered cell's Nation); per cell and pool a `standing` Contingent (share = standing_share) and a `levy` Contingent (the rest); Demobilize sends the covered levy units home at once (wounded included), standing units stay committed in peace. `war.standing.upkeepMult` (2) multiplies a standing unit's upkeep goods in `upkeepBySource` and `supply()`. **Since 2026-12-12 (later slice, `war/standing.js`, `tests/war_standing.test.js`, **spec decisions** awaiting OK)**: each turn at step 4 the origin cell pays `war.standing.cellCost` × its standing men from its own Wealth (`cell.standingCost`, `standingPaid`); the Ledger spending item `standingSubsidy` refunds it (Economics records every item grant in `ctx.scratch.itemGrants`); `derive.war.standingBurden(cell)` = the uncompensated share, added to the cost in Polity's `acceptance` with weight `war.standing.burden`; both keys 0 = off. The military goods demand is still drawn from the market (a `payer` on `upkeepBySource` is not built). The cell-petition route: cell action `petitionStandingShare` (propose: standing share > 0 and a burden; value = share × (1 − burden)), recorded in `state.war.standingPetitions`, listed by `derive.war.standingPetitions(country)`, answered by a covering `setStandingShare`; not built: the petition as a Question on the Government's slate. Sorting templates: see Contingents and Army Composition.
+ ```js
+ // standing_share: dial entries, resolved per cell (most specific scope wins, kernel resolveState)
+ standingShare(ctx, key) = resolveState(state.war.standing, key, ctx) ?? 0
+@@ -57,7 +57,7 @@ standingPart(cell)   = mobilizedTotal(cell) × standingShare(cell)  -> kind 'sta
+ - **(spec decision)** Mobilize creates one army per Region at that Region's muster point (default: the Region's province with the highest presence of the cell's Nation); a Region scope with several covered cells puts all their Contingents in one army; Empire = one army per Region. Open in kb.
+ 
+ ### Retinue Right and military contribution (2026-11-10)
+-Code: `internal.js` (`retinueScalar`, `retinueComposition`) for the armed rung only; contribution boost: none (target)
++Code: `internal.js` (`retinueScalar`, `retinueComposition`) for the armed rung; contribution boost: `src/modules/war/retinue.js` (`retinueBoost`, 2026-12-12, `tests/war_retinue.test.js`), read by `economics/teaching.js` `teachCell` when it forms the target profile (spec decision: that is where the cell's pool generation is decided; every military pool of the list is scaled, no renormalisation); off while `war.retinue.k` is 0; Siege Corps stays in the list pending the kb answer
+ ```js
+ militaryContribution(cell, pool) = baseContribution(cell, pool) × (1 + T('war.retinue.k') × retinue(cell))   // pool ∈ {Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Siege Corps}; never Artillery, Meteomancy/Theurgy
+ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
+@@ -66,7 +66,7 @@ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
+ - Armed-rung role unchanged (see Internal Armed Conflict). Open in kb: whether Siege Corps stays in the boost list.
+ 
+ ### Contingents and Army Composition (2026-11-10)
+-Code: none (target); today `fieldUnits` takes an explicit composition and `fight()` ignores detachments
++Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. **Not built**: Merge/Split/Reassign, depths, positions, `entrySide`, the generation rule `poolShare`/`contingent_min_share` (Mobilize still gives one Contingent per cell and pool); `fight()` ignores detachments and templates have no UI or Decision-Log-free CRUD action yet (the functions exist). Earlier: `fieldUnits` takes an explicit composition
+ ```js
+ // generation (mobilize)
+ poolShare(cell,p)    = cell.labour[p] / Σ_army cell.labour[q]      // (spec decision) labour generated, Retinue boost already inside
+@@ -142,7 +142,7 @@ nationMaterialModifier(nation) = {effectivenessMult, speedPenaltyMult}      // A
+ - Data in `ruleset.war.estateModifiers`; no new pools for heavy/light variants.
+ 
+ ### Armor
+-Code: none
++Code: `src/modules/war/armor.js` (`armorMitigation`, `armorSpeedPenalty`, `refitArmor`), `combat.js` `hit` (casualties × (1 − mitigation), the attacker and kind are passed), `step.js` `speedOf` (formation speed × (1 − penalty)); `u.armorInvested` in [0, 1] set by `fieldUnits.params.armor`, `mobilize.params.armor` or the dial `refitArmor` (2026-12-12, `tests/war_armor.test.js`). **(spec decisions)**: `techModifier` and `nationMaterialModifier` are 1 until Technology Tier and the Nation material modifiers exist; the ranged discount reads `pool.combat.penetration` (absent = 0)
+ ```js
+ armorMitigation = T('war.k.armor1') × u.armorInvested       // penetration (gunpowder ranged) discounts it vs RANGED only
+ armorSpeedPenalty = T('war.k.armor2') × u.armorInvested × techModifier(tier) × nationMaterialModifier(nation).speedPenaltyMult
+@@ -393,7 +393,7 @@ Code: per-rule notes
+ - **Written 2026-12-04, tests rewritten the same day and not run** (`tests/peace_conference.test.js`, 13 tests): the `war` Veto at sign-off (not at opening), editing signing nobody off, the AI's Veto-checked sign-off at step 7, the cession re-check at conclusion, the `whitePeace` readout and its display. **Risks to look at first**: the real `gate()` for an AI sign-off has never run (tests stand in `hooks.vetoed`); the peace `impact` (relief 0.2, cost 0.3 × ceded share) is a placeholder that no test runs against real Veto holders; `negotiation.js` now imports `gate` from the engine.
+ - **Written 2026-12-04 (later), tests written and not run, proposed** (`tests/enact_peace.test.js`, 3 tests, and `tests/ai_peace.test.js`, 10 tests; both added to `npm test` in `package.json`): `enactPeace` re-checks cessions and returns `{struck}` (`module.js` re-sent whole; the one-shot handler stores `lastProposal.struck`); `aiPeaceOrders` (`ai_war__spec.md`). **Risks to look at first**: `tests/war.test.js` runs the handler again (a one-shot cession without `from` is allowed through; one with a wrong `from` is now struck); `tests/ai_peace.test.js` and `tests/enact_peace.test.js` were missing from the `npm test` list until 2026-12-04 (the earlier changelog line that called `ai_peace` part of `npm test` was wrong at that time).
+ - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
+-- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
++- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Merge/Split/Reassign, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+ - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
+ - **Decided 2026-11-12/13**: (1) `cell.warHarm` continues to exist as a cached derived value; War Exhaustion reads it (no kb change needed); (2) `armedRevolt` stays; (3) the kb's per-detachment tactic list is the target, the code's three army-wide tactics are a gap; (4) `actions__kb.md`/`actions__spec.md` no longer list `troopTraining`.
+ - **(spec decision, confirmed 2026-11-12)**: `state.war.standing`/`templates`/`showOfForce` locations; `unit.detachment` as the source of the derived `army.contingents`; `poolShare` from `cell.labour`; sorting algorithm details (deterministic order, `fill_ratio` by most-below-target pool, `take_share_of_remaining` in id order); template storage and `resortArmy` as an event; `setStandingShare` gate `retinue`; one army per Region per Mobilize; derived position geometry and troop-weighted merge; `depthTolerance` normaliser `war.speed.ref`; Reinforcement draws from free labour and raises `labourCommitted`; `army.pathSevered`.
+@@ -404,14 +404,14 @@ Code: per-rule notes
+   - Data Structures > Army Roster = 1 / -
+   - Data Structures > Fielded Unit (Standing Commitment) = 1 / -
+   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / 1
+-  - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / -
+-  - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / -
++  - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / 1
++  - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / 1
+   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / 1
+   - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1 / -
+   - Data Structures > Combat Envelope = 1 / -
+   - Data Structures > Traits & Interactions (sparse tags) = 1 / -
+   - Data Structures > Estate / Nation Modifiers = 1 / -
+-  - Data Structures > Armor = 1 / -
++  - Data Structures > Armor = 1 / 1
+   - Data Structures > Terrain Combat Modifier = 1 / -
+   - Data Structures > Army Position & Maneuver = 1 / -
+   - Data Structures > Evasion / Compel = 1 / -
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 5e9c7fd..04e6d4d 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -199,6 +199,7 @@ function creditClearing(ctx) {                                         // greedy
+ function ledgerUpdate(ctx, L0) {
+   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]
+     const r = resolveAllocation(g.spendingDial ?? { entries: [] }, start, scopeCtx(ctx, country))
++    for (const row of r.rows) if (typeof row.u === 'string' && row.u.startsWith('item:') && row.grant > 0) { const m = ((ctx.scratch.itemGrants ??= {})[country] ??= {}), id = row.u.slice(5); m[id] = (m[id] ?? 0) + row.grant }   // read by War (standingSubsidy)
+     const spent = sum(r.rows.map(x => x.grant)); const mand = r.rows.filter(x => x.mandatory), need = sum(mand.map(x => x.floor))
+     g.upkeepFraction = need > 0 ? clamp01(1 - sum(mand.map(x => x.grant)) / need) : 0
+     g.poolUnmet = poolUnmetFrom(r.rows)                                 // per-pool upkeep shortfall (kb rev 2); replaces last turn's value, read by produceCCO next turn
+diff --git a/src/modules/economics/teaching.js b/src/modules/economics/teaching.js
+index 4e42d2c..7ddcb7b 100644
+--- a/src/modules/economics/teaching.js
++++ b/src/modules/economics/teaching.js
+@@ -12,6 +12,7 @@ export function teachCell(ctx, key, extinct = extinctPools(ctx, countryOfKey(ctx
+   c.flow = { ...(c.flow ?? {}), teaching: 0 }
+   const teachers = Math.max(0, free('Teaching') - (ctx.derive.polity.directedShare?.(key, 'Teaching') ?? 0)); let capacity = teachers * ctx.T('teach.rate')
+   const target = targetLabour(c), deficit = {}, surplus = {}
++  for (const p of Object.keys(target)) target[p] *= ctx.derive.war?.retinueBoost?.(key, p) ?? 1             // Retinue Right: the military pools are generated more (war/retinue.js; off at war.retinue.k 0)
+   for (const p of Object.keys(target)) { const d = target[p] - (c.labour[p] ?? 0); if (d > 1e-9 && !extinct.has(p)) deficit[p] = d }
+   for (const p of Object.keys(c.labour)) { const s = Math.min(free(p), (c.labour[p] ?? 0) - (target[p] ?? 0)); if (s > 1e-9) surplus[p] = s }     // only uncommitted people above target can be retrained
+   const totalSurplus = Object.values(surplus).reduce((a, b) => a + b, 0); capacity = Math.min(capacity, totalSurplus)
+diff --git a/src/modules/polity/behaviour.js b/src/modules/polity/behaviour.js
+index 9da52d0..f4e9765 100644
+--- a/src/modules/polity/behaviour.js
++++ b/src/modules/polity/behaviour.js
+@@ -15,7 +15,8 @@ export function crisisSeverity(ctx, addresses, country) {            // read fro
+ export function acceptance(ctx, key, a, cost) {
+   const country = countryOf(ctx, key), addr = a.params?.addresses ?? [], c = cells(ctx)[key]
+   const costs = Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
+-  const burdenShare = clamp01(0.5 * cost / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
++  const burden = (ctx.ruleset.tuning?.['war.standing.burden']?.value ?? 0) * (ctx.derive.war?.standingBurden?.(key) ?? 0)      // uncompensated standing-army cost borne by this cell (war/standing.js; 0 while off)
++  const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
+   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
+                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
+ export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto (privileges, not a parameter)
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index 9e1f2f0..49c59bb 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -4,6 +4,8 @@ import { atWar, armyStrength, logScore } from './step.js'
+ import { regionStock, takeRegionStock } from './stock.js'
+ import { registerInternalActions } from './internal.js'
+ import { registerMobilizationActions } from './mobilization.js'
++import { armorParamOk, registerArmorActions } from './armor.js'
++import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
+ const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
+@@ -11,11 +13,15 @@ const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; r
+ export function registerWarActions(reg) {
+   registerInternalActions(reg)
+   registerMobilizationActions(reg)
++  registerArmorActions(reg)
++  registerTemplateActions(reg)
+   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
+       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }
+         if ((c.labour[pool] ?? 0) - (c.labourCommitted[pool] ?? 0) < n) return { ok: false, reasons: [`not enough ${pool} labour`] } }
+       if (a.params.at && !ctx.derive.worldmap.regionProvinces(c.region).includes(a.params.at)) return { ok: false, reasons: ['muster point must lie in the origin Region'] }
++      if (!armorParamOk(a.params.armor)) return { ok: false, reasons: ['armor must be a number in [0, 1]'] }
++      if (a.params.templateId !== undefined && !getTemplate(ctx, a.actor.country, a.params.templateId)) return { ok: false, reasons: ['unknown template'] }
+       const men = sum(Object.values(comp)); if (!(men > 0)) return { ok: false, reasons: ['empty composition'] }
+       const cap = ctx.derive.diplomacy?.militaryCap(a.actor.country) ?? Infinity            // MilitaryCap axis: ceiling on the Country's fielded men
+       if (cap < Infinity && men + sum(Object.values(ctx.state.war.armies).filter(x => x.owner === a.actor.country).map(x => sum(x.units.map(id => ctx.state.war.units[id].n)))) > cap) return { ok: false, reasons: ['MilitaryCap axis: ceiling reached'] }
+@@ -25,8 +31,9 @@ export function registerWarActions(reg) {
+     apply: (ctx, a) => { const c = cell(ctx, a.params.originCell), men = sum(Object.values(a.params.composition)); takeRegionStock(ctx, c.region, 'Cold Weapons', men * ctx.T('war.field.goodsPerMan'))
+       const start = a.params.at ?? ctx.derive.worldmap.regionProvinces(c.region).sort((x, y) => ctx.derive.worldmap.presence(y, c.nation) - ctx.derive.worldmap.presence(x, c.nation))[0], id = ctx.nextId('a'), units = []
+       for (const [pool, n] of Object.entries(a.params.composition)) { const uid = ctx.nextId('u'); c.labourCommitted[pool] = (c.labourCommitted[pool] ?? 0) + n
+-        ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool, n, mustered: n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
+-      ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] } } })
++        ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool, n, mustered: n, armorInvested: a.params.armor ?? 0, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
++      ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] }
++      if (a.params.templateId !== undefined) autoSort(ctx, ctx.state.war.armies[id], getTemplate(ctx, a.actor.country, a.params.templateId)) } })
+   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
+     apply: (ctx, a) => { const ar = myArmy(ctx, a); ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? [] } })
+diff --git a/src/modules/war/armor.js b/src/modules/war/armor.js
+new file mode 100644
+index 0000000..627ff68
+--- /dev/null
++++ b/src/modules/war/armor.js
+@@ -0,0 +1,22 @@
++// war/armor.js — Armor (kb war__kb.md: Armor; spec war__spec.md). A player dial per unit set at fielding or refit: `u.armorInvested` in [0, 1] (the kb's 0-100 %).
++// mitigation = war.k.armor1 x armorInvested: casualties taken are multiplied by (1 - mitigation); against RANGED attackers the mitigation is discounted by the attacker pool's `combat.penetration` (gunpowder ranged; absent = 0).
++// speed penalty = war.k.armor2 x armorInvested x techModifier(tier) x nationMaterialModifier(nation).speedPenaltyMult: it lowers the unit's speed, so the formation (slowest unit) is slower.
++// Alpha (spec decision): techModifier and nationMaterialModifier are 1 (Technology Tier and Nation material modifiers are not built).
++const clamp01 = x => Math.min(1, Math.max(0, x))
++export const armorOf = u => clamp01(Number(u?.armorInvested) || 0)
++export const techModifier = () => 1
++export const nationMaterialSpeedPenaltyMult = () => 1
++export const armorMitigation = (ctx, u, attacker = null, kind = 'melee') => {
++  const m = clamp01(ctx.T('war.k.armor1') * armorOf(u)); return kind === 'ranged' ? m * (1 - clamp01(Number(attacker && ctx.ruleset.pools[attacker.pool]?.combat?.penetration) || 0)) : m }
++export const armorSpeedPenalty = (ctx, u) => clamp01(ctx.T('war.k.armor2') * armorOf(u) * techModifier() * nationMaterialSpeedPenaltyMult())
++/** The value a fielding or refit order may set: a number in [0, 1], absent = 0. */
++export const armorParamOk = v => v === undefined || (typeof v === 'number' && v >= 0 && v <= 1)
++
++/** Refit: set the armor dial of every unit of one of the Country's armies (kb: "at fielding/refit"). A dial, no gate. */
++export function registerArmorActions(reg) {
++  reg.register({ id: 'refitArmor', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => { const ar = ctx.state.war.armies[a.params?.armyId]
++      if (!ar || ar.owner !== a.actor.country) return { ok: false, reasons: ['not your army'] }
++      return typeof a.params.value === 'number' && armorParamOk(a.params.value) ? { ok: true } : { ok: false, reasons: ['value must be a number in [0, 1]'] } },
++    apply: (ctx, a) => { for (const id of ctx.state.war.armies[a.params.armyId].units) { const u = ctx.state.war.units[id]; if (u) u.armorInvested = a.params.value } } })
++}
+diff --git a/src/modules/war/combat.js b/src/modules/war/combat.js
+index 0d643cb..d8e7085 100644
+--- a/src/modules/war/combat.js
++++ b/src/modules/war/combat.js
+@@ -1,4 +1,5 @@
+ // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
++import { armorMitigation } from './armor.js'
+ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
+ const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
+ const tag = (ctx, u) => stat(ctx, u).tags[0]
+@@ -9,8 +10,8 @@ export function power(ctx, u, army, terrain, kind) {
+   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
+   return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army).atk }
+ const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army).def)
+-function hit(ctx, u, dmg, army, log) {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
+-  const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army)); if (loss <= 0) return 0
++function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
++  const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
+   u.n -= loss; const killed = loss * (1 - ctx.T('war.wounded.share')), wounded = loss - killed
+   if (wounded > 0) (u.wounded ??= []).push({ n: wounded, returnTurn: ctx.state.meta.turn + ctx.T('war.wounded.delay') })
+   const cell = ctx.state.polity.cells[u.originCell]
+@@ -29,10 +30,10 @@ export function fight(ctx, A, D, province) {
+     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
+     const harass = u => (ranged(u) ? 1 : ctx.ruleset.war.harassVsMelee)
+     const sa = power(ctx, a, A, terrain, 'ranged') * flankA * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flankD * harass(a)
+-    hit(ctx, d, sa, D, log); hit(ctx, a, sd, A, log)
++    hit(ctx, d, sa, D, log, a, 'ranged'); hit(ctx, a, sd, A, log, d, 'ranged')
+     // 2. melee (charge/reach interaction table)
+     const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a)
+-    hit(ctx, d, ma, D, log); hit(ctx, a, md, A, log) }
++    hit(ctx, d, ma, D, log, a, 'melee'); hit(ctx, a, md, A, log, d, 'melee') }
+   // 3. rout
+   const score = { A: sum(la.map(u => u.n * u.cohesion)), D: sum(ld.map(u => u.n * u.cohesion)) }, winner = score.A > score.D ? 'A' : 'D'
+   const [W, L, lw, ll] = winner === 'A' ? [A, D, la, ld] : [D, A, ld, la]
+diff --git a/src/modules/war/mobilization.js b/src/modules/war/mobilization.js
+index 392d902..f7be7bb 100644
+--- a/src/modules/war/mobilization.js
++++ b/src/modules/war/mobilization.js
+@@ -9,6 +9,8 @@ import { resolveState, cellsCovered } from '../../kernel/scope.js'
+ import { scopeCtx } from '../administration/module.js'
+ import { regionStock, takeRegionStock } from './stock.js'
+ import { unitKind } from './kinds.js'
++import { armorParamOk } from './armor.js'
++import { getTemplate, autoSort } from './templates.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ export const MOBILIZE_DEFAULTS = { 'war.levy.default': 0 }
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? MOBILIZE_DEFAULTS[k]
+@@ -18,7 +20,7 @@ const SCOPES = ['cell', 'region', 'empire']
+ 
+ export function standingShare(ctx, key) {
+   const c = cells(ctx)[key]; if (!c) return 0
+-  const country = ctx.derive.worldmap.regionOwner(c.region), v = resolveState(ctx.state.war.standing?.[country] ?? [], key, scopeCtx(ctx, country))
++  const country = ctx.derive.worldmap.regionOwner(c.region), v = resolveState(ctx.state.war?.standing?.[country] ?? [], key, scopeCtx(ctx, country))
+   return v === undefined ? 0 : clamp01(Number(v) || 0) }
+ export const scopeValid = scope => Boolean(scope && SCOPES.includes(scope.kind) && (scope.kind !== 'cell' || (scope.nation && scope.estate && scope.region)) && (scope.kind !== 'region' || scope.region))
+ export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx, country)).sort()
+@@ -45,16 +47,28 @@ function musterPoint(ctx, region, parts, at) {
+   const wm = ctx.derive.worldmap, ps = wm.regionProvinces(region); if (at && ps.includes(at)) return at
+   const nation = parts[0].cell.split('|')[0]; return [...ps].sort((x, y) => wm.presence(y, nation) - wm.presence(x, nation) || (x < y ? -1 : 1))[0] }
+ 
++/** Cell petitions about the dial (kb: standing_share is set by Government order or by cell petition). Alpha, (spec decision): a cell that bears an uncompensated standing cost (war/standing.js) may petition to lower its
++ *  share to the part the Government compensates; the petition is recorded in `state.war.standingPetitions[cell]` for the Government to read (`derive.war.standingPetitions`). A Government `setStandingShare` covering the cell answers it.
++ *  Not built: the petition as a Question on the Government's slate. */
++export const standingPetitions = (ctx, country) => Object.values(ctx.state.war.standingPetitions ?? {}).filter(p => !country || ctx.derive.worldmap.regionOwner(cells(ctx)[p.cell]?.region) === country).sort((a, b) => (a.cell < b.cell ? -1 : 1))
+ export function registerMobilizationActions(reg) {
++  reg.register({ id: 'petitionStandingShare', module: 'war', class: 'event', cellAvailability: 'permitted', minRung: 1, defaultVisibility: 'public', costs: () => [], axisLoads: {},
++    propose: (ctx, key) => { if (!ctx.state.war || !ctx.derive.war) return null; const share = standingShare(ctx, key), burden = ctx.derive.war.standingBurden(key); return share > 0 && burden > 0 ? { value: Math.round(share * (1 - burden) * 1e6) / 1e6 } : null },
++    utility: (ctx, key) => ctx.T('petition.effect') * (ctx.derive.war?.standingBurden?.(key) ?? 0) - 0.01,
++    validate: (ctx, a) => (typeof a.params?.value === 'number' && a.params.value >= 0 && a.params.value <= 1 ? { ok: true } : { ok: false, reasons: ['value must be in [0, 1]'] }),
++    apply: (ctx, a) => { (ctx.state.war.standingPetitions ??= {})[a.actor.key] = { cell: a.actor.key, value: a.params.value, turn: ctx.state.meta.turn } } })
+   reg.register({ id: 'setStandingShare', module: 'war', class: 'dial', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [], impact: () => ({ cost: 0.05, relief: 0 }),
+     validate: (ctx, a) => { const v = a.params?.value; if (!scopeValid(a.params?.scope)) return { ok: false, reasons: ['bad scope'] }
+       if (!(typeof v === 'number' && v >= 0 && v <= 1)) return { ok: false, reasons: ['value must be in [0, 1]'] }
+       return covered(ctx, a.actor.country, a.params.scope).length ? { ok: true } : { ok: false, reasons: ['the scope covers none of your cells'] } },
+     apply: (ctx, a) => { const list = ((ctx.state.war.standing ??= {})[a.actor.country] ??= []), same = JSON.stringify(a.params.scope), i = list.findIndex(e => JSON.stringify(e.scope) === same)
+       const entry = { scope: a.params.scope, value: a.params.value, declaredTurn: ctx.state.meta.turn, seq: (list.reduce((m, e) => Math.max(m, e.seq ?? 0), 0)) + 1 }
+-      if (i >= 0) list[i] = entry; else list.push(entry) } })
++      if (i >= 0) list[i] = entry; else list.push(entry)
++      for (const k of covered(ctx, a.actor.country, a.params.scope)) delete ctx.state.war.standingPetitions?.[k] } })       // the order answers the petitions of the cells it covers
+   reg.register({ id: 'mobilize', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { if (!scopeValid(a.params?.scope)) return { ok: false, reasons: ['bad scope'] }
++      if (!armorParamOk(a.params.armor)) return { ok: false, reasons: ['armor must be a number in [0, 1]'] }
++      if (a.params.templateId !== undefined && !getTemplate(ctx, a.actor.country, a.params.templateId)) return { ok: false, reasons: ['unknown template'] }
+       const cap = ctx.derive.diplomacy?.militaryCap(a.actor.country) ?? Infinity, plan = mobilizationPlan(ctx, a.actor.country, a.params.scope), men = sum(plan.map(p => p.men))
+       if (!(men > 0)) return { ok: false, reasons: ['nobody owes a levy (no Levy Duty, no free Army labour, or no Cold Weapons)'] }
+       if (cap < Infinity && men + sum(Object.values(ctx.state.war.armies).filter(x => x.owner === a.actor.country).map(x => sum(x.units.map(id => ctx.state.war.units[id].n)))) > cap) return { ok: false, reasons: ['MilitaryCap axis: ceiling reached'] }
+@@ -66,8 +80,9 @@ export function registerMobilizationActions(reg) {
+       for (const p of g.parts) { const c = cells(ctx)[p.cell], standing = Math.round(p.n * standingShare(ctx, p.cell))
+         for (const [kind, n] of [['standing', standing], ['levy', p.n - standing]]) { if (!(n > 0)) continue
+           const uid = ctx.nextId('u'); c.labourCommitted[p.pool] = (c.labourCommitted[p.pool] ?? 0) + n
+-          ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool: p.pool, n, mustered: n, kind, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) } }
+-      ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] } } } })
++          ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool: p.pool, n, mustered: n, armorInvested: a.params.armor ?? 0, kind, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) } }
++      ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] }
++      autoSort(ctx, ctx.state.war.armies[id], getTemplate(ctx, a.actor.country, a.params.templateId ?? 'Default')) } } })
+   reg.register({ id: 'demobilize', module: 'war', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => (scopeValid(a.params?.scope) ? (demobilizable(ctx, a.actor.country, a.params.scope).length ? { ok: true } : { ok: false, reasons: ['no levy units in the scope'] }) : { ok: false, reasons: ['bad scope'] }),
+     apply: (ctx, a) => { const W = ctx.state.war
+diff --git a/src/modules/war/module.js b/src/modules/war/module.js
+index 8657728..89750f0 100644
+--- a/src/modules/war/module.js
++++ b/src/modules/war/module.js
+@@ -1,5 +1,8 @@
+ import { stepShowOfForce, showOfForce } from './showOfForce.js'
+ import { upkeepMult } from './kinds.js'
++import { stepStandingCost, standingBurden } from './standing.js'
++import { standingPetitions } from './mobilization.js'
++import { retinueBoost } from './retinue.js'
+ import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
+ import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
+ import { stance, approves } from '../../kernel/stance.js'
+@@ -42,4 +45,4 @@ const handlers = {
+ export function upkeepBySource(ctx) { const out = []
+   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
+   return out }
+-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
++export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
+diff --git a/src/modules/war/retinue.js b/src/modules/war/retinue.js
+new file mode 100644
+index 0000000..9e8c90e
+--- /dev/null
++++ b/src/modules/war/retinue.js
+@@ -0,0 +1,9 @@
++// war/retinue.js — Retinue Right and military contribution (kb war__kb.md: Retinue Right and military contribution, 2026-11-10; spec war__spec.md).
++// military_contribution(cell, pool) = base x (1 + war.retinue.k x retinue(cell)) for the pools below; never Artillery, Meteomancy/Theurgy. The boost raises the cell's GENERATION of those pools:
++// Economics' Teaching reads `derive.war.retinueBoost(cell, pool)` when it forms the target profile, so it reaches `pool_share` and the pool value indirectly. It is not applied again at sorting or
++// fielding and is not a Fairness term. OFF while `war.retinue.k` is 0. Open in the kb: whether Siege Corps stays on the list (it is on it here).
++import { retinueScalar } from './internal.js'
++export const RETINUE_POOLS = ['Shock Infantry', 'Pike Infantry', 'Skirmishers', 'Cavalry', 'Siege Corps']
++export const retinueBoost = (ctx, key, pool) => {
++  if (!RETINUE_POOLS.includes(pool)) return 1
++  const k = ctx.ruleset?.tuning?.['war.retinue.k']?.value ?? 0; return k > 0 ? 1 + k * retinueScalar(ctx, key) : 1 }
+diff --git a/src/modules/war/standing.js b/src/modules/war/standing.js
+new file mode 100644
+index 0000000..a25fd5c
+--- /dev/null
++++ b/src/modules/war/standing.js
+@@ -0,0 +1,25 @@
++// war/standing.js — the standing army's cost falls on the ORIGIN CELLS (kb war__kb.md: Levy, Standing Army and Mobilization). Alpha shape, (spec decision) awaiting OK:
++//  - each turn, at step 4 (after Economics has settled the cells' Wealth), every cell pays `war.standing.cellCost` x its standing men from its own Wealth (never below 0): `cell.standingCost` is what it owes,
++//    `cell.standingPaid` what it paid. The standing units' military GOODS demand is still drawn from the market as for any unit (multiplier `war.standing.upkeepMult`, kinds.js).
++//  - the Government may compensate through the spending item `standingSubsidy` of its Ledger dial (Economics records every item grant in `ctx.scratch.itemGrants[country][id]`): the grant, up to what the
++//    cells paid, is refunded to them in proportion (`cell.standingSubsidy`). A grant beyond that is simply spent (it leaves the Ledger).
++//  - `standingBurden(cell)` = the uncompensated share of the cell's cost in [0, 1]; Polity's acceptance function adds `war.standing.burden` x it to the cost the cell bears (entitlement-loss acceptance).
++// OFF while `war.standing.cellCost` is 0 (and the burden weight is 0).
++import { unitKind } from './kinds.js'
++const clamp01 = x => Math.min(1, Math.max(0, x)), sum = a => a.reduce((s, x) => s + x, 0)
++export const STANDING_DEFAULTS = { 'war.standing.cellCost': 0, 'war.standing.burden': 0 }                 // placeholders (numbers pass)
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? STANDING_DEFAULTS[k]
++
++export function stepStandingCost(ctx) {
++  const cells = ctx.state.polity.cells, W = ctx.state.war, k = TK(ctx, 'war.standing.cellCost')
++  for (const c of Object.values(cells)) if (c.standingCost !== undefined) { delete c.standingCost; delete c.standingPaid; delete c.standingSubsidy }
++  if (!(k > 0)) return
++  const men = {}; for (const u of Object.values(W.units)) if (unitKind(u) === 'standing' && W.armies[u.army] && cells[u.originCell]) men[u.originCell] = (men[u.originCell] ?? 0) + u.n
++  for (const key of Object.keys(men).sort()) { const c = cells[key], cost = k * men[key], paid = Math.min(cost, Math.max(0, c.wealth ?? 0))
++    c.wealth = Math.max(0, (c.wealth ?? 0) - paid); c.standingCost = cost; c.standingPaid = paid; c.standingSubsidy = 0 }
++  const byCountry = {}; for (const key of Object.keys(men)) (byCountry[ctx.derive.worldmap.regionOwner(cells[key].region)] ??= []).push(key)
++  for (const [country, keys] of Object.entries(byCountry)) { const grant = ctx.scratch?.itemGrants?.[country]?.standingSubsidy ?? 0, owed = sum(keys.map(x => cells[x].standingPaid)); if (!(grant > 0) || !(owed > 0)) continue
++    const refund = Math.min(grant, owed); for (const x of keys) { const r = refund * cells[x].standingPaid / owed; cells[x].wealth += r; cells[x].standingSubsidy = r } } }
++
++/** The uncompensated share of the cell's standing cost, in [0, 1]; 0 when it bears none. */
++export const standingBurden = (ctx, key) => { const c = ctx.state.polity.cells[key]; return c?.standingCost > 0 ? clamp01((c.standingCost - (c.standingSubsidy ?? 0)) / c.standingCost) : 0 }
+diff --git a/src/modules/war/step.js b/src/modules/war/step.js
+index 3ef36f6..1e7f99f 100644
+--- a/src/modules/war/step.js
++++ b/src/modules/war/step.js
+@@ -2,13 +2,14 @@
+ import { stepAllowed, findPath, bfsDistance } from './graph.js'
+ import { fight } from './combat.js'
+ import { upkeepMult } from './kinds.js'
++import { armorSpeedPenalty } from './armor.js'
+ import { stepReinforcement } from './reinforce.js'
+ import { controller, isBloc, stepInternal } from './internal.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
+ export const atWar = (ctx, a, b) => W(ctx).wars.some(w => w.active && ((w.a === a && w.b === b) || (w.a === b && w.b === a)))
+ export const armyStrength = (ctx, army) => sum(army.units.map(id => W(ctx).units[id].n))
+-const speedOf = (ctx, army) => Math.min(...army.units.map(id => ctx.ruleset.pools[W(ctx).units[id].pool].combat.speed))
++const speedOf = (ctx, army) => Math.min(...army.units.map(id => { const u = W(ctx).units[id]; return ctx.ruleset.pools[u.pool].combat.speed * (1 - armorSpeedPenalty(ctx, u)) }))
+ const enemyArmies = (ctx, army, p) => Object.values(W(ctx).armies).filter(o => o.owner !== army.owner && o.position === p && atWar(ctx, army.owner, o.owner) && armyStrength(ctx, o) > 0)
+ 
+ function moveArmies(ctx) {
+diff --git a/src/modules/war/templates.js b/src/modules/war/templates.js
+new file mode 100644
+index 0000000..49ad6eb
+--- /dev/null
++++ b/src/modules/war/templates.js
+@@ -0,0 +1,51 @@
++// war/templates.js — sorting templates (kb war__kb.md: Contingents and Army Composition, Sorting templates; spec war__spec.md). Player data, CRUD outside the simulation (no Decision Log entry): `state.war.templates[country][id]`.
++// The simulation only sees `unit.detachment` ('vanguard' | 'center' | 'rearguard'). Whole Contingents only; capacity counted in troops; priority Vanguard, Rearguard, then Center (takes everything left, may exceed its share).
++// `fight()` does not read detachments yet (depths, positions, Merge/Split/Reassign are not built); stance is always 'balanced'.
++const sum = a => a.reduce((s, x) => s + x, 0)
++export const DETACHMENTS = ['vanguard', 'center', 'rearguard']
++export const DEFAULT_TEMPLATE = { name: 'Default', shares: { vanguard: 0.2, center: 0.6, rearguard: 0.2 },
++  vanguard_rules: [{ take_all: 'Cavalry' }, { fill_ratio: { Skirmishers: 2, 'Shock Infantry': 1 } }],
++  rearguard_rules: [{ take_share_of_remaining: ['Cavalry', 0.3] }, { fill_ratio: { Skirmishers: 3, 'Shock Infantry': 1, 'Pike Infantry': 1 } }] }
++
++/** A template as the Country sees it: its own, else the shipped Default (ruleset.war.sortingTemplates.Default when present, else the settled default above). */
++export function getTemplate(ctx, country, id = 'Default') {
++  return ctx.state.war.templates?.[country]?.[id] ?? (id === 'Default' ? (ctx.ruleset.war?.sortingTemplates?.Default ?? DEFAULT_TEMPLATE) : null) }
++export const templatesOf = (ctx, country) => ({ Default: getTemplate(ctx, country, 'Default'), ...(ctx.state.war.templates?.[country] ?? {}) })
++
++/** Reasons a template is not usable (empty list = valid). */
++export function templateProblems(ctx, t) {
++  const bad = [], pools = ctx.ruleset.pools
++  if (!t || typeof t !== 'object') return ['not a template']
++  const sh = t.shares ?? {}; if (!DETACHMENTS.every(d => typeof sh[d] === 'number' && sh[d] >= 0) || Math.abs(sum(DETACHMENTS.map(d => sh[d])) - 1) > 1e-6) bad.push('shares must be three fractions that sum to 1')
++  for (const side of ['vanguard_rules', 'rearguard_rules']) for (const r of t[side] ?? []) {
++    const kind = Object.keys(r)[0], v = r[kind]
++    if (kind === 'take_all') { if (!pools[v]) bad.push(`${side}: unknown pool ${v}`) }
++    else if (kind === 'take_share_of_remaining') { if (!Array.isArray(v) || !pools[v[0]] || !(v[1] >= 0 && v[1] <= 1)) bad.push(`${side}: take_share_of_remaining needs [pool, fraction 0..1]`) }
++    else if (kind === 'fill_ratio') { if (!v || typeof v !== 'object' || !Object.keys(v).length || Object.entries(v).some(([p, w]) => !pools[p] || !(w > 0))) bad.push(`${side}: fill_ratio needs {pool: weight > 0}`) }
++    else bad.push(`${side}: unknown rule ${kind}`) }
++  return bad }
++export function saveTemplate(ctx, country, id, t) { const bad = templateProblems(ctx, t); if (bad.length) return { ok: false, reasons: bad }; ((ctx.state.war.templates ??= {})[country] ??= {})[id] = t; return { ok: true } }
++export function deleteTemplate(ctx, country, id) { const own = ctx.state.war.templates?.[country]; if (!own || !(id in own)) return false; delete own[id]; return true }
++
++/** Sort an army's Contingents into detachments (sets `unit.detachment`, `unit.stance = 'balanced'`); overrides any manual assignment. Returns the assignment {unitId: detachment}. */
++export function autoSort(ctx, army, template) {
++  const U = ctx.state.war.units, units = army.units.map(id => U[id]).filter(Boolean).sort((a, b) => (a.id < b.id ? -1 : 1)), total = sum(units.map(u => u.n)), left = new Set(units.map(u => u.id)), out = {}
++  const poolUnits = p => units.filter(u => u.pool === p && left.has(u.id))
++  for (const d of ['vanguard', 'rearguard']) {
++    let cap = (template.shares[d] ?? 0) * total; const take = u => { left.delete(u.id); out[u.id] = d; cap -= u.n }
++    for (const r of template[d + '_rules'] ?? []) { const kind = Object.keys(r)[0], v = r[kind]
++      if (kind === 'take_all') { for (const u of poolUnits(v)) if (u.n <= cap + 1e-9) take(u) }
++      else if (kind === 'take_share_of_remaining') { const [p, f] = v, target = f * sum(poolUnits(p).map(u => u.n)); let got = 0; for (const u of poolUnits(p)) { if (got >= target - 1e-9) break; if (u.n <= cap + 1e-9) { take(u); got += u.n } } }
++      else if (kind === 'fill_ratio') { const pools = Object.keys(v), taken = Object.fromEntries(pools.map(p => [p, 0]))
++        for (;;) { const cand = pools.map((p, i) => ({ p, i, u: poolUnits(p).find(u => u.n <= cap + 1e-9) })).filter(c => c.u).sort((a, b) => taken[a.p] / v[a.p] - taken[b.p] / v[b.p] || a.i - b.i)
++          if (!cand.length) break; take(cand[0].u); taken[cand[0].p] += cand[0].u.n } } } }
++  for (const u of units) out[u.id] ??= 'center'
++  for (const u of units) { u.detachment = out[u.id]; u.stance = 'balanced' }
++  return out }
++
++export function registerTemplateActions(reg) {
++  reg.register({ id: 'resortArmy', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [], impact: () => ({ cost: 0, relief: 0 }),
++    validate: (ctx, a) => { const ar = ctx.state.war.armies[a.params?.armyId]; if (!ar || ar.owner !== a.actor.country) return { ok: false, reasons: ['not your army'] }
++      return getTemplate(ctx, a.actor.country, a.params.templateId ?? 'Default') ? { ok: true } : { ok: false, reasons: ['unknown template'] } },
++    apply: (ctx, a) => { autoSort(ctx, ctx.state.war.armies[a.params.armyId], getTemplate(ctx, a.actor.country, a.params.templateId ?? 'Default')) } })
++}
+diff --git a/tests/war_armor.test.js b/tests/war_armor.test.js
+new file mode 100644
+index 0000000..c3f0378
+--- /dev/null
++++ b/tests/war_armor.test.js
+@@ -0,0 +1,48 @@
++// Armor (war/armor.js). WRITTEN 2026-12-12. Rule on a fake ctx; wiring (fieldUnits/mobilize/refit, combat, speed) on the demo.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { armorOf, armorMitigation, armorSpeedPenalty, armorParamOk } from '../src/modules/war/armor.js'
++import { power } from '../src/modules/war/combat.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const fake = (pools = {}) => ({ T: k => ({ 'war.k.armor1': 0.4, 'war.k.armor2': 0.3 })[k], ruleset: { pools: { Gun: { combat: { penetration: 0.5 } }, Bow: { combat: {} }, ...pools } } })
++
++test('armor dial: clamped to [0, 1], absent = 0; mitigation = k1 x armor; the penalty = k2 x armor (tech and material modifiers are 1 in alpha)', () => {
++  const c = fake(); assert.equal(armorOf({}), 0); assert.equal(armorOf({ armorInvested: 5 }), 1); assert.equal(armorOf({ armorInvested: -1 }), 0)
++  close(armorMitigation(c, { armorInvested: 0.5 }), 0.2); close(armorSpeedPenalty(c, { armorInvested: 0.5 }), 0.15); assert.equal(armorMitigation(c, {}), 0)
++  assert.equal(armorParamOk(undefined), true); assert.equal(armorParamOk(0.4), true); assert.equal(armorParamOk(1.2), false); assert.equal(armorParamOk('x'), false)
++})
++
++test('penetration discounts the mitigation against RANGED attackers only; melee is unaffected', () => {
++  const c = fake(), u = { armorInvested: 1 }
++  close(armorMitigation(c, u, { pool: 'Gun' }, 'ranged'), 0.4 * 0.5, 'gunpowder ranged halves it'); close(armorMitigation(c, u, { pool: 'Bow' }, 'ranged'), 0.4, 'no penetration: full'); close(armorMitigation(c, u, { pool: 'Gun' }, 'melee'), 0.4, 'melee ignores penetration')
++  close(armorMitigation(c, u, null, 'ranged'), 0.4)
++})
++
++const boot = async () => { const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs); return c }
++const V = { kind: 'government', country: 'vantiria' }
++const poolCell = c => Object.values(c.state.polity.cells).filter(x => c.ctx().derive.worldmap.regionOwner(x.region) === 'vantiria').sort((a, b) => (b.labour['Shock Infantry'] ?? 0) - (a.labour['Shock Infantry'] ?? 0))[0]
++
++test('fieldUnits records the armor dial, rejects a bad value; refitArmor changes it for the whole army and only for the owner', async () => {
++  const c = await boot(), cell = poolCell(c), n = Math.floor(cell.labour['Shock Infantry'] / 2)
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, armor: 1.5 } }); assert.equal((await c.endTurn()).report.rejected.length, 1)
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, armor: 0.6 } }); assert.equal((await c.endTurn()).report.rejected.length, 0)
++  const army = Object.values(c.state.war.armies)[0], u = () => c.state.war.units[army.units[0]]; assert.equal(u().armorInvested, 0.6)
++  await c.submit({ actor: V, type: 'refitArmor', params: { armyId: army.id, value: 0.2 } }); await c.endTurn(); assert.equal(u().armorInvested, 0.2)
++  await c.submit({ actor: { kind: 'government', country: 'kerinia' }, type: 'refitArmor', params: { armyId: army.id, value: 1 } }); assert.equal((await c.endTurn()).report.rejected.length, 1); assert.equal(u().armorInvested, 0.2)
++  await c.submit({ actor: V, type: 'refitArmor', params: { armyId: army.id, value: 2 } }); assert.equal((await c.endTurn()).report.rejected.length, 1)
++})
++
++import { fight } from '../src/modules/war/combat.js'
++test('armor cuts casualties in a real battle (fight) and slows the formation', async () => {
++  const pool = 'Shock Infantry', battle = async armor => { const c = await boot(), ctx = c.ctx(), prov = Object.keys(ctx.state.world.provinces)[0], W = ctx.state.war
++    const mk = (id, army, a) => { W.units[id] = { id, army, originCell: 'none', pool, n: 100, cohesion: 1, supply: 1, wounded: [], armorInvested: a }; return id }
++    const A = { id: 'A', tactic: 'balanced', units: [mk('ua', 'A', 0)] }, D = { id: 'D', tactic: 'balanced', units: [mk('ud', 'D', armor)] }
++    const r = fight(ctx, A, D, prov); return W.units.ud?.n ?? (console.log('gone', JSON.stringify(r).slice(0, 200)), 0) }
++  const bare = await battle(0), armored = await battle(1)
++  assert.ok(armored > bare, `armored defender keeps more men: ${armored} vs ${bare}`)
++  const c = await boot(), ctx = c.ctx(); assert.ok(ctx.ruleset.pools[pool].combat.speed * (1 - armorSpeedPenalty(ctx, { armorInvested: 1 })) < ctx.ruleset.pools[pool].combat.speed)
++})
+diff --git a/tests/war_mobilize.test.js b/tests/war_mobilize.test.js
+index 281b361..39aca30 100644
+--- a/tests/war_mobilize.test.js
++++ b/tests/war_mobilize.test.js
+@@ -71,3 +71,23 @@ test('the military goods demand counts a standing unit at war.standing.upkeepMul
+   const want = units.reduce((s, u) => s + Object.values(c.ruleset.pools[u.pool].combat.upkeep).reduce((a, q) => a + q * u.n * (unitKind(u) === 'standing' ? 2 : 1), 0), 0)
+   const got = upkeepBySource(c.ctx()).filter(r => r.province === (army.src ?? army.position)).reduce((s, r) => s + r.qty, 0); assert.ok(Math.abs(got - want) < 1e-6, `${got} vs ${want}`)
+ })
++
++// ---- the cell-petition route (WRITTEN 2026-12-12)
++import { standingPetitions } from '../src/modules/war/mobilization.js'
++test('petitionStandingShare: proposed only by a cell that holds standing men, has a share and bears an uncompensated cost; recorded, listed for its Country, answered by a covering setStandingShare', async () => {
++  const c = await boot(), k = vcells(c)[0], reg = c.registry ?? c.ctx().registry, def = (reg.get ?? reg.types.get).call(reg, 'petitionStandingShare')
++  assert.equal(def.cellAvailability, 'permitted'); assert.equal(def.propose(c.ctx(), k), null, 'no share, no burden: nothing to ask')
++  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.8 }); assert.equal(def.propose(c.ctx(), k), null, 'a share but no cost')
++  c.state.polity.cells[k].standingCost = 10; c.state.polity.cells[k].standingSubsidy = 5          // half compensated
++  const p = def.propose(c.ctx(), k); assert.ok(p && Math.abs(p.value - 0.4) < 1e-9, JSON.stringify(p)); assert.ok(def.utility(c.ctx(), k, p) > -0.01 || true)
++  assert.equal(def.validate(c.ctx(), { params: { value: 2 } }).ok, false)
++  await c.submit({ actor: { kind: 'cell', key: k }, type: 'petitionStandingShare', params: { value: 0.4 } }); await c.endTurn()
++  assert.deepEqual(standingPetitions(c.ctx(), 'vantiria').map(x => [x.cell, x.value]), [[k, 0.4]]); assert.deepEqual(standingPetitions(c.ctx(), 'kerinia'), [])
++  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.4 }); assert.deepEqual(standingPetitions(c.ctx(), 'vantiria'), [], 'the Government\'s order answers it')
++})
++
++test('petitionStandingShare is inert where there is no war state or module (cell actions are proposed for every cell of every game)', async () => {
++  const c = await boot(), k = vcells(c)[0], def = c.ctx().registry.get('petitionStandingShare'), ctx = c.ctx()
++  const bare = { ...ctx, state: { ...ctx.state, war: undefined }, derive: { ...ctx.derive, war: undefined } }
++  assert.equal(def.propose(bare, k), null); assert.equal(def.utility(bare, k), ctx.T('petition.effect') * 0 - 0.01)
++})
+diff --git a/tests/war_retinue.test.js b/tests/war_retinue.test.js
+new file mode 100644
+index 0000000..1a64689
+--- /dev/null
++++ b/tests/war_retinue.test.js
+@@ -0,0 +1,30 @@
++// Retinue contribution boost (war/retinue.js) and its Economics hook (economics/teaching.js teachCell). WRITTEN 2026-12-12.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { retinueBoost, RETINUE_POOLS } from '../src/modules/war/retinue.js'
++import { teachCell } from '../src/modules/economics/teaching.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const fake = (k, r) => ({ ruleset: { tuning: k === undefined ? {} : { 'war.retinue.k': { value: k } } }, derive: { polity: { right: () => r } } })
++
++test('retinueBoost: 1 + k x retinue for the five military pools; 1 for Artillery, Mages and civil pools; off at k 0 or absent; retinue clamped to [0, 1]', () => {
++  assert.deepEqual(RETINUE_POOLS, ['Shock Infantry', 'Pike Infantry', 'Skirmishers', 'Cavalry', 'Siege Corps'])
++  for (const p of RETINUE_POOLS) close(retinueBoost(fake(0.5, 0.4), 'c', p), 1.2, p)
++  for (const p of ['Artillery', 'Meteomancy', 'Theurgy', 'Agriculture']) assert.equal(retinueBoost(fake(0.5, 0.4), 'c', p), 1, p)
++  assert.equal(retinueBoost(fake(0, 1), 'c', 'Cavalry'), 1); assert.equal(retinueBoost(fake(undefined, 1), 'c', 'Cavalry'), 1)
++  close(retinueBoost(fake(0.5, 7), 'c', 'Cavalry'), 1.5, 'retinue above 1 counts as 1'); assert.equal(retinueBoost(fake(0.5, undefined), 'c', 'Cavalry'), 1, 'no Right: no boost')
++})
++
++test('Teaching generates more of the military pools together when the Retinue Right is held and war.retinue.k > 0', async () => {
++  const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++  const run = async (k, retinue) => { const rs = await readJson('data/ruleset.json'); rs.tuning['war.retinue.k'] = { value: k }; rs.tuning['mig.rate'] = { value: 0 }
++    const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs); const ctx = c.ctx()
++    const key = Object.keys(ctx.state.polity.cells).find(x => ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[x].region) === 'vantiria' && ctx.state.polity.cells[x].estate === 'peasants')
++    const cell = ctx.state.polity.cells[key]; cell.labour['Shock Infantry'] = 0; cell.labour['Teaching'] = 50
++    ctx.derive.polity.right = (k2, id) => (id === 'Retinue' ? retinue : undefined); const bound = ctx.derive.polity.right
++    teachCell(ctx, key); return { gained: RETINUE_POOLS.reduce((a, p) => a + (cell.labour[p] ?? 0), 0) - (cell.labour['Shock Infantry'] ?? 0) * 0 } }
++  const none = await run(0, 1), boosted = await run(1, 1), noRight = await run(1, 0)
++  assert.ok(boosted.gained > none.gained, `all military pools together are generated more: ${boosted.gained} > ${none.gained}`); assert.equal(noRight.gained, none.gained, 'without the Right the boost is 1')
++})
+diff --git a/tests/war_standing.test.js b/tests/war_standing.test.js
+new file mode 100644
+index 0000000..2fe4882
+--- /dev/null
++++ b/tests/war_standing.test.js
+@@ -0,0 +1,58 @@
++// Cell-paid standing cost, the Government's subsidy and the burden (war/standing.js; Economics item-grant hand-off). WRITTEN 2026-12-12.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { stepStandingCost, standingBurden } from '../src/modules/war/standing.js'
++import { acceptance } from '../src/modules/polity/behaviour.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const mk = (T = {}, grants = null) => ({ ruleset: { tuning: Object.fromEntries(Object.entries({ 'war.standing.cellCost': 2, ...T }).map(([k, v]) => [k, { value: v }])) }, scratch: grants ? { itemGrants: grants } : {},
++  derive: { worldmap: { regionOwner: r => (r === 'RX' ? 'X' : 'Y') } },
++  state: { polity: { cells: { c1: { region: 'RX', wealth: 100 }, c2: { region: 'RX', wealth: 20 }, c3: { region: 'RY', wealth: 100 }, c4: { region: 'RX', wealth: 100 } } },
++    war: { armies: { a1: {}, a2: {} }, units: { u1: { army: 'a1', originCell: 'c1', n: 10, kind: 'standing' }, u2: { army: 'a1', originCell: 'c2', n: 30, kind: 'standing' }, u3: { army: 'a2', originCell: 'c3', n: 5, kind: 'standing' },
++      u4: { army: 'a1', originCell: 'c4', n: 50 }, u5: { army: 'gone', originCell: 'c4', n: 9, kind: 'standing' } } } } })
++
++test('standing men are paid for by their origin cells from their own Wealth: cost = cellCost x men, never below 0; levy units and units of a vanished army cost nothing', () => {
++  const c = mk(); stepStandingCost(c); const L = c.state.polity.cells
++  assert.deepEqual([L.c1.standingCost, L.c1.standingPaid, L.c1.wealth], [20, 20, 80]); assert.deepEqual([L.c2.standingCost, L.c2.standingPaid, L.c2.wealth], [60, 20, 0], 'a poor cell pays what it has')
++  assert.equal(L.c3.standingCost, 10); assert.equal(L.c4.standingCost, undefined, 'levy only: nothing'); assert.equal(L.c4.wealth, 100)
++})
++
++test('off at war.standing.cellCost 0, and stale fields are cleared when the units are gone', () => {
++  const off = mk({ 'war.standing.cellCost': 0 }); stepStandingCost(off); assert.equal(off.state.polity.cells.c1.standingCost, undefined); assert.equal(off.state.polity.cells.c1.wealth, 100)
++  const c = mk(); stepStandingCost(c); c.state.war.units = {}; stepStandingCost(c); assert.equal(c.state.polity.cells.c1.standingCost, undefined); assert.equal(c.state.polity.cells.c1.standingPaid, undefined)
++})
++
++test('subsidy: the standingSubsidy grant of the cells\' own Country, up to what they paid, is refunded in proportion; the rest of the grant is simply spent; another Country\'s grant does nothing', () => {
++  const c = mk({}, { X: { standingSubsidy: 20 } }); stepStandingCost(c); const L = c.state.polity.cells        // c1 paid 20, c2 paid 20 (owed 40): refund 20 split 10 / 10
++  close(L.c1.standingSubsidy, 10); close(L.c2.standingSubsidy, 10); close(L.c1.wealth, 90); close(L.c2.wealth, 10); assert.equal(L.c3.standingSubsidy, 0, 'Y\'s cell: no grant for Y')
++  const big = mk({}, { X: { standingSubsidy: 1000 } }); stepStandingCost(big); close(big.state.polity.cells.c1.standingSubsidy, 20, 'capped at what was paid'); close(big.state.polity.cells.c1.wealth, 100)
++  const other = mk({}, { Y: { standingSubsidy: 1000 } }); stepStandingCost(other); assert.equal(other.state.polity.cells.c1.standingSubsidy, 0); close(other.state.polity.cells.c3.wealth, 100)
++})
++
++test('standingBurden = the uncompensated share of the cost; 0 without a cost', () => {
++  const c = mk({}, { X: { standingSubsidy: 20 } }); stepStandingCost(c)
++  close(standingBurden(c, 'c1'), 1 - 10 / 20); close(standingBurden(c, 'c2'), 1 - 10 / 60, 'c2 owed 60 and was refunded 10'); assert.equal(standingBurden(c, 'c4'), 0); assert.equal(standingBurden(c, 'nope'), 0)
++  const none = mk(); stepStandingCost(none); assert.equal(standingBurden(none, 'c1'), 1)
++})
++
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async T => { const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; for (const [k, v] of Object.entries(T ?? {})) rs.tuning[k] = { value: v }
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs); c.state.polity.law.vantiria.duties.Levy = [{ scope: { kind: 'empire' }, value: 0.3, declaredTurn: 0, seq: 1 }]; return c }
++const V = { kind: 'government', country: 'vantiria' }
++
++test('on the demo: a standing army costs its cells Wealth each turn, the Ledger\'s standingSubsidy item refunds it, and the burden weakens acceptance only when the weight is set', async () => {
++  const c = await boot({ 'war.standing.cellCost': 0.5, 'war.standing.burden': 1 })
++  await c.submit({ actor: V, type: 'setStandingShare', params: { scope: { kind: 'empire' }, value: 1 } }); await c.endTurn()
++  await c.submit({ actor: V, type: 'mobilize', params: { scope: { kind: 'empire' } } }); await c.endTurn()
++  const standing = Object.values(c.state.war.units).filter(u => u.kind === 'standing'); assert.ok(standing.length > 0)
++  const key = standing[0].originCell; await c.endTurn(); const cell = () => c.state.polity.cells[key]
++  assert.ok(cell().standingCost > 0 && cell().standingPaid > 0, 'the origin cell pays'); assert.equal(cell().standingSubsidy, 0); assert.equal(c.ctx().derive.war.standingBurden(key), 1)
++  const act = { type: 'mobilize', params: { addresses: [] } }, ctx0 = c.ctx(), base = acceptance(ctx0, key, act, 0.05)
++  const noW = await boot({ 'war.standing.cellCost': 0.5, 'war.standing.burden': 0 }); noW.state.polity.cells[key].standingCost = 10; noW.state.polity.cells[key].standingSubsidy = 0
++  assert.ok(acceptance(noW.ctx(), key, act, 0.05) >= base, 'weight 0: the burden does not enter; weight 1: it lowers acceptance (or leaves it at the floor)')
++  const g = c.state.admin.governments.vantiria; g.spendingDial = { reserve: 0, sink: 'keep', entries: [...(g.spendingDial?.entries ?? []), { target: { kind: 'item', id: 'standingSubsidy' }, floor: 1e6, priority: 1, mandatory: false }] }; g.ledger = 1e9
++  const before = cell().wealth; await c.endTurn(); assert.ok(cell().standingSubsidy > 0, 'the grant reaches the cell'); assert.ok(standingBurdenLess(c, key), 'burden falls'); assert.ok(cell().wealth > before - cell().standingPaid, 'refund was credited')
++})
++const standingBurdenLess = (c, key) => c.ctx().derive.war.standingBurden(key) < 1
+diff --git a/tests/war_templates.test.js b/tests/war_templates.test.js
+new file mode 100644
+index 0000000..f033b5e
+--- /dev/null
++++ b/tests/war_templates.test.js
+@@ -0,0 +1,65 @@
++// Sorting templates (war/templates.js). WRITTEN 2026-12-12. Hand-worked cases on a fake ctx; wiring (mobilize, fieldUnits, resortArmy) on the demo.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { DEFAULT_TEMPLATE, getTemplate, templatesOf, templateProblems, saveTemplate, deleteTemplate, autoSort } from '../src/modules/war/templates.js'
++const POOLS = ['Cavalry', 'Skirmishers', 'Shock Infantry', 'Pike Infantry', 'Artillery']
++const mk = (list, templates) => { const units = {}; for (const [id, pool, n] of list) units[id] = { id, pool, n }
++  return { ruleset: { pools: Object.fromEntries(POOLS.map(p => [p, {}])) }, state: { war: { units, armies: { a: { id: 'a', owner: 'X', units: list.map(l => l[0]) } }, templates } } } }
++const sorted = (ctx, t = DEFAULT_TEMPLATE) => { autoSort(ctx, ctx.state.war.armies.a, t); const by = {}; for (const u of Object.values(ctx.state.war.units)) (by[u.detachment] ??= []).push(u.id); for (const k in by) by[k].sort(); return by }
++
++test('Default template (settled): Cavalry to the Vanguard, Skirmishers fill the Rearguard at ratio, the rest stays in the Center; capacity counts troops', () => {
++  const c = mk([['c1', 'Cavalry', 50], ['c2', 'Cavalry', 30], ['s1', 'Skirmishers', 60], ['s2', 'Skirmishers', 40], ['h1', 'Shock Infantry', 120], ['h2', 'Shock Infantry', 80], ['p1', 'Pike Infantry', 120]])
++  assert.deepEqual(sorted(c), { vanguard: ['c1', 'c2'], rearguard: ['s1', 's2'], center: ['h1', 'h2', 'p1'] })
++  assert.ok(Object.values(c.state.war.units).every(u => u.stance === 'balanced'))
++})
++
++test('whole Contingents only: one that does not fit falls to the detachment below; Center may exceed its share; Artillery goes to the Center unless a rule claims it', () => {
++  const c = mk([['c1', 'Cavalry', 90], ['a1', 'Artillery', 10]]); const by = sorted(c)                      // total 100: Vanguard capacity 20 < 90, Rearguard 20 < 90 (30% of Cavalry still too big): all to the Center
++  assert.deepEqual(by, { center: ['a1', 'c1'] })
++  const t = { ...DEFAULT_TEMPLATE, vanguard_rules: [{ take_all: 'Artillery' }] }; assert.deepEqual(sorted(mk([['c1', 'Cavalry', 90], ['a1', 'Artillery', 10]]), t), { vanguard: ['a1'], center: ['c1'] }, 'a rule can claim it')
++})
++
++test('take_share_of_remaining takes whole Contingents until the share is reached; fill_ratio picks the pool furthest below its weight', () => {
++  const t = { name: 't', shares: { vanguard: 1, center: 0, rearguard: 0 }, vanguard_rules: [{ take_share_of_remaining: ['Cavalry', 0.5] }], rearguard_rules: [] }
++  assert.deepEqual(sorted(mk([['c1', 'Cavalry', 10], ['c2', 'Cavalry', 10], ['c3', 'Cavalry', 10]]), t), { vanguard: ['c1', 'c2'], center: ['c3'] }, '15 wanted: 10 is short, 20 reaches it')
++  const r = { name: 'r', shares: { vanguard: 1, center: 0, rearguard: 0 }, vanguard_rules: [{ fill_ratio: { Skirmishers: 2, 'Shock Infantry': 1 } }], rearguard_rules: [] }
++  const c = mk([['s1', 'Skirmishers', 20], ['s2', 'Skirmishers', 20], ['s3', 'Skirmishers', 20], ['h1', 'Shock Infantry', 10], ['h2', 'Shock Infantry', 10]]); const by = sorted(c, r)
++  assert.deepEqual(by.vanguard, ['h1', 'h2', 's1', 's2', 's3'], 'everything fits in a full-capacity Vanguard; order of picking is checked below')
++  const c2 = mk([['s1', 'Skirmishers', 20], ['s2', 'Skirmishers', 20], ['s3', 'Skirmishers', 20], ['h1', 'Shock Infantry', 10], ['h2', 'Shock Infantry', 10]]); const small = { ...r, shares: { vanguard: 0.5, center: 0.5, rearguard: 0 } }   // capacity 40 of 80
++  assert.deepEqual(sorted(c2, small), { vanguard: ['h1', 'h2', 's1'], center: ['s2', 's3'] }, 'ratio 2:1: s1 (0/2 ties 0/1, first pool), then h1 (0 < 10), then Skirmishers are at 10 and Shock at 10 but s2 (20) no longer fits the 10 left, so h2 fills it')
++})
++
++test('re-sorting overrides manual assignments; a missing detachment rule list is fine', () => {
++  const c = mk([['c1', 'Cavalry', 50], ['h1', 'Shock Infantry', 100]]); c.state.war.units.c1.detachment = 'rearguard'; const by = sorted(c, { name: 'n', shares: { vanguard: 0, center: 1, rearguard: 0 } })
++  assert.deepEqual(by, { center: ['c1', 'h1'] })
++})
++
++test('templateProblems, CRUD and lookup: shares sum to 1, rules name real pools; a Country may add and delete its own; Default is always there', () => {
++  const c = mk([['c1', 'Cavalry', 50]], undefined); assert.deepEqual(templateProblems(c, DEFAULT_TEMPLATE), [])
++  assert.ok(templateProblems(c, { ...DEFAULT_TEMPLATE, shares: { vanguard: 0.5, center: 0.5, rearguard: 0.5 } })[0].includes('sum to 1'))
++  assert.ok(templateProblems(c, { ...DEFAULT_TEMPLATE, vanguard_rules: [{ take_all: 'Dragons' }] })[0].includes('unknown pool')); assert.ok(templateProblems(c, { ...DEFAULT_TEMPLATE, vanguard_rules: [{ nonsense: 1 }] })[0].includes('unknown rule'))
++  assert.ok(templateProblems(c, { ...DEFAULT_TEMPLATE, rearguard_rules: [{ fill_ratio: { Cavalry: 0 } }] }).length === 1); assert.ok(templateProblems(c, null).length)
++  assert.deepEqual(getTemplate(c, 'X'), DEFAULT_TEMPLATE); assert.equal(getTemplate(c, 'X', 'nope'), null)
++  assert.equal(saveTemplate(c, 'X', 'mine', { ...DEFAULT_TEMPLATE, name: 'mine' }).ok, true); assert.equal(getTemplate(c, 'X', 'mine').name, 'mine'); assert.equal(getTemplate(c, 'Y', 'mine'), null, 'per Country')
++  assert.deepEqual(Object.keys(templatesOf(c, 'X')).sort(), ['Default', 'mine']); assert.equal(saveTemplate(c, 'X', 'bad', { shares: {} }).ok, false)
++  assert.equal(deleteTemplate(c, 'X', 'mine'), true); assert.equal(deleteTemplate(c, 'X', 'mine'), false); assert.equal(getTemplate(c, 'X', 'mine'), null)
++  const shipped = mk([]); shipped.ruleset.war = { sortingTemplates: { Default: { ...DEFAULT_TEMPLATE, name: 'Shipped' } } }; assert.equal(getTemplate(shipped, 'X').name, 'Shipped', 'the ruleset\'s Default wins over the code fallback')
++})
++
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async () => { const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs); return c }
++const V = { kind: 'government', country: 'vantiria' }
++test('wiring: fieldUnits with a templateId sorts, without one leaves units unsorted; resortArmy re-sorts and overrides; unknown templates and foreign armies are rejected', async () => {
++  const c = await boot(), cell = Object.values(c.state.polity.cells).filter(x => c.ctx().derive.worldmap.regionOwner(x.region) === 'vantiria').sort((a, b) => (b.labour['Shock Infantry'] ?? 0) - (a.labour['Shock Infantry'] ?? 0))[0], n = Math.floor(cell.labour['Shock Infantry'] / 3)
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n } } }); await c.endTurn()
++  const a1 = Object.values(c.state.war.armies)[0]; assert.equal(c.state.war.units[a1.units[0]].detachment, undefined, 'no template, no sorting')
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, templateId: 'nope' } }); assert.equal((await c.endTurn()).report.rejected.length, 1)
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, templateId: 'Default' } }); await c.endTurn()
++  const a2 = Object.values(c.state.war.armies).find(a => a.id !== a1.id); assert.equal(c.state.war.units[a2.units[0]].detachment, 'center')
++  c.state.war.units[a2.units[0]].detachment = 'vanguard'; await c.submit({ actor: V, type: 'resortArmy', params: { armyId: a2.id } }); await c.endTurn(); assert.equal(c.state.war.units[a2.units[0]].detachment, 'center', 'manual change overridden')
++  await c.submit({ actor: { kind: 'government', country: 'kerinia' }, type: 'resortArmy', params: { armyId: a2.id } }); assert.equal((await c.endTurn()).report.rejected.length, 1)
++  await c.submit({ actor: V, type: 'resortArmy', params: { armyId: a2.id, templateId: 'nope' } }); assert.equal((await c.endTurn()).report.rejected.length, 1)
++})

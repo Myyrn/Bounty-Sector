@@ -82,6 +82,7 @@ through normal channels. Taxation is unchanged (post-cascade). Because it bypass
 goods and labour as an ordinary market participant (Ledger Wealth, tariffs,
 throughput, prices) and competes with cells under the usual rules.
 
+**Alpha form (2026-12-13)**: an Event buying a quantity of a good from the zone's warehouses into the Government inventory at the last derived price; the Ledger pays the zone's cells by population. The spending-dial form is not built.
 **Government as seller / grantor (2026-11-09)**: the Government may (i) **sell** goods from its inventory (requisitioned or bought) into a zone market at the derived price — proceeds to the Ledger, price pressure through scarcity — or (ii) **grant** goods in kind to a cell, scope filter or Nation (a benefit: pain-alleviating if it relieves a need, joy-giving otherwise; no Ledger flow). Both are Event Drafts (goods, quantity, province/zone, target).
 
 ### Non-Material Consumption Channel
@@ -187,6 +188,7 @@ investment. Cross-Empire edges additionally gated by Diplomacy.
 ```
 shipment_value_realized = base_value − State_tariff(origin) − Σ estate_tariff(transit) − State_tariff(destination)
 ```
+**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers. Estate-tariffs are not built.
 Levied by any Actor/Estate-cell holding Local Jurisdiction over a transited
 province. Affects extracted value only, never `throughput_cap`.
 
@@ -197,7 +199,7 @@ warehouse(province) = { capacity, built_cost, upkeep_cost }
 Tracked per province (not per zone). Built via Builders + Wealth. Overflow:
 perishables spoil at a decay rate; non-perishables degrade slower, exposed
 to theft/seizure during unrest.
-**Alpha numbers (2026-12-13)**: each turn a warehouse loses the good's decay rate if perishable, 0.2 of it otherwise; the numeraire keeps. Theft and seizure are not built.
+**Alpha form (2026-12-13, numbers delegated to Claude; placeholders)**: capacity = 2 units per inhabitant plus what was built (a scenario `capacity` wins). Only the stock above capacity spoils: perishables at the good's decay rate, the rest at 0.2 of it; the numeraire keeps. Unrest (the Region's share of people rebelling or refusing) strips up to 10% of non-perishables per turn. The Government builds capacity for 0.5 Ledger per unit, needing 1 free Builder in the Region per 20 units (an immediate check, the Builder is not tied up), and pays 0.02 per built unit per turn; unpaid capacity is lost.
 
 ```
 Placeholder pools (flag placeholder = true, replaceable at the numbers pass): Fishing, Reagent Gathering
@@ -292,6 +294,6 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4
   - Data Structures > Trade-Zone Edges = 1
-  - Data Structures > Estate-Tariffs = 1
-  - Data Structures > Warehousing (per province) = 2
+  - Data Structures > Estate-Tariffs = 2
+  - Data Structures > Warehousing (per province) = 3
   - Rules = 3

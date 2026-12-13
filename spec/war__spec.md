@@ -117,14 +117,14 @@ garrison(province) = { strength, maxCapacity: h(fortificationLevel(province)), c
 refillGarrisons(ctx) { for p of provinces: want = min(cap, cap × priority(region)); draw anonymously from Army pools by priority (0 = field units first) }
 setGarrisonPriority {region, value:0..1}     // dial (scalar, plain); public
 ```
-- Fields as a full unit in Relief battles. `fortificationLevel` beyond fortress edges is not in code.
+- Fields as a full unit in Relief battles (`forts.js`). `fortificationLevel` beyond fortress edges is not in code.
 
 ### Combat Envelope
 Code: `combat.js` (`power`, `defence`, `stat`), ruleset `pools[pool].combat`
 ```js
 base_envelope(pool) = ruleset.pools[pool].combat = { meleeAtk, meleeDef, rangedAtk, rangedDef, speed, discipline?, tags[], upkeep:{good:qty}, siege? }
 power(u, army, terrain, kind) = base × u.n × terrainMod × u.cohesion × (0.5 + 0.5·u.supply) × tacticMod(army).atk        // (code-led) supply and cohesion scale power
-chargeBonus = T('war.k.charge') × speed(u)      // derived at resolution; NOT in code
+chargeBonus = T('war.k.charge') × speed(u)      // derived at resolution (combat.js, on a winning charge)
 ```
 - Never stored: `charge_bonus`, `armor_mitigation`, `armor_speed_penalty`.
 
@@ -194,7 +194,7 @@ u.supply = clamp01(base × got);  u.cohesion −= 0.02 when u.supply < 0.5
 army.src = nearest source province       // read back by Economics next turn as military demand (upkeepBySource)
 ```
 - Since 2026-12-13 (`supplyNetwork` in `step.js`, `tests/war_supply_report.test.js`): path and source = provinces the owner occupies, or own/allied provinces that the owner of the province controls and nobody outside the alliance occupies; a province besieged by an enemy is not a source; edges obey the Mountain rule (`edgePassable`). `allied` = `treatyTier` in Confederation, Defensive, Coalition, StandingOffensive **(spec decision) confirmed 2026-12-13**. Not built: Warehousing-sufficiency check, access-granted territory (Diplomacy has no such grant).
-- Wartime Requisition override and Vanguard local requisition (two Opinion hits toward the occupier): Economics/polity; not in code. Alpha naval: sea lanes carry transport and supply only (Naval scope).
+- Wartime Requisition override and Vanguard local requisition: `war/logistics.js`. Alpha naval: sea lanes carry transport and supply only (Naval scope).
 - Target: `army.pathSevered` set here (feeds Reinforcement); `standing` units' upkeep payer (Mobilization).
 
 ### Fortress / Blockade Typing (derived)
@@ -218,7 +218,7 @@ ratio = clamp((rate×siegeStr − def)/(rate×siegeStr + def), −0.5, 1)
 progress += T('war.siege.capture') / T('war.siege.turns') × ratio;  progress = max(0, progress)                     // ≈ `turns` turns when the besieger dominates
 logScore(cause 'siege', cells of p, {turns:1}) every turn;  at progress ≥ capture → occupation (or liberation if the owner retakes a bloc-held province)
 ```
-- Sally, Relief, Assault: not in code. A siege starts when an army sits in an enemy-controlled province with no enemy army present.
+- Sally, Relief, Assault: `war/forts.js`, `step.js`. A siege starts when an army sits in an enemy-controlled province with no enemy army present.
 
 ### Battle Resolution (sequential, state carries forward)
 Code: `combat.js` (`fight`), `step.js` (`clashes`)
@@ -271,7 +271,7 @@ inBorderRegionAdjacent(army, target) = army's province lies in a Region owned by
 Code: `step.js` (`sieges`, `W.occupations`), `module.js` (`occupiedShare`, `enactPeace`), `internal.js` (`controller`)
 - `occupations[p] = {occupier, since, rebel?}` applied at capture; peace ratification removes occupations of the war's two sides (`enactPeace`, called by `war.peaceResolve` and by a concluded Peace Conference session); unilateral Annexation: Diplomacy.
 - Consequences are read, not duplicated: cells' `occupiedShare` (`derive.war`) drives `warHarm` (+`war.occ.harm × share` per turn) and the polity/administration reads for the faction-eligibility exclusion, Grievance: Occupation or liberator sympathy, martial-law Control cost, uprising threshold, hampered Espionage. **(code-led)** only `warHarm`/Security grievance and `controller()` are confirmed in code; the rest is unverified here.
-- Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance; not in code.
+- Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance (`war/logistics.js`).
 
 ### Occupation garrison (soft, substitutable — settled 2026-11-02)
 Code: `garrisonDemand`, `troopsPresent`, `occupationReadout`, `occupationControlCost` in `src/modules/war/readouts.js` (2026-12-12, `tests/war_readouts.test.js`); `martialCost` still implements the civil-war variant and `derive.war.martialCost` now adds `occupationControlCost` for the occupier Country. **Alpha form, (spec decisions) awaiting OK**: computed per occupied province (not per cell); `warHarm` of the cells there (presence-weighted) stands in for `grievance.occupation`; troops present = the occupier's armies standing in it; the unmet share is paid in Control through the new key `war.occ.control` (0 = off, so existing games do not change) instead of `war.martialLaw.control`; `uprisingThreshold` is reported per cell, but no uprising rule consumes it for foreign occupation yet

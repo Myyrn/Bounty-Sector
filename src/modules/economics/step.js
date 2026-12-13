@@ -4,6 +4,7 @@ import { resolveState, covers } from '../../kernel/scope.js'
 import { resolveAllocation } from '../../kernel/allocation.js'
 import { scopeCtx } from '../administration/module.js'
 import * as D from './derive.js'
+import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
@@ -12,18 +13,17 @@ const countryOfCell = (ctx, k) => W(ctx).regionOwner(parseCellKey(k).region)
 
 // ---- warehouses (province-level stock, zone-pooled markets)
 const wh = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })      // capacity null = unlimited (JSON-safe)
-const capOf = (ctx, p) => wh(ctx, p).capacity ?? Infinity
 const zoneStock = (ctx, zs, z, g) => sum(zs[z].map(p => wh(ctx, p).stock[g] ?? 0))
 function zoneTake(ctx, zs, z, g, q) {                                  // draw pro rata from the zone's warehouses
   const tot = zoneStock(ctx, zs, z, g); if (tot <= 0 || q <= 0) return 0; const take = Math.min(q, tot)
   for (const p of zs[z]) { const s = wh(ctx, p).stock; s[g] = (s[g] ?? 0) - take * (s[g] ?? 0) / tot }
   return take }
-function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's province warehouses by capacity headroom (overflow spoils)
-  const ps = zs[z], used = p => sum(Object.values(wh(ctx, p).stock)), room = p => Math.max(0, capOf(ctx, p) - used(p))
-  const rooms = ps.map(room), tot = sum(rooms); let placed = 0
-  if (tot === Infinity || ps.some(p => capOf(ctx, p) === Infinity)) { const p = ps[0]; wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + q; return q }
-  ps.forEach((p, i) => { const put = tot ? Math.min(q * rooms[i] / tot, rooms[i]) : 0; wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + put; placed += put })
-  return placed }
+function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
+  const ps = zs[z], put = (p, n) => { wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + n }
+  let left = q
+  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - sum(Object.values(wh(ctx, p).stock))), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
+  if (left > 0) put(ps[0], left)
+  return q }
 
 // ---- production: extraction then per-zone processing; outputs credited to cells
 function production(ctx) {
@@ -124,10 +124,14 @@ function pricePass(ctx) {
   const lvl = ctx.derive.economics.priceLevel()
   const base = g => ctx.ruleset.goods[g].baseValue
   const pre = (z, g) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl
+  const ownerOf = z => ctx.state.world.provinces[zs[z][0]]?.owner ?? null
+  ctx.scratch.borderFlows = []
   for (const [a, b] of D.zoneEdges(ctx)) for (const g of goods) {       // cross-zone flows: one pass, capped by throughput
-    let cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1); const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a]
+    const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a], origin = ownerOf(lo), destination = ownerOf(hi), border = origin !== destination
+    const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - tariffOf(ctx, origin)) * (1 - tariffOf(ctx, destination)) : 1)
     if (pre(hi, g) > pre(lo, g) * (1 + ctx.T('flow.friction'))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
-      if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q } } }
+      if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q
+        if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, value: q * pre(lo, g) }) } } }
   ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
 }
@@ -208,15 +212,10 @@ function ledgerUpdate(ctx, L0) {
 import { stepTeaching } from './teaching.js'
 import { stepNonMaterial } from './nonmaterial.js'
 import { stepDefection } from './defection.js'
-/** Warehousing losses (kb): perishables spoil at the good's decay rate; the rest degrade at `warehouse.slowShare` of it. The numeraire keeps. */
-export function spoilage(ctx) {
-  const slow = ctx.ruleset.tuning?.['warehouse.slowShare']?.value ?? 0.2, scale = ctx.ruleset.tuning?.['warehouse.spoilScale']?.value ?? 1
-  for (const w of Object.values(ctx.state.economy.warehouses)) for (const g of Object.keys(w.stock)) { const good = ctx.ruleset.goods[g]; if (!good || good.numeraire) continue
-    w.stock[g] *= 1 - Math.min(1, scale * (good.decayRate ?? 0) * (good.perishable ? 1 : slow)) } }
 export function step3(ctx) {
   ctx.scratch = {}; ctx._grav = null
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); spoilage(ctx)
+  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))

@@ -11,9 +11,9 @@ export function ownerTradeFactor(ctx, a, b, good, grants = axisGrants(ctx)) {
   return 1 }
 
 /** Goods-independent trade openness of the border between two Countries, in [0,1]: the mean of ownerTradeFactor over the ruleset goods.
- *  1 unrestricted; 0 under an embargo or when every good is banned. Tariffs are not in code yet (Estate-/State tariffs), so they do not lower it. */
+ *  1 unrestricted; 0 under an embargo or when every good is banned. Each side's State tariff lowers it too (Estate-tariffs are not in code). */
 export function borderOpenness(ctx, a, b) {
   if (!a || !b || a === b) return 1
   const goods = Object.keys(ctx.ruleset.goods ?? {}); if (!goods.length) return 1
   const grants = axisGrants(ctx)
-  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length }
+  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length * (1 - (ctx.state.economy?.tariffs?.[a] ?? 0)) * (1 - (ctx.state.economy?.tariffs?.[b] ?? 0)) }

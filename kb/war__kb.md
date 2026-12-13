@@ -63,6 +63,9 @@ effectiveness bonus to infantry/cavalry/artillery **conditional on live
 ammunition Supply**; cut off, effectiveness degrades toward/below
 cold-steel baseline rather than losing a flat bonus.
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+The tier is set per Country (`technologyTier`, default cold steel). At gunpowder tier infantry, Cavalry and Artillery draw 0.005 Gunpowder per man: attack ×1.5 fully supplied, ×0.9 with none; supplied ranged units penetrate 60% of armor; the armor speed penalty is ×1.25.
+
 ### Army Roster
 Six Army Skilled Labor pools (Economics' 19-pool list):
 `Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Artillery, Siege Corps`
@@ -221,6 +224,9 @@ No `origin_cell` — anonymous draw; losses never trace to a cell's war-harm acc
 per-Region `priority ∈ [0,1]` dial (0 = field units drawn first). Fields
 as a full unit in Relief battles.
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. It draws no counted labour (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
+
 ### Combat Envelope
 ```
 base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
@@ -228,6 +234,9 @@ base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
 ```
 `charge_bonus = k × speed(unit)` — derived at resolution, never stored.
 `armor_mitigation`/`armor_speed_penalty` — see Armor.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`charge_bonus = war.k.charge (0.1) × speed`, applied to a mounted sub-unit's melee only when it bypasses the screen (Evasion / Compel).
 
 ### Traits & Interactions (sparse tags)
 ```
@@ -249,6 +258,9 @@ nation_material_modifier(nation) = { effectiveness_mult, speed_penalty_mult }   
 No new pools for heavy/light variants (recostuming principle) — e.g.
 Nobility Cavalry: def+/atk+/speed−/upkeep+; Peasantry Cavalry: speed+/
 upkeep−/pursuit bonus.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+Nobility: every pool defence ×1.1, upkeep ×1.1; Cavalry attack and defence ×1.15, speed ×0.9, upkeep ×1.3. Peasantry Cavalry: speed ×1.15, upkeep ×0.85, pursuit ×1.3. A Nation's `materialModifier {effectiveness, speedPenalty}` scales Armor mitigation and Armor speed penalty (default 1).
 
 ### Armor
 ```
@@ -312,6 +324,12 @@ division of the army, not a tactical battle line:
 2. Compel — Vanguard vs. Vanguard via `screening_strength`: defender wins → clean disengage; attacker too weak → deflected; attacker wins → battle at current depths.
 3. Rearguard raids — cheaper, separate Supply-interdiction action. A Vanguard that raids the supply routes instead of trying to intercept the army meets the defender's **Rearguard**, which can intercept it via the same `screening_strength` contest (see Detachment roles).
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`screening_strength = Σ men × discipline × reach_bonus (1.5 for reach) × tactic screen × cohesion`; discipline: Shock 1, Pike 1.2, Skirmishers 0.8, Cavalry 1, Artillery 0.6, Siege Corps 0.7.
+- **Charge contest (melee)**: mounted screening against the enemy's foot screen. Winning pairs the mounted unit with a ranged unit and grants the charge bonus; losing pairs it with a reach unit.
+- **Compel**: runs only when the defender's Vanguard is on Shadow/Screen. A slower attacker lets the defender disengage; attacker/defender screening ≥ 1 gives battle, below 0.5 the attacker is deflected, between them the defender disengages. A cornered army fights. A Relief battle cannot be evaded.
+- **Rearguard**: a present one halves pursuit; an army with none, beaten by at least twice its men, is encircled and takes extra casualties.
+
 ### Supply
 ```
 supply(unit) = f(path_distance_to_nearest_valid_source, terrain/edge
@@ -327,6 +345,12 @@ territory, bypassing home-source pathing. Interdiction: enemy occupation
 of a transit province breaks the edge for pathing that turn; besieging the
 source cuts it entirely. An unbroken path also gates Reinforcement (proposed, above).
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+- **Warehousing**: the nearest source holding one turn of every need is used first; with none, the nearest friendly source.
+- **Access**: a `MilitaryAccess` treaty lets the grantee's supply use the grantor's territory.
+- **Requisition**: while at war, the source Region's Requisition Duties take upkeep straight from stock before the market, with the usual Opinion hit.
+- **Foraging**: a Vanguard in enemy or occupied land feeds from that Region's stock, needing no supply path; the cells take two Opinion hits (direct and structural) on the Requisition scale.
+
 ### Fortress / Blockade Typing (derived)
 ```
 blockade_type(fortress) = hard-capable if edge ∈ {mountain_pass, river_crossing}
@@ -337,6 +361,9 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
 ```
 River hard-block applies only to the specific crossing edge. Province
 Fortress fixed at `depth = 0.5` regardless of entry side.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
 
 ### Settlements
 ```
@@ -357,6 +384,9 @@ entry every turn it holds. Besieger's own army draws Supply normally
 forces a normal field Compel. Relief: friendly army skips detection,
 triggers immediate Compel; garrison may sally as a full unit. Assault:
 besieger spends Siege Corps for an immediate capture attempt scaled by progress.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+A defender with no friendly neighbouring province free of enemies is cut off: its defence is halved. **Assault**: an order to a besieging army with Siege Corps; adds up to half the capture threshold at once, scaled by engine strength against defence, and costs 25% of the Siege Corps.
 
 ### Battle Resolution (sequential, state carries forward)
 1. **Skirmish** — ranged vs. ranged (full-effect); ranged vs. melee-tagged (harassment, reduced). Carries into Melee.
@@ -393,6 +423,18 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 **Class (settled 2026-11-02)**: Army Tactics are **dials** — free to change, with consequences coming only from the resulting state.
 **Scope (settled 2026-11-10)**: a tactic is set **per detachment**, not per army.
 **Alpha form (confirmed 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+| Tactic | attack | defence | other effect |
+|---|---|---|---|
+| Seek Battle | 1.15 | 0.9 | |
+| Raid | 1 | 0.9 | in enemy land destroys up to 10% of the province warehouse stock per turn (full at 500 men); a raiding Vanguard next to an enemy army cuts its supply 30% if it beats that army's Rearguard screen |
+| Forced March | 0.9 | 0.9 | speed ×1.5, supply ×0.85, cohesion −0.02 per marching turn, screen ×0.8 |
+| Siege | 0.9 | 0.9 | siege strength ×1.5; reduces hard Fortress edges in front of the army |
+| Garrison/Hold | 0.9 | 1.15 | screen ×1.1 |
+| Shadow/Screen | 0.7 | 0.9 | screen ×1.4; the only tactic on which a Vanguard tries to evade |
+| Blockade | 0.9 | 1 | lets supply pass a soft Fortress at ×3 its garrison |
+`balanced` is the default (no modifier).
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
@@ -609,29 +651,31 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
 - **2026-12-13 — confirmed by the designer**: the alpha reroute turn and per-detachment tactics.
 - **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
+- **2026-12-13 — confirmed by the designer**: the slice-10 decisions (supply allies, melee-only matchup).
+- **2026-12-13 — alpha forms added** for tactics, screening/charge/Compel/Rearguard, fortress typing, Garrison, Sally/Relief/Assault, Technology Tier, Estate/Nation modifiers, Requisition, foraging, Warehousing and access; effects and numbers delegated by the designer.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
-  - Data Structures > Technology Tier = 1
+  - Data Structures > Technology Tier = 2
   - Data Structures > Army Roster = 1
   - Data Structures > Fielded Unit (Standing Commitment) = 1
   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1
   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1
   - Data Structures > Contingents and Army Composition (2026-11-10) = 1
   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1
-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1
-  - Data Structures > Combat Envelope = 1
+  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2
+  - Data Structures > Combat Envelope = 2
   - Data Structures > Traits & Interactions (sparse tags) = 1
-  - Data Structures > Estate / Nation Modifiers = 1
+  - Data Structures > Estate / Nation Modifiers = 2
   - Data Structures > Armor = 1
   - Data Structures > Terrain Combat Modifier = 1
   - Data Structures > Army Position & Maneuver = 3
-  - Data Structures > Evasion / Compel = 1
-  - Data Structures > Supply = 1
-  - Data Structures > Fortress / Blockade Typing (derived) = 1
+  - Data Structures > Evasion / Compel = 2
+  - Data Structures > Supply = 2
+  - Data Structures > Fortress / Blockade Typing (derived) = 2
   - Data Structures > Settlements = 1
-  - Data Structures > Siege State = 1
+  - Data Structures > Siege State = 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
-  - Data Structures > Army Tactics = 2
+  - Data Structures > Army Tactics = 3
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1

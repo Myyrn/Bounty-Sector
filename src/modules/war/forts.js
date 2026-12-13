@@ -8,19 +8,49 @@ export const fortEdge = (ctx, a, b) => { const e = ctx.state.world.edges[edgeKey
 /** 'hard' blocks movement until reduced; 'soft' only interdicts Supply. */
 export const blockadeType = (ctx, a, b) => (HARD_EDGES.includes(ctx.state.world.edges[edgeKey(a, b)]?.type) || [a, b].some(p => P(ctx)[p].forestation >= ctx.T('war.forest.block')) ? 'hard' : 'soft')
 
-// ---- Garrison: anonymous men per province, full until a siege wears it down ----
+// ---- Garrison: a recurring claim on the Army labour of the province's Region. Losses are not traced to war harm (anonymous), but the dead leave the cells. ----
+// `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`. Strength points = men / war.garrison.men. A province with no record yet reads as full (what it can muster).
+const sum = a => a.reduce((s, x) => s + x, 0)
+const scaleOf = ctx => tk(ctx, 'war.garrison.men')
 export const garrisonCapacity = (ctx, p) => ctx.T('war.garrison.perPop') * P(ctx)[p].population
-export const garrisonStrength = (ctx, p) => Math.min(W(ctx).garrisons?.[p] ?? Infinity, garrisonCapacity(ctx, p))
-export const setGarrison = (ctx, p, n) => { (W(ctx).garrisons ??= {})[p] = Math.max(0, n) }
-/** Refill per turn, outside a siege: refill x the Region's priority dial x capacity. */
-export function refillGarrisons(ctx) {
-  for (const [p, n] of Object.entries(W(ctx).garrisons ?? {})) { if (W(ctx).sieges[p]) continue
+export const garrisonStrength = (ctx, p) => { const g = W(ctx).garrisons?.[p]; return g ? Math.min(g.men / scaleOf(ctx), garrisonCapacity(ctx, p)) : garrisonCapacity(ctx, p) }
+const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot.assignment[p]; return Object.keys(ctx.state.polity.cells).filter(k => k.endsWith(`|${region}`)).sort() }
+/** Commits up to `men` free Army labour of the Region, in proportion to what each cell and pool has free. */
+function draw(ctx, p, g, men) {
+  const slots = []
+  for (const key of regionCells(ctx, p)) for (const [pool, n] of Object.entries(ctx.state.polity.cells[key].labour ?? {})) { if (!ctx.ruleset.pools[pool]?.combat) continue
+    const free = n - (ctx.state.polity.cells[key].labourCommitted?.[pool] ?? 0); if (free > 0) slots.push([key, pool, free]) }
+  const total = sum(slots.map(s => s[2])), take = Math.min(men, total); if (!(take > 0)) return
+  for (const [key, pool, free] of slots) { const n = take * free / total, c = ctx.state.polity.cells[key]; (c.labourCommitted ??= {})[pool] = (c.labourCommitted[pool] ?? 0) + n
+    const had = g.from.find(f => f[0] === key && f[1] === pool); if (had) had[2] += n; else g.from.push([key, pool, n]) }
+  g.men += take }
+/** Takes `men` out of the garrison, in proportion to its sources. `dead` of them also leave the population; the rest return to free labour. */
+function remove(ctx, g, men, dead = 0) {
+  const out = Math.min(men, g.men); if (!(out > 0)) return
+  const share = out / g.men, deadShare = Math.min(1, dead / out)
+  for (const f of g.from) { const [key, pool, n] = f, x = n * share, c = ctx.state.polity.cells[key]; f[2] = n - x; if (!c) continue
+    c.labourCommitted[pool] = Math.max(0, (c.labourCommitted[pool] ?? 0) - x)
+    const killed = x * deadShare; if (killed > 0) { c.labour[pool] = Math.max(0, (c.labour[pool] ?? 0) - killed); c.population = Math.max(0, c.population - killed) } }
+  g.men -= out }
+/** Battle or siege losses: the garrison falls to `strength` points. */
+export function setGarrison(ctx, p, strength) {
+  const g = ((W(ctx).garrisons ??= {})[p] ??= { men: garrisonCapacity(ctx, p) * scaleOf(ctx), from: [] })
+  const lost = g.men - Math.max(0, strength) * scaleOf(ctx); if (lost > 0) remove(ctx, g, lost, lost * (1 - ctx.T('war.wounded.share'))) }
+/** Each turn: the provinces of Countries at war hold a garrison. First muster = capacity x min(1, 2 x priority); later refills 0.25 x priority x capacity (none under siege).
+ *  Peace, occupation or a lost province sends the men home. `atWar(country)` is step.js's. */
+export function maintainGarrisons(ctx, atWar) {
+  const all = (W(ctx).garrisons ??= {})
+  for (const [p, prov] of Object.entries(P(ctx)).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const need = prov.owner && !W(ctx).occupations[p] && atWar(prov.owner)
+    if (!need) { if (all[p]) { remove(ctx, all[p], all[p].men); delete all[p] } continue }
     const region = ctx.state.world.regionSnapshot.assignment[p], priority = W(ctx).garrisonPriority?.[region] ?? tk(ctx, 'war.garrison.priority')
-    const next = n + tk(ctx, 'war.garrison.refill') * priority * garrisonCapacity(ctx, p)
-    if (next >= garrisonCapacity(ctx, p)) delete W(ctx).garrisons[p]; else W(ctx).garrisons[p] = next } }
-/** The garrison as a full unit for one battle: a temporary unit (no origin cell, so no cell harm). `done()` writes the survivors back. */
+    const cap = garrisonCapacity(ctx, p) * scaleOf(ctx)
+    if (!all[p]) { draw(ctx, p, all[p] = { men: 0, from: [] }, cap * Math.min(1, 2 * priority)); continue }
+    if (all[p].men > cap * 1.02) remove(ctx, all[p], all[p].men - cap)
+    else if (!W(ctx).sieges[p] && cap - all[p].men > 0.02 * cap) draw(ctx, p, all[p], Math.min(cap - all[p].men, tk(ctx, 'war.garrison.refill') * priority * cap)) } }   // a small shortfall is left alone, so population drift does not churn labour
+/** The garrison as a full unit for one battle: a temporary unit (no origin cell, so no war harm). `done()` books the losses. */
 export function garrisonUnit(ctx, p, armyId) {
-  const id = `garrison:${p}`, scale = tk(ctx, 'war.garrison.men'), n = garrisonStrength(ctx, p) * scale        // fighting men per point of garrison strength
+  const id = `garrison:${p}`, scale = scaleOf(ctx), n = garrisonStrength(ctx, p) * scale
   W(ctx).units[id] = { id, army: armyId, pool: 'Shock Infantry', n, cohesion: 1, supply: 1, originCell: 'garrison', detachment: 'center' }
   return { id, n, done: () => { setGarrison(ctx, p, W(ctx).units[id].n / scale); delete W(ctx).units[id] } } }
 

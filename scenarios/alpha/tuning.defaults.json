@@ -303,6 +303,8 @@
 "war.raid.men": {"value": 500, "status": "placeholder"},
 "war.raid.supplyCut": {"value": 0.3, "status": "placeholder"},
 "war.march.cohesion": {"value": 0.02, "status": "placeholder"},
+"warehouse.slowShare": {"value": 0.2, "status": "placeholder"},
+"warehouse.spoilScale": {"value": 1, "status": "placeholder"},
 "war.garrison.men": {"value": 10, "status": "placeholder"},
 "war.garrison.refill": {"value": 0.25, "status": "placeholder"},
 "war.garrison.priority": {"value": 0.5, "status": "placeholder"},

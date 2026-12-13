@@ -1,6 +1,6 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
-import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, refillGarrisons } from './forts.js'
+import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons } from './forts.js'
 import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
 import { compel, detachmentScreen } from './screening.js'
 import { tacticStats } from './tactics.js'
@@ -54,6 +54,7 @@ function supply(ctx) {
     for (const u of units) { u.supply = clamp01(u.supply * statsOf(army, u).supply)
       if (army.arrived && tacticOf(army, detachmentOf(u)) === 'forced_march') u.cohesion = clamp01(u.cohesion - tk(ctx, 'war.march.cohesion'))
       if (u.supply < 0.5) u.cohesion = clamp01(u.cohesion - 0.02) } } }
+const garrisons = ctx => maintainGarrisons(ctx, country => W(ctx).wars.some(w => w.active && (w.a === country || w.b === country)))
 /** `raid` tactic. In enemy land it destroys warehouse stock; a raiding Vanguard next to an enemy army cuts its supply if it beats that army's Rearguard screen. */
 function raids(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
@@ -140,4 +141,4 @@ function recover(ctx) {
   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
-export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); clashes(ctx); sieges(ctx); refillGarrisons(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); garrisons(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }

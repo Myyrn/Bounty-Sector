@@ -359,6 +359,8 @@ deniability cost.
 31. **(2026-12-03, confirmed with changes)** A Peace Conference is a session of a second kind opened ungated for an active war between two Countries (one per war): its terms are Cede and treaty terms (no Sanction, no Merger), each obligatory or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off (not opening, not editing), editing signs nobody off and clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms without the treaty Veto ratification (a Cede that no longer holds is struck), removes Occupation and ends the war (`war__kb.md`, Peace Conference). **(Proposed 2026-12-04)** an AI Country opens and fills a Peace Conference with the same acts (`ai_war__kb.md`); its sign-off stays this file's automatic step.
 32. **(2026-12-07, designer)** A Government's default on a debt owed to a creditor cell of another Country, automatic or voluntary, gives the creditor's Country a Rights-tier, event-based CB (Restitution) against the defaulting Country; a domestic creditor opens none, and no separate Reputational Leverage penalty is defined (`economics__kb.md`, Credit rev 3).
 
+**MilitaryCap breach (alpha, 2026-12-13)**: a Country fielding more men than its cap gives each neighbouring Country a Grievance casus belli, renewed only after it lapses.
+
 **Military Access (2026-12-13)**: a treaty in which one party (the grantor) lets the other's army supply use its territory. Negotiated by proposal like other treaties; not a peace term.
 
 ## Cross-references

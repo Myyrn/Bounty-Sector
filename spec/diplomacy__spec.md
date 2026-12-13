@@ -165,7 +165,7 @@ grantsOver(ctx, grantor, axis) = axisGrants(ctx).filter(g => g.grantor === grant
 | Axis | Engine hook (code) |
 |---|---|
 | CultureLanguageSovereignty | `titularForced(country)` = grantees that force titular status; read by Countries |
-| MilitaryCap | `militaryCap(country)` = min `terms.maxMen`; `war.fieldUnits` validate rejects above it (tested); breach CB for neighbours: not in code |
+| MilitaryCap | `militaryCap(country)` = min `terms.maxMen`; `war.fieldUnits` validate rejects above it (tested); breach CB for neighbours: `capBreaches` in `diplomacy/module.js` (step 7) |
 | ForeignPolicy | `ratify`: the party cannot ratify without the grantee's consent unless `reputation(grantee, party) ≥ veto.repMin` (tested); also the axis whose cession blocks a Merger (below) |
 | TradeAccess | `tradeFactor(za, zb, good)` = 0 for `terms.embargo` against the named third Country (every good); also lowers `borderOpenness` to 0 |
 | ResourceExportBan | `tradeFactor` = 0 for `terms.good` between grantor and grantee; Economics reads `derive.diplomacy.tradeFactor`; lowers `borderOpenness` by the share of goods banned |

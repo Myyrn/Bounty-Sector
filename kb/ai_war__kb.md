@@ -48,6 +48,7 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 8. **Peace (confirmed 2026-12-13; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
 9. **Mobilization (confirmed 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not set `standing_share`; Demobilization is Rule 10.
 10. **Demobilization (confirmed 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
+11. **Stances (2026-12-13).** A non-player Country sets each detachment's stance from its tactic: Seek Battle → Aggressive, Garrison/Hold → Hold Formation, Shadow/Screen → Cautious, otherwise Balanced.
 
 ## Cross-references
 - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
@@ -67,4 +68,4 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
   - Data Structures > Inputs (read-only) = 1
   - Data Structures > Reserved interface (post-alpha) = 1
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
-  - Rules = 4
+  - Rules = 5

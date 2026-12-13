@@ -44,6 +44,12 @@ function tacticOrders(ctx, cid, army, want) {
   if (new Set(Object.values(want)).size === 1) return [{ ...base, id: `${id}.${turn}`, params: { armyId: army.id, tactic: want.center } }]
   return differ.map(d => ({ ...base, id: `${id}.${d}.${turn}`, params: { armyId: army.id, detachment: d, tactic: want[d] } })) }
 
+const STANCE_FOR = { seek_battle: 'aggressive', aggressive: 'aggressive', hold: 'hold_formation', defensive: 'hold_formation', screen: 'cautious' }
+/** Each detachment's stance follows the tactic it is about to hold. */
+function stanceOrders(ctx, cid, army, want) {
+  return DETACHMENTS.flatMap(d => { const stance = STANCE_FOR[want[d]] ?? 'balanced', units = army.units.map(id => ctx.state.war.units[id]).filter(u => u && (u.detachment ?? 'center') === d)
+    return units.some(u => (u.stance ?? 'balanced') !== stance) ? [{ id: `ai.${cid}.stance.${army.id}.${d}.${ctx.state.meta.turn}`, actor: me(cid), type: 'setStance', params: { armyId: army.id, detachment: d, stance } }] : [] }) }
+
 export function aiWarOrders(ctx) {
   const out = [], W = ctx.state.war, turn = ctx.state.meta.turn, camps = ctx.state.ai?.diplomacy?.campaigns ?? {}, P = ctx.state.world.provinces
   for (const [cid, c] of Object.entries(ctx.state.countries).sort(([x], [y]) => x.localeCompare(y))) {
@@ -63,5 +69,5 @@ export function aiWarOrders(ctx) {
     const merge = mergeOrder(ctx, cid, mine); if (merge) out.push(merge)                                  // 3. concentrate
     const tactic = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'   // 4. tactic: the Rearguard holds while at war
     const want = { vanguard: tactic, center: tactic, rearguard: enemies.length ? 'defensive' : tactic }
-    for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want)) }
+    for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want), ...stanceOrders(ctx, cid, ar, want)) }
   return out }

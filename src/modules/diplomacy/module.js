@@ -7,7 +7,16 @@ import { borderOpenness } from './border.js'
 import { mergerReadout } from './merger.js'
 import { resolveNegotiations, negotiationReadout, negotiationsOf } from './negotiation.js'
 export { makeDiplomacyState }
-export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
+/** A Country fielding more men than its MilitaryCap gives every neighbouring Country a Grievance casus belli (renewed only once the last one has lapsed). */
+export function capBreaches(ctx) {
+  const provinces = Object.entries(ctx.state.world.provinces)
+  for (const country of Object.keys(ctx.state.countries).sort()) {
+    const cap = militaryCap(ctx, country); if (!Number.isFinite(cap)) continue
+    const men = Object.values(ctx.state.war.armies).filter(a => a.owner === country).reduce((s, a) => s + a.units.reduce((t, id) => t + (ctx.state.war.units[id]?.n ?? 0), 0), 0)
+    if (!(men > cap)) continue
+    const near = new Set(provinces.filter(([, p]) => p.owner === country).flatMap(([id]) => ctx.derive.worldmap.neighbors(id).map(n => ctx.state.world.provinces[n]?.owner)).filter(o => o && o !== country && ctx.state.countries[o]))
+    for (const o of [...near].sort()) if (!ctx.state.diplomacy.cbs.some(c => c.holder === o && c.target === country && c.reason === 'cap-breach')) grantCB(ctx, o, country, 'Grievance', 'cap-breach', ctx.T('cb.mag.sanction')) } }
+export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
 export const diplomacyModule = { id: 'diplomacy', steps: { 7: step7 }, handlers: { 'diplomacy.warDeclared': warDeclared }, foreignVetoes,
   derive: { observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
     externallyRecognisedCB: (ctx, cb) => externallyRecognised(ctx, cb), treaties: ctx => ctx.state.diplomacy.treaties.filter(t => t.status === 'active'), proposals: ctx => ctx.state.diplomacy.proposals,

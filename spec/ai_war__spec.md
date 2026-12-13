@@ -58,6 +58,7 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
 8. **Peace (2026-12-04, confirmed 2026-12-13).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else (the Peace Conference section above).
 9. **Mobilize** (2026-12-13). `mobilizeOrder`: at war, own armies exist, own men < `ai.war.mobilize.ratio` × men of the enemy Countries' armies; for each Region of own provinces bordering enemy-controlled ones (provinces sorted by id), the first valid `mobilize {scope: {kind: 'region', region}, at}`. `AI_WAR_DEFAULTS` holds the fallback ratio 1.
 10. **Demobilize** (2026-12-13, **(spec decision) confirmed 2026-12-13**). `demobilizeOrder`: owns armies, `atWar` with no Country or bloc, no hostile Campaign toward an existing Country, and `demobilize {scope: {kind: 'empire'}}` validates (there are levy units); then no mobilize, merge or tactic order that turn.
+11. **Stances** (2026-12-13). `stanceOrders`: one `setStance` per detachment whose units differ from `STANCE_FOR[wanted tactic]`.
 
 ## Status
 - **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` (2026-12-13, Rules 3, 5, 9). Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md` *(checked by reading `war/module.js` and the state accessors on 2026-12-04: they exist as used)*; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war). **2026-12-07**: `ai.peace.cooldown` is in `tuning.defaults.json` (run `npm run build:data`; `aiPeace.js` keeps `AI_PEACE_DEFAULTS` as a fallback).
@@ -69,4 +70,4 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
   - Data Structures > Inputs (read-only) = 1 / -
   - Data Structures > Reserved interface (post-alpha) = 1 / -
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
-  - Rules = 4 / 4
+  - Rules = 5 / 5

@@ -1,7 +1,7 @@
 // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
 import { armorMitigation } from './armor.js'
 import { engagedDetachments, detachmentOf, tacticOf, troopsIn } from './positions.js'
-import { tacticStats } from './tactics.js'
+import { tacticStats, stanceStats } from './tactics.js'
 import { estateMod, ammoMult, tk } from './modifiers.js'
 import { chargePlan } from './screening.js'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
@@ -12,8 +12,8 @@ const terrainMod = (ctx, terrain, u) => ctx.ruleset.terrain[terrain]?.combat?.[u
 const supplyMod = u => 0.5 + 0.5 * (u.supply ?? 1)
 export function power(ctx, u, army, terrain, kind) {
   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
-  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk * estateMod(ctx, u).atk * ammoMult(ctx, u) }
-const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def * estateMod(ctx, u).def)
+  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk * stanceStats(u.stance).atk * estateMod(ctx, u).atk * ammoMult(ctx, u) }
+const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def * stanceStats(u.stance).def * estateMod(ctx, u).def)
 function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
   const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
   return casualties(ctx, u, loss, log) }
@@ -36,26 +36,28 @@ export function fight(ctx, A, D, province) {
   const la = line(A, 'A'), ld = line(D, 'D')
   const pairs = Math.min(la.length, ld.length); if (!pairs) return { winner: la.length ? 'A' : 'D', score: {}, log, missed, rounds: [] }
   let charging = chargePlan(ctx, A, la, D, ld); if (!charging.size && !la.some(u => tag(ctx, u) === 'mounted')) charging = chargePlan(ctx, D, ld, A, la)
-  const charge = u => (charging.has(u.id) ? 1 + tk(ctx, 'war.k.charge') * stat(ctx, u).speed : 1)
+  const charge = u => (charging.has(u.id) ? 1 + tk(ctx, 'war.k.charge') * stat(ctx, u).speed * stanceStats(u.stance).charge : 1)
+  const flank = (base, u) => 1 + (base - 1) * stanceStats(u.stance).flank
   const flankA = 1 + ctx.T('war.flank') * Math.min(1, (la.length - pairs) / pairs), flankD = 1 + ctx.T('war.flank') * Math.min(1, (ld.length - pairs) / pairs)
   const inter = (x, y) => ctx.ruleset.war.interaction[tag(ctx, x)]?.[tag(ctx, y)] ?? 1
-  const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: 'balanced', stance_B: 'balanced', matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
+  const main = us => Object.entries(us.reduce((m, u) => ({ ...m, [u.stance ?? 'balanced']: (m[u.stance ?? 'balanced'] ?? 0) + u.n }), {})).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'balanced'
+  const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: main(la), stance_B: main(ld), matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
   const skirmish = round('skirmish', 'ranged exchange'), melee = round('melee', 'paired duels'), edge = { A: 0, B: 0 }
   for (let i = 0; i < pairs; i++) {
     const a = la[i], d = ld[i], ranged = u => tag(ctx, u) === 'ranged'
     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
     const harass = u => (ranged(u) ? 1 : ctx.ruleset.war.harassVsMelee)
-    const sa = power(ctx, a, A, terrain, 'ranged') * flankA * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flankD * harass(a)
+    const sa = power(ctx, a, A, terrain, 'ranged') * flank(flankA, a) * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flank(flankD, d) * harass(a)
     skirmish.casualties_B += hit(ctx, d, sa, D, log, a, 'ranged'); skirmish.casualties_A += hit(ctx, a, sd, A, log, d, 'ranged')
     edge.A += (inter(a, d) - 1) * a.n; edge.B += (inter(d, a) - 1) * d.n
     // 2. melee (charge/reach interaction table)
-    const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d) * charge(a), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a) * charge(d)
+    const ma = power(ctx, a, A, terrain, 'melee') * flank(flankA, a) * inter(a, d) * charge(a), md = power(ctx, d, D, terrain, 'melee') * flank(flankD, d) * inter(d, a) * charge(d)
     melee.casualties_B += hit(ctx, d, ma, D, log, a, 'melee'); melee.casualties_A += hit(ctx, a, md, A, log, d, 'melee') }
   melee.matchup_A = matchup(edge.A); melee.matchup_B = matchup(edge.B)
   // 3. rout
   const score = { A: sum(la.map(u => u.n * u.cohesion)), D: sum(ld.map(u => u.n * u.cohesion)) }, winner = score.A > score.D ? 'A' : 'D'
   const [W, L, lw, ll] = winner === 'A' ? [A, D, la, ld] : [D, A, ld, la]
-  for (const u of lw) u.cohesion = clamp(u.cohesion + ctx.T('war.cohesion.win'), 0, 1); for (const u of ll) u.cohesion = clamp(u.cohesion - ctx.T('war.cohesion.loss'), 0, 1)
+  for (const u of lw) u.cohesion = clamp(u.cohesion + ctx.T('war.cohesion.win'), 0, 1); for (const u of ll) u.cohesion = clamp(u.cohesion - ctx.T('war.cohesion.loss') * stanceStats(u.stance).cohesionLoss, 0, 1)
   const agg = sum(ll.map(u => u.cohesion)) / (ll.length || 1)
   const rout = round('rout', agg < ctx.T('war.rout.threshold') ? 'clean break, pursuit' : 'orderly withdrawal'), ran = winner === 'A' ? 'casualties_B' : 'casualties_A'
   // Rearguard: a present one keeps the broken force in order; with none at all, a much larger winner encircles it

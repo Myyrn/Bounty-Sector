@@ -1,12 +1,12 @@
 // war/screening.js — screening_strength and what it decides (kb: Screening, Evasion / Compel, Detachment roles): charge bypass, Compel, raids.
 import { detachmentOf, tacticOf, armySpeed } from './positions.js'
-import { tacticStats } from './tactics.js'
+import { tacticStats, stanceStats } from './tactics.js'
 import { tk } from './modifiers.js'
 const DISCIPLINE = { 'Shock Infantry': 1, 'Pike Infantry': 1.2, Skirmishers: 0.8, Cavalry: 1, Artillery: 0.6, 'Siege Corps': 0.7 }
 const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
 const has = (ctx, u, t) => (stat(ctx, u).tags ?? []).includes(t)
 /** Sum of men x discipline x reach_bonus x tactic modifier x cohesion. */
-export const screeningStrength = (ctx, army, units) => units.reduce((s, u) => s + u.n * (stat(ctx, u).discipline ?? DISCIPLINE[u.pool] ?? 1) * (has(ctx, u, 'reach') ? tk(ctx, 'war.screen.reach') : 1) * tacticStats(tacticOf(army, detachmentOf(u))).screen * (u.cohesion ?? 1), 0)
+export const screeningStrength = (ctx, army, units) => units.reduce((s, u) => s + u.n * (stat(ctx, u).discipline ?? DISCIPLINE[u.pool] ?? 1) * (has(ctx, u, 'reach') ? tk(ctx, 'war.screen.reach') : 1) * tacticStats(tacticOf(army, detachmentOf(u))).screen * stanceStats(u.stance).screen * (u.cohesion ?? 1), 0)
 export const detachmentUnits = (ctx, army, d) => army.units.map(id => ctx.state.war.units[id]).filter(u => u && u.n > 0 && detachmentOf(u) === d)
 export const detachmentScreen = (ctx, army, d) => screeningStrength(ctx, army, detachmentUnits(ctx, army, d))
 

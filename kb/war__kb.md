@@ -225,7 +225,7 @@ per-Region `priority ∈ [0,1]` dial (0 = field units drawn first). Fields
 as a full unit in Relief battles.
 
 **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
-`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. It draws no counted labour (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
+`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. **Labour (designer, 2026-12-13)**: the garrison draws military labour from the population: free Army labour of the province's Region, committed like any other soldier. Only the provinces of a Country at war hold one; at peace or under occupation the men go home. First muster = capacity × min(1, 2 × priority); refills are skipped under siege and for shortfalls under 2%. Its dead leave the cells' population but add no war harm (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
 
 ### Combat Envelope
 ```
@@ -398,7 +398,8 @@ cohesion: win → += Δwin; stalemate/loss → −= Δloss   // persistent, boun
 ```
 **Tactic Stances**: Balanced (no modifiers — the automatic default) · Hold Formation (↑screening/def, ↓atk) · Aggressive
 (↑atk/charge, ↓screening/def) · Cautious (↑cohesion retention, ↓atk/charge)
-· Flanking-focused (↑reinforcement, ↓screening). The stance is set
+· Flanking-focused (↑reinforcement, ↓screening).
+**Alpha numbers (2026-12-13)**: Hold Formation: attack 0.9, defence 1.15, screen 1.2. Aggressive: attack 1.15, defence 0.9, screen 0.85, charge 1.25. Cautious: attack 0.9, charge 0.8, cohesion loss 0.5. Flanking-focused: flank bonus 1.5, screen 0.85. The stance is set
 **automatically per Contingent and is Balanced for now** (2026-11-11); AI — War will change stances for AI-controlled armies according to their tactics and strategic goals.
 
 ### Battle Report (resolution trace — 2026-11-10)
@@ -653,6 +654,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
 - **2026-12-13 — confirmed by the designer**: the slice-10 decisions (supply allies, melee-only matchup).
 - **2026-12-13 — alpha forms added** for tactics, screening/charge/Compel/Rearguard, fortress typing, Garrison, Sally/Relief/Assault, Technology Tier, Estate/Nation modifiers, Requisition, foraging, Warehousing and access; effects and numbers delegated by the designer.
+- **2026-12-13 — designer**: garrisons draw military labour from the population; the other slice-11 choices are confirmed. Stance numbers added.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Technology Tier = 2
   - Data Structures > Army Roster = 1
@@ -661,7 +663,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1
   - Data Structures > Contingents and Army Composition (2026-11-10) = 1
   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1
-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2
+  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 3
   - Data Structures > Combat Envelope = 2
   - Data Structures > Traits & Interactions (sparse tags) = 1
   - Data Structures > Estate / Nation Modifiers = 2

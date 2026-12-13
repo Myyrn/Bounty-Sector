@@ -1,5 +1,5 @@
 {"file":"kb/diplomacy__kb.md","headings":[
-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":413},
+  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":415},
   {"l":2,"t":"Data Structures","s":37,"e":327},
   {"l":3,"t":"Casus Belli (CB)","s":39,"e":77},
   {"l":3,"t":"Reputational Leverage","s":78,"e":90},
@@ -14,7 +14,7 @@
   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":228,"e":238},
   {"l":3,"t":"Action Catalogue (2026-11-10)","s":239,"e":308},
   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":309,"e":327},
-  {"l":2,"t":"Rules","s":328,"e":363},
-  {"l":2,"t":"Cross-references","s":364,"e":376},
-  {"l":2,"t":"Status","s":377,"e":413}
+  {"l":2,"t":"Rules","s":328,"e":365},
+  {"l":2,"t":"Cross-references","s":366,"e":378},
+  {"l":2,"t":"Status","s":379,"e":415}
 ]}

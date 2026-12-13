@@ -9,7 +9,7 @@ import { armorParamOk, registerArmorActions } from './armor.js'
 import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
 import { registerFormationActions } from './formation.js'
 import { registerSiegeActions } from './forts.js'
-import { TACTIC_IDS } from './tactics.js'
+import { TACTIC_IDS, STANCES } from './tactics.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
 const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
@@ -21,6 +21,10 @@ export function registerWarActions(reg) {
   registerTemplateActions(reg)
   registerFormationActions(reg)
   registerSiegeActions(reg)
+  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
+    validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
+    apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
+      for (const id of ar.units) { const u = ctx.state.war.units[id]; if ((u.detachment ?? 'center') === a.params.detachment) u.stance = a.params.stance } } })
   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }

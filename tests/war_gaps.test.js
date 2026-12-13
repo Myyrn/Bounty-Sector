@@ -5,7 +5,7 @@ import { TACTIC_IDS, tacticStats } from '../src/modules/war/tactics.js'
 import { ammoMult, estateMod } from '../src/modules/war/modifiers.js'
 import { compel, chargePlan } from '../src/modules/war/screening.js'
 import { armySpeed } from '../src/modules/war/positions.js'
-import { blockadeType, garrisonUnit, garrisonStrength, refillGarrisons } from '../src/modules/war/forts.js'
+import { blockadeType, garrisonUnit, garrisonStrength, maintainGarrisons } from '../src/modules/war/forts.js'
 import { stepAllowed } from '../src/modules/war/graph.js'
 import { acquireUpkeep } from '../src/modules/war/logistics.js'
 const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
@@ -42,10 +42,13 @@ test('fortress: river and forest forts block, open ones do not; a fort passes it
   c.state.world.edges['a|b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
 })
 
-test('garrison: fights as a unit, keeps its losses, refills by the Region priority', () => {
-  const c = fake(), g = garrisonUnit(c, 'a', 'g'); close(c.state.war.units[g.id].n, 20); c.state.war.units[g.id].n = 5; g.done()
+test('garrison: fights as a unit, keeps its losses, refills from the Region labour by priority', () => {
+  const c = fake(); c.state.polity.cells['k|r'] = { labour: { 'Shock Infantry': 1000 }, labourCommitted: {}, population: 2000 }
+  const g = garrisonUnit(c, 'a', 'g'); close(c.state.war.units[g.id].n, 20); c.state.war.units[g.id].n = 5; g.done()
   close(garrisonStrength(c, 'a'), 0.5); assert.equal(c.state.war.units[g.id], undefined)
-  c.state.war.garrisonPriority = { r: 1 }; refillGarrisons(c); close(garrisonStrength(c, 'a'), 1)
+  c.state.war.garrisonPriority = { r: 1 }; c.state.world.provinces.a.owner = 'x'; maintainGarrisons(c, () => true)
+  close(garrisonStrength(c, 'a'), 1, '5 men + 0.25 x 1 x 20'); close(c.state.polity.cells['k|r'].labourCommitted['Shock Infantry'], 5, 'only the refill is committed here')
+  maintainGarrisons(c, () => false); close(c.state.polity.cells['k|r'].labourCommitted['Shock Infantry'], 0, 'home at peace'); assert.equal(c.state.war.garrisons.a, undefined)
 })
 
 test('modifiers: Estate on the pool envelope; gunpowder degrades below cold steel without ammunition', () => {

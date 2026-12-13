@@ -197,6 +197,7 @@ warehouse(province) = { capacity, built_cost, upkeep_cost }
 Tracked per province (not per zone). Built via Builders + Wealth. Overflow:
 perishables spoil at a decay rate; non-perishables degrade slower, exposed
 to theft/seizure during unrest.
+**Alpha numbers (2026-12-13)**: each turn a warehouse loses the good's decay rate if perishable, 0.2 of it otherwise; the numeraire keeps. Theft and seizure are not built.
 
 ```
 Placeholder pools (flag placeholder = true, replaceable at the numbers pass): Fishing, Reagent Gathering
@@ -292,5 +293,5 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Trade-Zone Network = 4
   - Data Structures > Trade-Zone Edges = 1
   - Data Structures > Estate-Tariffs = 1
-  - Data Structures > Warehousing (per province) = 1
+  - Data Structures > Warehousing (per province) = 2
   - Rules = 3

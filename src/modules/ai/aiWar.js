@@ -1,7 +1,42 @@
-// ai/aiWar.js — AI-War alpha hooks (ai_war__kb / ai_war__spec): pre-war border deployment under hostile Campaigns, per-army tactic. Army handling at war stays in simpleWar.js.
+// ai/aiWar.js — AI-War alpha hooks (ai_war__kb / ai_war__spec): pre-war border deployment under hostile Campaigns, Mobilize when outnumbered, merging, per-detachment tactic. Army movement stays in simpleWar.js.
 import { atWar } from '../war/step.js'
+import { controller } from '../war/internal.js'
+import { mergeProblems } from '../war/formation.js'
+import { DETACHMENTS, tacticOf } from '../war/positions.js'
 const HOSTILE = ['Provoke', 'Strike', 'Squeeze'], me = cid => ({ kind: 'government', country: cid })
 const valid = (ctx, order) => { try { return ctx.registry.get(order.type).validate(ctx, order).ok !== false } catch { return false } }
+export const AI_WAR_DEFAULTS = { 'ai.war.mobilize.ratio': 1 }
+const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_WAR_DEFAULTS[k]
+const menIn = (ctx, armies) => armies.reduce((s, a) => s + a.units.reduce((t, id) => t + (ctx.state.war.units[id]?.n ?? 0), 0), 0)
+
+/** At war, with an army already, and fielding fewer men than ratio x the enemy: Mobilize the first Region on the enemy border whose cells owe a levy. */
+function mobilizeOrder(ctx, cid, mine, enemies) {
+  const foes = Object.values(ctx.state.war.armies).filter(a => enemies.includes(a.owner))
+  if (!mine.length || !(menIn(ctx, mine) < key(ctx, 'ai.war.mobilize.ratio') * menIn(ctx, foes))) return null
+  const border = Object.entries(ctx.state.world.provinces).filter(([, p]) => p.owner === cid).map(([id]) => id)
+    .filter(id => ctx.derive.worldmap.neighbors(id).some(n => enemies.includes(controller(ctx, n)))).sort()
+  const tried = new Set()
+  for (const at of border) { const region = ctx.state.world.regionSnapshot.assignment[at]; if (!region || tried.has(region)) continue; tried.add(region)
+    const order = { id: `ai.${cid}.mobilize.${ctx.state.meta.turn}`, actor: me(cid), type: 'mobilize', params: { scope: { kind: 'region', region }, at } }
+    if (valid(ctx, order)) return order }
+  return null }
+
+/** At most one Merge per turn: the smaller army into the larger, first pair War accepts (same province, within depth tolerance). */
+function mergeOrder(ctx, cid, mine) {
+  const bySize = [...mine].sort((x, y) => menIn(ctx, [y]) - menIn(ctx, [x]) || x.id.localeCompare(y.id))
+  for (let i = 0; i < bySize.length; i++) for (let j = bySize.length - 1; j > i; j--) {
+    if (mergeProblems(ctx, bySize[j], bySize[i]).length) continue
+    const order = { id: `ai.${cid}.merge.${ctx.state.meta.turn}`, actor: me(cid), type: 'mergeArmies', params: { from: bySize[j].id, into: bySize[i].id } }
+    if (valid(ctx, order)) return order }
+  return null }
+
+/** One army-wide order when all three detachments want the same tactic, else one per detachment that differs. */
+function tacticOrders(ctx, cid, army, want) {
+  const differ = DETACHMENTS.filter(d => tacticOf(army, d) !== want[d]), base = { actor: me(cid), type: 'setTactic' }, id = `ai.${cid}.tactic.${army.id}`, turn = ctx.state.meta.turn
+  if (!differ.length) return []
+  if (new Set(Object.values(want)).size === 1) return [{ ...base, id: `${id}.${turn}`, params: { armyId: army.id, tactic: want.center } }]
+  return differ.map(d => ({ ...base, id: `${id}.${d}.${turn}`, params: { armyId: army.id, detachment: d, tactic: want[d] } })) }
+
 export function aiWarOrders(ctx) {
   const out = [], W = ctx.state.war, turn = ctx.state.meta.turn, camps = ctx.state.ai?.diplomacy?.campaigns ?? {}, P = ctx.state.world.provinces
   for (const [cid, c] of Object.entries(ctx.state.countries).sort(([x], [y]) => x.localeCompare(y))) {
@@ -16,6 +51,9 @@ export function aiWarOrders(ctx) {
       if (cell) { const n = Math.floor(((cell.labour['Shock Infantry'] ?? 0) - (cell.labourCommitted['Shock Infantry'] ?? 0)) * 0.3)
         const order = { id: `ai.${cid}.deploy.${turn}`, actor: me(cid), type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, at } }
         if (n > 0 && valid(ctx, order)) out.push(order) } }
-    const want = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'      // 2. tactic
-    for (const ar of mine) if (ar.tactic !== want) out.push({ id: `ai.${cid}.tactic.${ar.id}.${turn}`, actor: me(cid), type: 'setTactic', params: { armyId: ar.id, tactic: want } }) }
+    const mob = enemies.length && mobilizeOrder(ctx, cid, mine, enemies); if (mob) out.push(mob)          // 2. reinforce the field
+    const merge = mergeOrder(ctx, cid, mine); if (merge) out.push(merge)                                  // 3. concentrate
+    const tactic = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'   // 4. tactic: the Rearguard holds while at war
+    const want = { vanguard: tactic, center: tactic, rearguard: enemies.length ? 'defensive' : tactic }
+    for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want)) }
   return out }

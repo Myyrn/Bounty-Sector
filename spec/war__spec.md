@@ -174,7 +174,7 @@ engaged        = spread ≤ T('war.spread.max') ? held : held == 2 ? [more troop
 ```
 - One change per turn of marching, however many provinces were crossed. A detachment that misses takes no casualties and no cohesion change; a defeated army still retreats or is deleted as a whole.
 - With the placeholders a Cavalry Vanguard over an Infantry body on poor roads passes `spread.max` 0.5 on the second turn of marching; an all-Infantry army on the fourth.
-- **Reroute** (2026-12-13, **(spec decision) awaiting OK**, `tests/war_tactics.test.js`): `orderMove` sets `army.rerouteFrom = <old next province>` when the new path's first step differs; `moveArmies` clears it and skips the army that turn (`arrived` false, so its depths regroup). Reverting to the old heading in the same turn clears it.
+- **Reroute** (2026-12-13, **(spec decision) confirmed 2026-12-13**, `tests/war_tactics.test.js`): `orderMove` sets `army.rerouteFrom = <old next province>` when the new path's first step differs; `moveArmies` clears it and skips the army that turn (`arrived` false, so its depths regroup). Reverting to the old heading in the same turn clears it.
 - Target adds: Formation cohesion gate: delayed (not only missing) detachments joining in a later round. Detection: Vanguard composition vs terrain concealment. Stacking uncapped.
 - **Detachment roles** (strategic, not a battle line): Vanguard — detection, harassment, screening (Compel), local foraging/requisition; Center — battles and sieges; Rearguard — intercepts supply-route raids, prevents encirclement, keeps broken main forces in order, can itself be scattered under the same spread gate. Numbers open (numbers pass).
 
@@ -242,7 +242,8 @@ matchup(x, y) = inter(x,y) ≥ 1+ε ? 'good_counter' : inter(x,y) ≤ 1−ε ? '
 
 ### Army Tactics
 Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`tacticOf`), `tests/war_tactics.test.js`
-- **Today** (2026-12-13, per detachment **(spec decision) awaiting OK**): `setTactic {armyId, tactic ∈ balanced|aggressive|defensive, detachment?}`, class dial; with `detachment` it sets `army.tactics[detachment]`, without it sets `army.tactic` and drops `army.tactics`; a Contingent uses `tactics[d] ?? tactic`. Split copies both; in a Merge the receiving army's settings apply.
+- **Today** (2026-12-13, per detachment **(spec decision) confirmed 2026-12-13**): `setTactic {armyId, tactic ∈ balanced|aggressive|defensive, detachment?}`, class dial; with `detachment` it sets `army.tactics[detachment]`, without it sets `army.tactic` and drops `army.tactics`; a Contingent uses `tactics[d] ?? tactic`. Split copies both; in a Merge the receiving army's settings apply.
+- `apply` handlers of `orderMove`, `setTactic`, `reassignContingent`, `mergeArmies` and `splitArmy` do nothing when an earlier order of the same resolution removed the army (validity is judged on the start-of-turn state).
 - Placeholder values: `tacticMod`: aggressive atk 1.15 / def 0.9, defensive 0.9 / 1.15.
 - **Target**: the kb list Seek Battle, Raid, Forced March, Siege, Garrison/Hold, Shadow/Screen, Blockade; Raid damages enemy production/Warehousing; Forced March trades Supply for speed/depth; Shadow/Screen is recon; Blockade commits strength ≥ `garrison × war.blockade.mult` against a soft target. Class stays dial (free to change). The code's three placeholder tactics are a gap against this target, not a conflict.
 - `orderMove {armyId, to}` is a dial (validates route with `findPath`).

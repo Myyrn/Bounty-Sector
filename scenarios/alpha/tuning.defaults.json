@@ -291,6 +291,7 @@
  "war.depth.rearguard": {"value": 0.3, "status": "placeholder"},
  "war.tol.base": {"value": 0.3, "status": "placeholder"},
  "war.speed.ref": {"value": 1, "status": "placeholder"},
+"ai.war.mobilize.ratio": {"value": 1, "status": "placeholder"},
 "war.depth.lead": {"value": 0.03, "status": "placeholder"},
 "war.depth.lag": {"value": 0.04, "status": "placeholder"},
 "war.depth.regroup": {"value": 0.2, "status": "placeholder"}

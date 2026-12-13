@@ -24,12 +24,13 @@ export function registerFormationActions(reg) {
       const depths = depthsOf(ctx, army), receiving = army.units.map(id => ctx.state.war.units[id]).filter(x => x && x.id !== u.id && detachmentOf(x) === a.params.to)
       const S = Math.min(unitSpeed(ctx, u), ...receiving.map(x => unitSpeed(ctx, x)))
       return Math.abs(depths[from] - depths[a.params.to]) <= depthTolerance(ctx, S) + 1e-9 ? { ok: true } : { ok: false, reasons: ['the detachments are too far apart in depth for these troops'] } },
-    apply: (ctx, a) => { ctx.state.war.units[a.params.unitId].detachment = a.params.to } })
+    apply: (ctx, a) => { const u = ctx.state.war.units[a.params.unitId]; if (u && u.army === a.params.armyId) u.detachment = a.params.to } })      // validity was judged at turn start
   reg.register({ id: 'mergeArmies', module: 'war', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params?.from], B = W.armies[a.params?.into]
       if (!A || !B || A.owner !== a.actor.country) return { ok: false, reasons: ['not your armies'] }
       const bad = mergeProblems(ctx, A, B); return bad.length ? { ok: false, reasons: bad } : { ok: true } },
-    apply: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params.from], B = W.armies[a.params.into], depths = { ...depthsOf(ctx, B) }
+    apply: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params.from], B = W.armies[a.params.into]; if (!A || !B) return
+      const depths = { ...depthsOf(ctx, B) }
       for (const d of DETACHMENTS) { const nA = troopsIn(ctx, A, d), nB = troopsIn(ctx, B, d); if (!(nA > 0)) continue
         const pA = positionOf(ctx, A, d), pB = positionOf(ctx, B, d), p = nB > 0 ? { x: (nA * pA.x + nB * pB.x) / (nA + nB), y: (nA * pA.y + nB * pB.y) / (nA + nB) } : pA
         depths[d] = depthOfPoint(B, p) }
@@ -40,7 +41,9 @@ export function registerFormationActions(reg) {
       if (!army || army.owner !== a.actor.country) return { ok: false, reasons: ['not your army'] }
       if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length || !ids.every(id => army.units.includes(id))) return { ok: false, reasons: ['unitIds must be distinct Contingents of the army'] }
       return ids.length < army.units.length ? { ok: true } : { ok: false, reasons: ['the parent army must keep at least one Contingent'] } },
-    apply: (ctx, a) => { const W = ctx.state.war, parent = W.armies[a.params.armyId], id = ctx.nextId('a'), ids = [...a.params.unitIds]
+    apply: (ctx, a) => { const W = ctx.state.war, parent = W.armies[a.params.armyId], ids = a.params.unitIds.filter(x => parent?.units.includes(x))
+      if (!ids.length || ids.length >= parent.units.length) return
+      const id = ctx.nextId('a')
       parent.units = parent.units.filter(x => !ids.includes(x)); for (const uid of ids) W.units[uid].army = id
       W.armies[id] = { id, owner: parent.owner, units: ids, position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
 }

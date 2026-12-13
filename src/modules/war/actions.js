@@ -39,11 +39,12 @@ export function registerWarActions(reg) {
       if (a.params.templateId !== undefined) autoSort(ctx, ctx.state.war.armies[id], getTemplate(ctx, a.actor.country, a.params.templateId)) } })
   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
-    apply: (ctx, a) => { const ar = myArmy(ctx, a), heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
+    apply: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return                        // merged away earlier in this resolution
+      const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
       if (heading !== undefined && ar.path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom } })      // a changed next step costs this turn's movement (step.js)
   reg.register({ id: 'setTactic', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => (myArmy(ctx, a) && ['balanced', 'aggressive', 'defensive'].includes(a.params.tactic) && (a.params.detachment === undefined || DETACHMENTS.includes(a.params.detachment)) ? { ok: true } : { ok: false, reasons: ['bad army, detachment or tactic'] }),
-    apply: (ctx, a) => { const ar = myArmy(ctx, a), { tactic, detachment } = a.params
+    apply: (ctx, a) => { const ar = myArmy(ctx, a), { tactic, detachment } = a.params; if (!ar) return
       if (detachment === undefined) { ar.tactic = tactic; delete ar.tactics } else ar.tactics = { ...ar.tactics, [detachment]: tactic } } })
   reg.register({ id: 'declareWar', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => (a.params?.target && a.params.target !== a.actor.country && ctx.state.countries[a.params.target] && !ctx.state.war.wars.some(w => !w.ended && [w.a, w.b].includes(a.actor.country) && [w.a, w.b].includes(a.params.target)) ? (ctx.derive.diplomacy?.warForbidden(a.actor.country, a.params.target) ? { ok: false, reasons: ['a treaty forbids this war (denounce it first)'] } : { ok: true }) : { ok: false, reasons: ['invalid target or already at war'] }),

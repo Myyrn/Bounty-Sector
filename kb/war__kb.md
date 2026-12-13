@@ -294,7 +294,7 @@ halted:   every depth moves back toward its default by at most `regroup`
 Entering a province keeps the formation's depths. Center does not drift. `lead`, `lag`, `regroup`: numbers pass.
 **Spread gate, alpha form (confirmed 2026-12-13)**: `spread` counts only the detachments that hold troops. Over `spread_max`, the closest pair by depth fights (tie: more troops) and the third **misses the whole battle** (no damage dealt or taken, no part in the Rout step). With only two detachments held, the one with more troops fights alone (tie: Center, then Vanguard).
 
-**Reroute, alpha form (proposed — 2026-12-13)**: an order counts as a reroute only when it changes the **next province** of an army already under way (including halting it and redirecting it in the same turn). Extending or shortening the same road is free; a stationary army sets out at once.
+**Reroute, alpha form (confirmed 2026-12-13)**: an order counts as a reroute only when it changes the **next province** of an army already under way (including halting it and redirecting it in the same turn). Extending or shortening the same road is free; a stationary army sets out at once.
 
 **Detachment roles (designer, 2026-11-10)** — the three detachments are a **strategic**
 division of the army, not a tactical battle line:
@@ -392,7 +392,7 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 `garrison_strength × 3` against a soft-type target.
 **Class (settled 2026-11-02)**: Army Tactics are **dials** — free to change, with consequences coming only from the resulting state.
 **Scope (settled 2026-11-10)**: a tactic is set **per detachment**, not per army.
-**Alpha form (proposed — 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
+**Alpha form (confirmed 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
@@ -607,6 +607,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-13 — proposed (Army Position & Maneuver rev 2)**: depth dynamics (march stretches, halt regroups) and the alpha form of the spread gate. The earlier line saying depths do not advance and there is no spread gate is superseded.
 - **2026-12-13 — confirmed by the designer**: the generation rule, Reassign/Merge/Split decisions, depth dynamics and the alpha spread gate. Their earlier awaiting-OK wording is superseded.
 - **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
+- **2026-12-13 — confirmed by the designer**: the alpha reroute turn and per-detachment tactics.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Technology Tier = 1
   - Data Structures > Army Roster = 1

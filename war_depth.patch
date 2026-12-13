@@ -1,0 +1,488 @@
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 41a5142..713d7be 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":630},
+-  {"l":2,"t":"Data Structures","s":55,"e":517},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":640},
++  {"l":2,"t":"Data Structures","s":55,"e":526},
+   {"l":3,"t":"Technology Tier","s":57,"e":65},
+   {"l":3,"t":"Army Roster","s":66,"e":71},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":72,"e":90},
+@@ -14,27 +14,27 @@
+   {"l":3,"t":"Estate / Nation Modifiers","s":243,"e":252},
+   {"l":3,"t":"Armor","s":253,"e":261},
+   {"l":3,"t":"Terrain Combat Modifier","s":262,"e":271},
+-  {"l":3,"t":"Army Position & Maneuver","s":272,"e":298},
+-  {"l":3,"t":"Evasion / Compel","s":299,"e":303},
+-  {"l":3,"t":"Supply","s":304,"e":318},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":319,"e":329},
+-  {"l":3,"t":"Settlements","s":330,"e":337},
+-  {"l":3,"t":"Siege State","s":338,"e":349},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":350,"e":362},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":363,"e":376},
+-  {"l":3,"t":"Army Tactics","s":377,"e":384},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":385,"e":397},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":398,"e":412},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":413,"e":422},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":423,"e":425},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":426,"e":438},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":439,"e":441},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":442,"e":444},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":445,"e":448},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":449,"e":468},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":469,"e":484},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":485,"e":517},
+-  {"l":2,"t":"Rules","s":518,"e":565},
+-  {"l":2,"t":"Cross-references","s":566,"e":577},
+-  {"l":2,"t":"Status","s":578,"e":630}
++  {"l":3,"t":"Army Position & Maneuver","s":272,"e":307},
++  {"l":3,"t":"Evasion / Compel","s":308,"e":312},
++  {"l":3,"t":"Supply","s":313,"e":327},
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":328,"e":338},
++  {"l":3,"t":"Settlements","s":339,"e":346},
++  {"l":3,"t":"Siege State","s":347,"e":358},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":359,"e":371},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":372,"e":385},
++  {"l":3,"t":"Army Tactics","s":386,"e":393},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":394,"e":406},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":407,"e":421},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":422,"e":431},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":432,"e":434},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":435,"e":447},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":448,"e":450},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":451,"e":453},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":454,"e":457},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":458,"e":477},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":478,"e":493},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":494,"e":526},
++  {"l":2,"t":"Rules","s":527,"e":574},
++  {"l":2,"t":"Cross-references","s":575,"e":586},
++  {"l":2,"t":"Status","s":587,"e":640}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 612bac1..3c4d40a 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":437},
+-  {"l":2,"t":"Data Structures","s":5,"e":340},
++  {"l":1,"t":"War — Specification","s":1,"e":448},
++  {"l":2,"t":"Data Structures","s":5,"e":351},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -14,26 +14,26 @@
+   {"l":3,"t":"Estate / Nation Modifiers","s":136,"e":143},
+   {"l":3,"t":"Armor","s":144,"e":151},
+   {"l":3,"t":"Terrain Combat Modifier","s":152,"e":155},
+-  {"l":3,"t":"Army Position & Maneuver","s":156,"e":168},
+-  {"l":3,"t":"Evasion / Compel","s":169,"e":174},
+-  {"l":3,"t":"Supply","s":175,"e":187},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":188,"e":195},
+-  {"l":3,"t":"Settlements","s":196,"e":199},
+-  {"l":3,"t":"Siege State","s":200,"e":210},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":211,"e":222},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":223,"e":230},
+-  {"l":3,"t":"Army Tactics","s":231,"e":236},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":237,"e":244},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":245,"e":255},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":256,"e":261},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":262,"e":270},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":271,"e":279},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":280,"e":284},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":285,"e":288},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":289,"e":293},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":294,"e":301},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":302,"e":306},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":307,"e":340},
+-  {"l":2,"t":"Rules","s":341,"e":389},
+-  {"l":2,"t":"Status","s":390,"e":437}
++  {"l":3,"t":"Army Position & Maneuver","s":156,"e":179},
++  {"l":3,"t":"Evasion / Compel","s":180,"e":185},
++  {"l":3,"t":"Supply","s":186,"e":198},
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":199,"e":206},
++  {"l":3,"t":"Settlements","s":207,"e":210},
++  {"l":3,"t":"Siege State","s":211,"e":221},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":222,"e":233},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":234,"e":241},
++  {"l":3,"t":"Army Tactics","s":242,"e":247},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":248,"e":255},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":256,"e":266},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":267,"e":272},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":273,"e":281},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":282,"e":290},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":291,"e":295},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":296,"e":299},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":300,"e":304},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":305,"e":312},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":313,"e":317},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":318,"e":351},
++  {"l":2,"t":"Rules","s":352,"e":400},
++  {"l":2,"t":"Status","s":401,"e":448}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index fd49e0f..5570d0c 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -77,3 +77,9 @@
+ - tuning (**run `npm run build:data`**): `war.contingent.minShare`, `war.depth.vanguard/center/rearguard`, `war.tol.base`, `war.speed.ref`.
+ - Not built: depths advancing along the route, the spread gate, per-detachment tactic, detachments in `fight()`.
+ - Run in the sandbox: all test files (see the session notes); the full `npm test` is for the designer.
++
++## 2026-12-13 (War, slice 7: depth dynamics and the spread gate)
++- designer: asked for depth dynamics as a patch; runs the autotests themselves.
++- war: `advanceDepths` (a marching army stretches, a halted one regroups), `spreadOf`, `engagedDetachments` in `war/positions.js`; called from `war/step.js`; `fight()` drops the detachments the spread gate stops and returns `missed`; `enterProvince` keeps depths. All **proposed, awaiting OK** (kb Army Position & Maneuver rev 2).
++- tuning (**run `npm run build:data`**): `war.depth.lead`, `war.depth.lag`, `war.depth.regroup`.
++- Tests: `tests/war_depths.test.js` (5, added to `npm test`), two expectations changed in `tests/war_formation.test.js`. **Not run.**
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index c9ce512..2821c46 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -285,6 +285,15 @@ concealment. Stacking uncapped, self-limited by Supply competition.
+ Formation cohesion gate: `spread = max(depths)−min(depths)`; over
+ threshold, closest pair fights first, remainder delayed/misses.
+ 
++**Depth dynamics (proposed — 2026-12-13, awaiting OK)**, applied once per turn after movement, to the detachments that hold troops:
++```
++marched:  vanguard  += lead × max(0, speed(Vanguard) / army_speed − 1)       // a quicker Vanguard runs ahead
++          rearguard −= lag  × (1 − infrastructure_level / 100)               // the column strings out on poor roads
++halted:   every depth moves back toward its default by at most `regroup`
++```
++Entering a province keeps the formation's depths. Center does not drift. `lead`, `lag`, `regroup`: numbers pass.
++**Spread gate, alpha form (proposed)**: `spread` counts only the detachments that hold troops. Over `spread_max`, the closest pair by depth fights (tie: more troops) and the third **misses the whole battle** (no damage dealt or taken, no part in the Rout step). With only two detachments held, the one with more troops fights alone (tie: Center, then Vanguard).
++
+ **Detachment roles (designer, 2026-11-10)** — the three detachments are a **strategic**
+ division of the army, not a tactical battle line:
+ - **Vanguard** — scouts for the enemy (detection), harasses it, tries to engage it and hold it until the main forces arrive, screens and intercepts (the Vanguard-vs-Vanguard contest, Evasion / Compel), and forages from the ground (local requisition). It risks being caught by the enemy's main force and eliminated before help arrives.
+@@ -592,6 +601,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **2026-12-03 — Peace Conference alpha shape, designer-confirmed with changes (Peace Conference rev 3, Rule 46)**: **confirmed as proposed**: peace terms, satisfaction on obligatory terms, optional terms accepted one by one, the one-shot path, the forms and the Negotiations card, the docs and tests. **Changed by the designer**: the `war` Veto gates **signing off** the peace deal, not opening a conference (editing is not gated and no longer signs the editor off); a **White Peace** is displayed in the UI as "White Peace" with an explanation, never as a lack of terms. **Answered**: the peace terms are a different mechanic from negotiation during peace (same session engine; Peace Conference Data Structures above and `diplomacy__kb.md`). **Built on the designer's order, to be confirmed**: a re-check at conclusion that a ceded province still belongs to the ceding side (a Cede that fails is struck, the rest installed). **Open**: concessions in the Rights/Duties vocabulary on the session; a Merger or Sanction as a peace term; bloc-pair scoping; AI Countries in a **treaty** session (a Peace Conference's AI side is `ai_war__kb.md`); the exact Veto impact weights for a cession (placeholders: relief 0.2 for ending the war, cost 0.3 × the ceded share of the Region's provinces).
+ - **2026-12-04 — proposed (Peace Conference rev 4, Rule 46)**: the cession re-check also guards the one-shot Propose Peace (a cession is carried out only if the province still belongs to the ceding side, on either path; struck cessions are reported, the rest goes through); the AI opens and fills a Peace Conference with the player's own acts (the designer's instruction of 2026-12-04; the rules are in `ai_war__kb.md`, proposed).
+ - **2026-12-12 — confirmed by the designer**: Show of Force (efficiency = troop-weighted supply), the control and siege readouts, the Occupation garrison (per province, `war.occ.control`), `standing_share`/Mobilize/Demobilize, Reinforcement and their alpha decisions. (the Armor, Retinue boost, sorting-template, standing-cost and petition decisions confirmed too). **Built, awaiting OK (proposed; no kb rule change)**: the generation rule `pool_share` / `contingent_min_share`; Reassign, Merge and Split with derived positions and depth tolerance (depths start at default values on entering a province and do not advance yet; no spread gate); Armor (dial, mitigation, speed penalty, `refitArmor`); the Retinue contribution boost (through Teaching's target profile); sorting templates with `autoSort`, `templateId` and `resortArmy` (no Merge/Split/Reassign, no depths); the standing cost paid by origin cells with the `standingSubsidy` item and the burden term in acceptance; the cell-petition route for `standing_share` (without the Question). Alpha forms are in `spec/war__spec.md`.
++- **2026-12-13 — proposed (Army Position & Maneuver rev 2)**: depth dynamics (march stretches, halt regroups) and the alpha form of the spread gate. The earlier line saying depths do not advance and there is no spread gate is superseded.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Technology Tier = 1
+   - Data Structures > Army Roster = 1
+@@ -606,7 +616,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Estate / Nation Modifiers = 1
+   - Data Structures > Armor = 1
+   - Data Structures > Terrain Combat Modifier = 1
+-  - Data Structures > Army Position & Maneuver = 1
++  - Data Structures > Army Position & Maneuver = 2
+   - Data Structures > Evasion / Compel = 1
+   - Data Structures > Supply = 1
+   - Data Structures > Fortress / Blockade Typing (derived) = 1
+diff --git a/package.json b/package.json
+index 42568e3..4a130cc 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 7a8e4fe..f352b30 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -290,5 +290,8 @@
+  "war.depth.center": {"value": 0.5, "status": "placeholder"},
+  "war.depth.rearguard": {"value": 0.3, "status": "placeholder"},
+  "war.tol.base": {"value": 0.3, "status": "placeholder"},
+- "war.speed.ref": {"value": 1, "status": "placeholder"}
++ "war.speed.ref": {"value": 1, "status": "placeholder"},
++"war.depth.lead": {"value": 0.03, "status": "placeholder"},
++"war.depth.lag": {"value": 0.04, "status": "placeholder"},
++"war.depth.regroup": {"value": 0.2, "status": "placeholder"}
+ }
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index f26d757..eb1be3b 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -66,7 +66,7 @@ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
+ - Armed-rung role unchanged (see Internal Armed Conflict). Open in kb: whether Siege Corps stays in the boost list.
+ 
+ ### Contingents and Army Composition (2026-11-10)
+-Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: depths advancing along the route, the formation spread gate (`war.spread.max`), per-detachment tactic, `fight()` still ignores detachments; templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
++Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: per-detachment tactic; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
+ ```js
+ // generation (mobilize)
+ poolShare(cell,p)    = cell.labour[p] / Σ_army cell.labour[q]      // (spec decision) labour generated, Retinue boost already inside
+@@ -163,7 +163,18 @@ moveArmies: steps = max(1, floor(speed × (0.5 + infra/100)))          // (code-
+ armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (target; code uses the slowest unit)
+ edgeQuality = province.infrastructureLevel × edgeTypeModifier         // gates the ATTACKER on its committed route; defenders use the full network (code: attacker/defender distinction not yet implemented)
+ ```
+-- Target adds `entrySide`, `routeSide`, `depths`: depth advances along the route; reroute is always legal, costs a full turn with zero progress. Formation cohesion gate: `spread = max(depths) − min(depths)`; above `war.spread.max` the closest pair fights first and the rest are delayed or miss. Detection: Vanguard composition vs terrain concealment. Stacking uncapped.
++Since 2026-12-13 (**(spec decisions) awaiting OK**, `tests/war_depths.test.js`): `advanceDepths` (`step4`, after `moveArmies`, before `supply` and `clashes`), `spreadOf`, `engagedDetachments` in `positions.js`; `fight()` drops the detachments the gate stops and returns `missed: {A: unitIds, D: unitIds}`; `armyPosition` also returns `spread` and `engaged`; `enterProvince` no longer resets depths.
++```js
++// advanceDepths(army): only detachments with troops change on the march
++army.arrived:  vanguard  = clamp01(v + T('war.depth.lead') × max(0, min unitSpeed(Vanguard) / armySpeed − 1))     // lead 0.03
++               rearguard = clamp01(r − T('war.depth.lag') × (1 − province.infrastructureLevel / 100))             // lag 0.04; infrastructure of the province it is now in (30 if unset)
++halted:        every depth moves toward war.depth.* by at most T('war.depth.regroup')                             // 0.2; an army without stored depths is untouched
++spreadOf       = max − min over held depths (< 2 held → 0)
++engaged        = spread ≤ T('war.spread.max') ? held : held == 2 ? [more troops; tie Center, Vanguard] : closest pair by depth (tie: more troops)
++```
++- One change per turn of marching, however many provinces were crossed. A detachment that misses takes no casualties and no cohesion change; a defeated army still retreats or is deleted as a whole.
++- With the placeholders a Cavalry Vanguard over an Infantry body on poor roads passes `spread.max` 0.5 on the second turn of marching; an all-Infantry army on the fourth.
++- Target adds: reroute is always legal, costs a full turn with zero progress. Formation cohesion gate: delayed (not only missing) detachments joining in a later round. Detection: Vanguard composition vs terrain concealment. Stacking uncapped.
+ - **Detachment roles** (strategic, not a battle line): Vanguard — detection, harassment, screening (Compel), local foraging/requisition; Center — battles and sieges; Rearguard — intercepts supply-route raids, prevents encirclement, keeps broken main forces in order, can itself be scattered under the same spread gate. Numbers open (numbers pass).
+ 
+ ### Evasion / Compel
+@@ -216,7 +227,7 @@ fight(ctx, A, D, province) -> {winner:'A'|'D', score:{A,D}, log:[{cell,killed,wo
+   rout phase: score = Σ n×cohesion; winner cohesion += war.cohesion.win, loser −= war.cohesion.loss; loser aggregate cohesion < war.rout.threshold → pursuit casualties ∝ speed ratio × war.pursuit
+ clashes: attacker = the army that arrived this turn; loser retreats to `prev` or is deleted below 1 man; every log entry becomes a per-cell war-score entry
+ ```
+-- **(code-led)** pairing is by unit size, not by detachment; no screening-strength contest, no sub-unit paired duels beyond the pair loop, no Rearguard effects, no gunpowder conditional, no per-round trace. Cohesion persists per unit, bounded [0,1], never reset.
++- **(code-led)** pairing is by unit size, not by detachment (the spread gate only removes detachments before pairing); no screening-strength contest, no sub-unit paired duels beyond the pair loop, no Rearguard effects, no gunpowder conditional, no per-round trace. Cohesion persists per unit, bounded [0,1], never reset.
+ - Target: detachment-aware pairing (Vanguard/Center/Rearguard roles), screening contest (mounted bypass vs forced reach engagement), `flankingBonus` from cascading reinforcement, Rearguard prevents encirclement and keeps routs orderly.
+ - **Tactic stances** (Balanced · Hold Formation · Aggressive · Cautious · Flanking-focused): stance is automatic per Contingent and Balanced in alpha; modifiers table in `ruleset.war.stances`.
+ 
+@@ -393,7 +404,7 @@ Code: per-rule notes
+ - **Written 2026-12-04, tests rewritten the same day and not run** (`tests/peace_conference.test.js`, 13 tests): the `war` Veto at sign-off (not at opening), editing signing nobody off, the AI's Veto-checked sign-off at step 7, the cession re-check at conclusion, the `whitePeace` readout and its display. **Risks to look at first**: the real `gate()` for an AI sign-off has never run (tests stand in `hooks.vetoed`); the peace `impact` (relief 0.2, cost 0.3 × ceded share) is a placeholder that no test runs against real Veto holders; `negotiation.js` now imports `gate` from the engine.
+ - **Written 2026-12-04 (later), tests written and not run, proposed** (`tests/enact_peace.test.js`, 3 tests, and `tests/ai_peace.test.js`, 10 tests; both added to `npm test` in `package.json`): `enactPeace` re-checks cessions and returns `{struck}` (`module.js` re-sent whole; the one-shot handler stores `lastProposal.struck`); `aiPeaceOrders` (`ai_war__spec.md`). **Risks to look at first**: `tests/war.test.js` runs the handler again (a one-shot cession without `from` is allowed through; one with a wrong `from` is now struck); `tests/ai_peace.test.js` and `tests/enact_peace.test.js` were missing from the `npm test` list until 2026-12-04 (the earlier changelog line that called `ai_peace` part of `npm test` was wrong at that time).
+ - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
+-- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Merge/Split/Reassign, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
++- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Merge/Split/Reassign, depths and `entrySide` (in code since 2026-12-12), spread gate (since 2026-12-13), Compel/Rearguard raids, Estate/Nation modifiers, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+ - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
+ - **Decided 2026-11-12/13**: (1) `cell.warHarm` continues to exist as a cached derived value; War Exhaustion reads it (no kb change needed); (2) `armedRevolt` stays; (3) the kb's per-detachment tactic list is the target, the code's three army-wide tactics are a gap; (4) `actions__kb.md`/`actions__spec.md` no longer list `troopTraining`.
+ - **(spec decision, confirmed 2026-11-12)**: `state.war.standing`/`templates`/`showOfForce` locations; `unit.detachment` as the source of the derived `army.contingents`; `poolShare` from `cell.labour`; sorting algorithm details (deterministic order, `fill_ratio` by most-below-target pool, `take_share_of_remaining` in id order); template storage and `resortArmy` as an event; `setStandingShare` gate `retinue`; one army per Region per Mobilize; derived position geometry and troop-weighted merge; `depthTolerance` normaliser `war.speed.ref`; Reinforcement draws from free labour and raises `labourCommitted`; `army.pathSevered`.
+@@ -413,7 +424,7 @@ Code: per-rule notes
+   - Data Structures > Estate / Nation Modifiers = 1 / -
+   - Data Structures > Armor = 1 / 1
+   - Data Structures > Terrain Combat Modifier = 1 / -
+-  - Data Structures > Army Position & Maneuver = 1 / 1
++  - Data Structures > Army Position & Maneuver = 2 / 2
+   - Data Structures > Evasion / Compel = 1 / -
+   - Data Structures > Supply = 1 / -
+   - Data Structures > Fortress / Blockade Typing (derived) = 1 / -
+diff --git a/src/modules/war/combat.js b/src/modules/war/combat.js
+index d8e7085..5b9bed0 100644
+--- a/src/modules/war/combat.js
++++ b/src/modules/war/combat.js
+@@ -1,5 +1,6 @@
+ // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
+ import { armorMitigation } from './armor.js'
++import { engagedDetachments, detachmentOf } from './positions.js'
+ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
+ const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
+ const tag = (ctx, u) => stat(ctx, u).tags[0]
+@@ -18,11 +19,15 @@ function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {
+   if (cell) { cell.labour[u.pool] = Math.max(0, (cell.labour[u.pool] ?? 0) - killed); cell.labourCommitted[u.pool] = Math.max(0, (cell.labourCommitted[u.pool] ?? 0) - loss)
+     cell.population = Math.max(1, cell.population - killed); cell.warHarm = (cell.warHarm ?? 0) + ctx.T('war.harm.k') * loss / Math.max(1, cell.population) }
+   log.push({ cell: u.originCell, killed, wounded }); return loss }
+-/** A attacks D at `province`. Returns {winner:'A'|'D', score:{A,D}, log} and mutates units (n, cohesion, wounded). */
++/** A attacks D at `province`. Returns {winner:'A'|'D', score:{A,D}, log, missed:{A,D}} and mutates units (n, cohesion, wounded).
++ *  Detachments stopped by the spread gate (positions.js) miss the battle: no damage dealt or taken, no part in the rout; `missed` lists their unit ids. */
+ export function fight(ctx, A, D, province) {
+   const terrain = ctx.state.world.provinces[province].terrain, U = ctx.state.war.units, log = []
+-  const la = A.units.map(id => U[id]).filter(u => u.n > 0).sort((x, y) => y.n - x.n || (x.id < y.id ? -1 : 1)), ld = D.units.map(id => U[id]).filter(u => u.n > 0).sort((x, y) => y.n - x.n || (x.id < y.id ? -1 : 1))
+-  const pairs = Math.min(la.length, ld.length); if (!pairs) return { winner: la.length ? 'A' : 'D', score: {}, log }
++  const missed = { A: [], D: [] }
++  const line = (army, side) => { const engaged = engagedDetachments(ctx, army)
++    return army.units.map(id => U[id]).filter(u => u.n > 0 && (engaged.includes(detachmentOf(u)) || !missed[side].push(u.id))).sort((x, y) => y.n - x.n || (x.id < y.id ? -1 : 1)) }
++  const la = line(A, 'A'), ld = line(D, 'D')
++  const pairs = Math.min(la.length, ld.length); if (!pairs) return { winner: la.length ? 'A' : 'D', score: {}, log, missed }
+   const flankA = 1 + ctx.T('war.flank') * Math.min(1, (la.length - pairs) / pairs), flankD = 1 + ctx.T('war.flank') * Math.min(1, (ld.length - pairs) / pairs)
+   const inter = (x, y) => ctx.ruleset.war.interaction[tag(ctx, x)]?.[tag(ctx, y)] ?? 1
+   for (let i = 0; i < pairs; i++) {
+@@ -41,4 +46,4 @@ export function fight(ctx, A, D, province) {
+   const agg = sum(ll.map(u => u.cohesion)) / (ll.length || 1)
+   if (agg < ctx.T('war.rout.threshold')) { const speedRatio = Math.max(...lw.map(u => stat(ctx, u).speed)) / Math.max(...ll.map(u => stat(ctx, u).speed))
+     for (const u of ll) hit(ctx, u, u.n * ctx.T('war.pursuit') * speedRatio, L, log) }              // clean break: pursuit casualties scale with speed
+-  return { winner, score, log, rout: agg < ctx.T('war.rout.threshold') } }
++  return { winner, score, log, missed, rout: agg < ctx.T('war.rout.threshold') } }
+diff --git a/src/modules/war/positions.js b/src/modules/war/positions.js
+index 04764e4..1c2a1b1 100644
+--- a/src/modules/war/positions.js
++++ b/src/modules/war/positions.js
+@@ -1,12 +1,13 @@
+ // war/positions.js — army position inside a province, detachment depths and depth tolerance (kb war__kb.md: Army Position & Maneuver, Depth tolerance; spec war__spec.md). Derived, nothing lateral is stored.
+ // army.entrySide (0-5, the hex side it came in by; hex.js: 0=E 1=NE 2=NW 3=W 4=SW 5=SE), army.routeSide (the side it leaves by), army.depths {vanguard, center, rearguard} in [0, 1] (0 = the entry edge, 1 = the far edge).
+ // position(army, d) = the point on the line from the entry-edge midpoint (radius 1) through the province centre at fraction depth(d): E x (1 - 2 depth); centre = origin, depth 0.5 = centre for every side.
+-// Alpha, (spec decisions) awaiting OK: an army that enters a province (movement) starts with the default depths `war.depth.*` (0.7 / 0.5 / 0.3) and leaves by the straight-through side when its path ends; a new army has entrySide 0.
+-// Depths do not advance along the route yet and the formation spread gate is not built. Missing fields read as these defaults, so older saves need no migration.
++// Alpha, (spec decisions) awaiting OK: a new army has entrySide 0 and the default depths `war.depth.*` (0.7 / 0.5 / 0.3); entering a province sets the sides and keeps the formation's depths.
++// Depth dynamics (advanceDepths, once per turn): a marching army stretches (the Vanguard runs ahead of the army speed, the Rearguard strings out on poor roads), a halted one regroups.
++// Spread gate (engagedDetachments, read by combat.js): spread = max - min of the held depths; above `war.spread.max` only the closest pair fights (with two held, the larger one). Missing fields read as the defaults, so older saves need no migration.
+ import { sideTo } from '../worldmap/hex.js'
+ import { armorSpeedPenalty } from './armor.js'
+ export const DETACHMENTS = ['vanguard', 'center', 'rearguard']
+-export const POSITION_DEFAULTS = { 'war.depth.vanguard': 0.7, 'war.depth.center': 0.5, 'war.depth.rearguard': 0.3, 'war.tol.base': 0.3, 'war.speed.ref': 1 }   // placeholders (numbers pass)
++export const POSITION_DEFAULTS = { 'war.depth.vanguard': 0.7, 'war.depth.center': 0.5, 'war.depth.rearguard': 0.3, 'war.tol.base': 0.3, 'war.speed.ref': 1, 'war.depth.lead': 0.03, 'war.depth.lag': 0.04, 'war.depth.regroup': 0.2, 'war.spread.max': 0.5 }   // placeholders (numbers pass)
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? POSITION_DEFAULTS[k]
+ const clamp01 = x => Math.min(1, Math.max(0, x)), sum = a => a.reduce((s, x) => s + x, 0)
+ 
+@@ -30,13 +31,38 @@ export function armySpeed(ctx, army) {
+ export const depthTolerance = (ctx, S) => TK(ctx, 'war.tol.base') * S / TK(ctx, 'war.speed.ref')
+ export const troopsIn = (ctx, army, d) => sum(army.units.map(id => ctx.state.war.units[id]).filter(u => u && detachmentOf(u) === d).map(u => u.n))
+ 
+-/** Called when an army enters a province (`from` = the province it came from): sets the sides and resets the depths. */
++/** Called when an army enters a province (`from` = the province it came from): sets the sides; the formation keeps its depths. */
+ export function enterProvince(ctx, army, from) {
+   const g = ctx.state.world.grid, P = ctx.state.world.provinces, a = P[army.position], b = P[from]; if (!g || !a || !b) return
+   const side = sideTo(a, b, g.w, g.h); army.entrySide = side >= 0 ? side : 0
+   const nxt = army.path?.[0], rs = nxt && P[nxt] ? sideTo(a, P[nxt], g.w, g.h) : -1; army.routeSide = rs >= 0 ? rs : (army.entrySide + 3) % 6
+-  army.depths = defaultDepths(ctx) }
++  army.depths = depthsOf(ctx, army) }
++/** The detachments that have troops in them. */
++export const heldDetachments = (ctx, army) => DETACHMENTS.filter(d => troopsIn(ctx, army, d) > 0)
++/** One turn of depth change, after movement. Marched (`army.arrived`): Vanguard + lead x max(0, speed(Vanguard)/army_speed - 1), Rearguard - lag x (1 - infrastructure/100).
++ *  Halted: every depth moves back towards its default by at most `regroup`; an army with no stored depths is left alone. */
++export function advanceDepths(ctx, army) {
++  if (!army.arrived) { if (!army.depths) return
++    const def = defaultDepths(ctx), cur = depthsOf(ctx, army), r = TK(ctx, 'war.depth.regroup')
++    army.depths = Object.fromEntries(DETACHMENTS.map(d => [d, cur[d] + Math.max(-r, Math.min(r, def[d] - cur[d]))])); return }
++  const depths = depthsOf(ctx, army), held = heldDetachments(ctx, army), speed = armySpeed(ctx, army)
++  if (held.includes('vanguard') && speed > 0) {
++    const van = army.units.map(id => ctx.state.war.units[id]).filter(u => u && detachmentOf(u) === 'vanguard' && u.n > 0)
++    depths.vanguard = clamp01(depths.vanguard + TK(ctx, 'war.depth.lead') * Math.max(0, Math.min(...van.map(u => unitSpeed(ctx, u))) / speed - 1)) }
++  if (held.includes('rearguard')) { const infra = ctx.state.world.provinces[army.position]?.infrastructureLevel ?? 30
++    depths.rearguard = clamp01(depths.rearguard - TK(ctx, 'war.depth.lag') * (1 - clamp01(infra / 100))) }
++  army.depths = depths }
++/** Formation spread over the held detachments (0 with fewer than two). */
++export function spreadOf(ctx, army) { const depths = depthsOf(ctx, army), v = heldDetachments(ctx, army).map(d => depths[d]); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0 }
++/** The detachments that reach a battle. Within `war.spread.max` all of them; above it the closest pair by depth (tie: more troops). With only two held, the larger one (tie: Center, then Vanguard). */
++export function engagedDetachments(ctx, army) {
++  const held = heldDetachments(ctx, army); if (held.length < 2 || spreadOf(ctx, army) <= TK(ctx, 'war.spread.max') + 1e-9) return held
++  const depths = depthsOf(ctx, army), n = d => troopsIn(ctx, army, d), rank = d => ['center', 'vanguard', 'rearguard'].indexOf(d)
++  if (held.length === 2) return [[...held].sort((a, b) => n(b) - n(a) || rank(a) - rank(b))[0]]
++  const pairs = [['vanguard', 'center'], ['center', 'rearguard'], ['vanguard', 'rearguard']], gap = ([a, b]) => Math.abs(depths[a] - depths[b])
++  return pairs.sort((x, y) => (Math.abs(gap(x) - gap(y)) > 1e-9 ? gap(x) - gap(y) : n(y[0]) + n(y[1]) - n(x[0]) - n(x[1])))[0] }
++
+ /** Everything the UI or an AI needs about where an army stands inside its province. */
+ export function armyPosition(ctx, armyId) {
+   const army = ctx.state.war.armies[armyId]; if (!army) return null
+-  return { entrySide: entrySideOf(army), routeSide: routeSideOf(army), depths: depthsOf(ctx, army), positions: Object.fromEntries(DETACHMENTS.map(d => [d, positionOf(ctx, army, d)])), speed: armySpeed(ctx, army) } }
++  return { entrySide: entrySideOf(army), routeSide: routeSideOf(army), depths: depthsOf(ctx, army), positions: Object.fromEntries(DETACHMENTS.map(d => [d, positionOf(ctx, army, d)])), speed: armySpeed(ctx, army), spread: spreadOf(ctx, army), engaged: engagedDetachments(ctx, army) } }
+diff --git a/src/modules/war/step.js b/src/modules/war/step.js
+index e88b8f1..6bb968c 100644
+--- a/src/modules/war/step.js
++++ b/src/modules/war/step.js
+@@ -3,7 +3,7 @@ import { stepAllowed, findPath, bfsDistance } from './graph.js'
+ import { fight } from './combat.js'
+ import { upkeepMult } from './kinds.js'
+ import { armorSpeedPenalty } from './armor.js'
+-import { enterProvince } from './positions.js'
++import { enterProvince, advanceDepths } from './positions.js'
+ import { stepReinforcement } from './reinforce.js'
+ import { controller, isBloc, stepInternal } from './internal.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+@@ -22,6 +22,7 @@ function moveArmies(ctx) {
+       steps -= s.cost; army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true; enterProvince(ctx, army, army.prev)
+       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
+ }
++function formations(ctx) { for (const army of Object.values(W(ctx).armies)) advanceDepths(ctx, army) }          // march stretches, halt regroups
+ function supply(ctx) {
+   for (const army of Object.values(W(ctx).armies)) {
+     const friendly = p => (P(ctx)[p].owner === army.owner && controller(ctx, p) === army.owner) || W(ctx).occupations[p]?.occupier === army.owner
+@@ -66,4 +67,4 @@ function recover(ctx) {
+   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
+   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
+     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
+-export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
++export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+diff --git a/src/modules/war/templates.js b/src/modules/war/templates.js
+index 49ad6eb..d0d17a4 100644
+--- a/src/modules/war/templates.js
++++ b/src/modules/war/templates.js
+@@ -1,6 +1,6 @@
+ // war/templates.js — sorting templates (kb war__kb.md: Contingents and Army Composition, Sorting templates; spec war__spec.md). Player data, CRUD outside the simulation (no Decision Log entry): `state.war.templates[country][id]`.
+ // The simulation only sees `unit.detachment` ('vanguard' | 'center' | 'rearguard'). Whole Contingents only; capacity counted in troops; priority Vanguard, Rearguard, then Center (takes everything left, may exceed its share).
+-// `fight()` does not read detachments yet (depths, positions, Merge/Split/Reassign are not built); stance is always 'balanced'.
++// `fight()` reads detachments only through the formation spread gate (positions.js); stance is always 'balanced'.
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ export const DETACHMENTS = ['vanguard', 'center', 'rearguard']
+ export const DEFAULT_TEMPLATE = { name: 'Default', shares: { vanguard: 0.2, center: 0.6, rearguard: 0.2 },
+diff --git a/tests/war_depths.test.js b/tests/war_depths.test.js
+new file mode 100644
+index 0000000..50508bb
+--- /dev/null
++++ b/tests/war_depths.test.js
+@@ -0,0 +1,49 @@
++// Depth dynamics and the formation spread gate (war/positions.js, war/combat.js). WRITTEN 2026-12-13, not run. Fake ctx, hand-worked numbers.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { advanceDepths, spreadOf, engagedDetachments, enterProvince, depthsOf, armyPosition } from '../src/modules/war/positions.js'
++import { fight } from '../src/modules/war/combat.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const RULES = { 'war.casualty.rate': 0.15, 'war.wounded.share': 0.5, 'war.wounded.delay': 3, 'war.flank': 0.2, 'war.cohesion.win': 0.05, 'war.cohesion.loss': 0.08, 'war.rout.threshold': 0.3, 'war.pursuit': 0.2 }
++const pool = speed => ({ combat: { rangedAtk: 0, meleeAtk: 1, meleeDef: 1, speed, tags: ['shock'], upkeep: {} } })
++const unit = (id, pool, n, detachment) => ({ id, pool, n, detachment, cohesion: 1, originCell: 'none' })
++const fake = (T = {}) => {
++  const units = Object.fromEntries([unit('v', 'Cav', 50, 'vanguard'), unit('c', 'Inf', 100, 'center'), unit('r', 'Inf', 80, 'rearguard'), unit('d1', 'Inf', 100, 'center'), unit('d2', 'Inf', 100, 'center')].map(u => [u.id, u]))
++  return { ruleset: { tuning: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, { value: v }])), pools: { Inf: pool(1), Cav: pool(3) }, terrain: {}, war: { interaction: {}, harassVsMelee: 0.4 } },
++    T: k => RULES[k] ?? 0, state: { meta: { turn: 1 }, world: { provinces: { p: { terrain: 'Grassland' } } }, war: { units, armies: {} }, polity: { cells: {} } } } }
++const host = (o = {}) => ({ id: 'A', position: 'p', units: ['v', 'c', 'r'], ...o })
++
++test('march: the quick Vanguard runs ahead, the Rearguard strings out on poor roads, the Center holds', () => {
++  const c = fake(), a = host({ arrived: true })
++  advanceDepths(c, a); close(a.depths.vanguard, 0.76, 'lead 0.03 x (3/1 - 1)'); close(a.depths.center, 0.5); close(a.depths.rearguard, 0.272, 'lag 0.04 x 0.7')
++  close(spreadOf(c, a), 0.488); assert.deepEqual(engagedDetachments(c, a), ['vanguard', 'center', 'rearguard'], 'one turn is still within 0.5')
++  advanceDepths(c, a); close(spreadOf(c, a), 0.576); assert.deepEqual(engagedDetachments(c, a), ['center', 'rearguard'], 'the Vanguard is caught away')
++  c.state.world.provinces.p.infrastructureLevel = 100; advanceDepths(c, a); close(a.depths.rearguard, 0.244, 'good roads: no lag')
++  const inf = host({ units: ['c', 'r'], arrived: true }); advanceDepths(c, inf); close(inf.depths.vanguard, 0.7, 'no Vanguard: nothing runs ahead')
++})
++
++test('halt: depths return to the defaults by at most regroup per turn; an army that never moved is untouched; entering a province keeps depths', () => {
++  const c = fake(), a = host({ arrived: false, depths: { vanguard: 1, center: 0.5, rearguard: 0.25 } })
++  advanceDepths(c, a); close(a.depths.vanguard, 0.8); close(a.depths.rearguard, 0.3); advanceDepths(c, a); close(a.depths.vanguard, 0.7)
++  const still = host({ arrived: false }); advanceDepths(c, still); assert.equal(still.depths, undefined)
++  const g = fake(); g.state.world.grid = { w: 5, h: 5 }; g.state.world.provinces = { p: { x: 1, y: 1 }, q: { x: 0, y: 1 } }
++  const m = host({ path: [], depths: { vanguard: 0.9 } }); enterProvince(g, m, 'q'); assert.deepEqual(depthsOf(g, m), { vanguard: 0.9, center: 0.5, rearguard: 0.3 })
++})
++
++test('spread gate: the closest pair; a tie goes to more troops; two detachments: the larger one; empty detachments do not count', () => {
++  const c = fake({ 'war.spread.max': 0.3 })
++  assert.deepEqual(engagedDetachments(c, host()), ['center', 'rearguard'], 'defaults spread 0.4, gaps tie at 0.2: 180 troops beat 150')
++  const two = host({ units: ['v', 'c'], depths: { vanguard: 1, center: 0.4 } }); assert.deepEqual(engagedDetachments(c, two), ['center'])
++  const one = host({ units: ['v'], depths: { vanguard: 1 } }); assert.equal(spreadOf(c, one), 0); assert.deepEqual(engagedDetachments(c, one), ['vanguard'])
++})
++
++test('fight: a detachment beyond the gate takes no casualties and is listed in missed', () => {
++  const c = fake(), A = host({ depths: { vanguard: 1, center: 0.5, rearguard: 0.3 } }), D = { id: 'D', position: 'p', units: ['d1', 'd2'] }
++  const r = fight(c, A, D, 'p'), U = c.state.war.units
++  assert.deepEqual(r.missed, { A: ['v'], D: [] }); assert.equal(U.v.n, 50); assert.equal(U.v.cohesion, 1); assert.ok(U.c.n < 100 && U.r.n < 80)
++})
++
++test('armyPosition reports spread and engaged detachments', () => {
++  const c = fake(); c.state.war.armies.A = host({ depths: { vanguard: 1, center: 0.5, rearguard: 0.3 } })
++  const info = armyPosition(c, 'A'); close(info.spread, 0.7); assert.deepEqual(info.engaged, ['center', 'rearguard'])
++})
+diff --git a/tests/war_formation.test.js b/tests/war_formation.test.js
+index 8cbc865..f239928 100644
+--- a/tests/war_formation.test.js
++++ b/tests/war_formation.test.js
+@@ -29,9 +29,9 @@ test('armySpeed: Vanguard exempt (Center and Rearguard decide), an all-Vanguard
+   close(depthTolerance(fake(), 1), 0.3); close(depthTolerance(fake(), 3), 0.9, 'cavalry may be farther apart'); close(depthTolerance(fake({ 'war.tol.base': 0.5, 'war.speed.ref': 2 }), 1), 0.25)
+ })
+ 
+-test('enterProvince: the entry side is the side of the new province facing the old one; the route side faces the next step, else straight through; depths reset', () => {
++test('enterProvince: the entry side is the side of the new province facing the old one; the route side faces the next step, else straight through; depths are kept', () => {
+   const c = fake(), a = { position: 'p:1,1', path: ['p:2,1'], depths: { center: 0.1 } }; enterProvince(c, a, 'p:0,1')
+-  assert.equal(a.entrySide, 3, 'came from the west: entered by the W side'); assert.equal(a.routeSide, 0, 'leaves by the E side'); assert.deepEqual(a.depths, defaultDepths(c))
++  assert.equal(a.entrySide, 3, 'came from the west: entered by the W side'); assert.equal(a.routeSide, 0, 'leaves by the E side'); assert.deepEqual(a.depths, { ...defaultDepths(c), center: 0.1 })
+   const b = { position: 'p:1,1', path: [] }; enterProvince(c, b, 'p:2,1'); assert.equal(b.entrySide, 0); assert.equal(b.routeSide, 3, 'no next step: straight through')
+   const none = { position: 'p:1,1', path: [] }; enterProvince({ ...c, state: { world: { provinces: c.state.world.provinces } } }, none, 'p:2,1'); assert.equal(none.entrySide, undefined, 'no grid: untouched')
+ })
+@@ -86,12 +86,12 @@ test('reassignContingent: within depth tolerance only (Vanguard <-> Rearguard is
+ })
+ 
+ import { sideTo } from '../src/modules/worldmap/hex.js'
+-test('movement gives the army its sides and default depths on entering a province; armyPosition reports them', async () => {
++test('movement gives the army its sides on entering a province; armyPosition reports them', async () => {
+   const { c, as } = await twoArmies(), A = as[0], wm = c.ctx().derive.worldmap, from = A.position, P = c.state.world.provinces, g = c.state.world.grid
+   const to = wm.neighbors(from).find(p => !['Sea', 'Mountain'].includes(P[p].terrain) && P[p].owner === 'vantiria'); assert.ok(to, 'a friendly neighbouring province')
+   assert.equal(armyPosition(c.ctx(), A.id).entrySide, 0, 'a mustered army reads the defaults'); await send(c, 'orderMove', { armyId: A.id, to })
+   for (let i = 0; i < 8 && c.state.war.armies[A.id].position !== to; i++) await c.endTurn()
+   const moved = c.state.war.armies[A.id]; assert.equal(moved.position, to, 'the move completes within a few turns')
+-  assert.equal(moved.entrySide, sideTo(P[to], P[from], g.w, g.h), 'entered by the side that faces where it came from'); assert.deepEqual(moved.depths, defaultDepths(c.ctx())); assert.equal(moved.routeSide, (moved.entrySide + 3) % 6, 'path ended: straight through')
++  assert.equal(moved.entrySide, sideTo(P[to], P[from], g.w, g.h), 'entered by the side that faces where it came from'); assert.deepEqual(Object.keys(moved.depths).sort(), ['center', 'rearguard', 'vanguard']); assert.equal(moved.routeSide, (moved.entrySide + 3) % 6, 'path ended: straight through')
+   const info = armyPosition(c.ctx(), A.id); assert.equal(info.entrySide, moved.entrySide); assert.equal(Object.keys(info.positions).length, 3); assert.equal(armyPosition(c.ctx(), 'nope'), null)
+ })

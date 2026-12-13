@@ -32,7 +32,8 @@ test('two armies in one province: the smaller merges into the larger and gets no
 test('tactic: the Rearguard is defensive at war; peace resets the whole army with one order', () => {
   const atWar = of(aiWarOrders(fake({ armies: [army('a1', 'a', ['u1'])] })), 'setTactic')
   assert.deepEqual(atWar.map(o => o.params), [{ armyId: 'a1', detachment: 'rearguard', tactic: 'defensive' }])
-  const peace = of(aiWarOrders(fake({ armies: [army('a1', 'a', ['u1'], { tactics: { rearguard: 'defensive' } })], war: false })), 'setTactic')
+  const calm = fake({ armies: [army('a1', 'a', ['u1'], { tactics: { rearguard: 'defensive' } })], war: false }); calm.state.ai.diplomacy.campaigns.a = [{ type: 'Provoke', target: 'b' }]
+  const peace = of(aiWarOrders(calm), 'setTactic')
   assert.deepEqual(peace.map(o => o.params), [{ armyId: 'a1', tactic: 'balanced' }])
 })
 
@@ -41,4 +42,11 @@ test('orders on an army that no longer exists do nothing', () => {
   const c = { state: { war: { armies: {}, units: {} } } }, act = (type, params) => types[type].apply(c, { actor: { country: 'a' }, params })
   act('orderMove', { armyId: 'gone', to: 'p1' }); act('setTactic', { armyId: 'gone', tactic: 'balanced' }); act('mergeArmies', { from: 'gone', into: 'x' })
   act('splitArmy', { armyId: 'gone', unitIds: ['u'] }); act('reassignContingent', { armyId: 'gone', unitId: 'u', to: 'center' })
+})
+
+test('at peace with no hostile Campaign the levy is Demobilized and nothing else is ordered; not at war or under a hostile Campaign', () => {
+  const quiet = fake({ armies: [army('a1', 'a', ['u1'])], war: false }), orders = aiWarOrders(quiet)
+  assert.deepEqual(orders.map(o => o.type), ['demobilize']); assert.deepEqual(orders[0].params, { scope: { kind: 'empire' } })
+  assert.equal(of(aiWarOrders(fake({ armies: [army('a1', 'a', ['u1'])] })), 'demobilize').length, 0, 'at war')
+  quiet.state.ai.diplomacy.campaigns.a = [{ type: 'Provoke', target: 'b' }]; assert.equal(of(aiWarOrders(quiet), 'demobilize').length, 0)
 })

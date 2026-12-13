@@ -49,12 +49,21 @@ export async function run(n) {
 
 function showReport(rep) {
   const bad = rep.rejected.length + rep.refused.length; const m = $('modal'); m.replaceChildren()
-  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length) { return }
+  const battles = (rep.battles ?? []).filter(b => Object.values(b.battle.sides).includes(app.me()))
+  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length && !battles.length) { return }
   m.append(h('div', { class: 'sheet report', id: 'report' }, h('h3', null, 'Turn report'), h('p', null, `${rep.executed.length} executed`, bad ? ` · ${rep.rejected.length} rejected · ${rep.refused.length} refused by a Veto` : ''),
     rep.rejected.length ? h('ul', null, rep.rejected.map(r => h('li', null, badge('rejected', 'bad'), ` ${r.type}: ${(r.reasons ?? []).join(', ')}`))) : null,
     rep.refused.length ? h('ul', null, rep.refused.map(r => h('li', null, badge('refused', 'warn'), ` ${r.type ?? r.a?.type ?? 'action'} — holders: ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`))) : null,
     rep.entitlementLosses?.length ? h('p', { class: 'muted' }, `${rep.entitlementLosses.length} entitlement loss(es) recorded`) : null,
+    ...battles.map(battleCard),
     h('button', { class: 'primary', onclick: () => m.replaceChildren() }, 'Close'))) }
+
+// Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
+function battleCard(b) {
+  const { province, turn, sides } = b.battle, n = x => Math.round(x), mark = m => (m === 'good_counter' ? badge('proper tactic', 'ok') : m === 'bad_counter' ? badge('bad counter', 'bad') : 'neutral')
+  return h('div', null, h('h4', null, `Battle at ${province}, turn ${turn}: ${sides.A} (attacker) against ${sides.B}; ${sides[b.winner]} won`),
+    h('p', null, `Casualties: ${sides.A} ${n(b.total_casualties_A)}, ${sides.B} ${n(b.total_casualties_B)}`),
+    h('ul', null, b.rounds.map(r => h('li', null, `${r.step} (${r.actions}): ${sides.A} ${r.stance_A}, ${n(r.casualties_A)} lost, `, mark(r.matchup_A), `; ${sides.B} ${r.stance_B}, ${n(r.casualties_B)} lost, `, mark(r.matchup_B))))) }
 
 export async function renderAll() {
   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn

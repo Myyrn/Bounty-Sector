@@ -608,6 +608,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-13 — confirmed by the designer**: the generation rule, Reassign/Merge/Split decisions, depth dynamics and the alpha spread gate. Their earlier awaiting-OK wording is superseded.
 - **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
 - **2026-12-13 — confirmed by the designer**: the alpha reroute turn and per-detachment tactics.
+- **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Technology Tier = 1
   - Data Structures > Army Roster = 1

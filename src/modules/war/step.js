@@ -1,6 +1,7 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
-import { fight } from './combat.js'
+import { edgePassable } from '../worldmap/hex.js'
+import { fight, battleReport } from './combat.js'
 import { upkeepMult } from './kinds.js'
 import { armorSpeedPenalty } from './armor.js'
 import { enterProvince, advanceDepths } from './positions.js'
@@ -24,10 +25,19 @@ function moveArmies(ctx) {
       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
 }
 function formations(ctx) { for (const army of Object.values(W(ctx).armies)) advanceDepths(ctx, army) }          // march stretches, halt regroups
+const SUPPLY_ALLIES = ['Confederation', 'Defensive', 'Coalition', 'StandingOffensive']
+/** Where an army's supply may pass and start (kb Supply): own or allied territory not occupied by anyone else, or territory it occupies; a besieged province passes nothing out as a source. */
+export function supplyNetwork(ctx, army) {
+  const me = army.owner, allied = o => o === me || SUPPLY_ALLIES.includes(ctx.derive.diplomacy?.treatyTier(me, o))
+  const friendly = p => { const occ = W(ctx).occupations[p]?.occupier; if (occ === me) return true
+    const owner = P(ctx)[p].owner; return Boolean(owner) && allied(owner) && controller(ctx, p) === owner && (!occ || allied(occ)) }        // another side's occupation interdicts
+  const besieged = p => { const s = W(ctx).sieges?.[p]; return Boolean(s) && s.besieger !== me && atWar(ctx, me, s.besieger) }
+  return { friendly, source: p => friendly(p) && !besieged(p) } }
 function supply(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
-    const friendly = p => (P(ctx)[p].owner === army.owner && controller(ctx, p) === army.owner) || W(ctx).occupations[p]?.occupier === army.owner
-    const src = bfsDistance(ctx, army.position, friendly, p => friendly(p) || p === army.position), d = src?.distance ?? 99
+    const { friendly, source } = supplyNetwork(ctx, army), terrain = p => P(ctx)[p].terrain
+    const canEnter = (p, from) => (friendly(p) || p === army.position) && edgePassable(from, p, ctx.state.world.edges, terrain)     // Rule 28: supply obeys the Mountain edge rule
+    const src = bfsDistance(ctx, army.position, source, canEnter), d = src?.distance ?? 99
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30, base = d >= 99 ? 0 : clamp01(1 - ctx.T('war.supply.decay') * d * (1 - ctx.T('war.supply.infraRelief') * infra / 100))
     // real draw against the nearest warehouse (zero-sum with civilians): upkeep goods per man
     let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n * upkeepMult(ctx, u) }
@@ -43,6 +53,7 @@ function clashes(ctx) {
     const foes = enemyArmies(ctx, a, a.position); if (!foes.length) continue
     const D = foes[0], attacker = a.arrived || !D.arrived ? a : D, defender = attacker === a ? D : a; done.add(a.id); done.add(D.id)
     const r = fight(ctx, attacker, defender, a.position)
+    if (ctx.report) (ctx.report.battles ??= []).push(battleReport(r, attacker, defender, a.position, ctx.state.meta.turn))
     for (const l of r.log) logScore(ctx, { cause: 'battle', side: r.winner === 'A' ? attacker.owner : defender.owner, cells: [l.cell], harm: { killed: l.killed, wounded: l.wounded } })
     const loser = r.winner === 'A' ? defender : attacker
     if (armyStrength(ctx, loser) < 1) { for (const id of loser.units) delete W(ctx).units[id]; delete W(ctx).armies[loser.id] }

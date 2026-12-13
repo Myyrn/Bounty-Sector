@@ -1,8 +1,8 @@
 # AI — War — Knowledge Base
 
-Status: first pass, 2026-11-11. **Minimal alpha interface only** (designer input: AI-War keeps minimal hooks while AI-Diplomacy carries the alpha demonstration). Written from `kb/ai_diplomacy__kb.md` Rule 5 and the stance/tactic notes in `kb/war__kb.md`; there was no `ai_war` doc or kb before. **Everything beyond those two sources is tagged (proposed)** and awaits the designer's OK.
+Status: first pass, 2026-11-11. **Minimal alpha interface only** (designer input: AI-War keeps minimal hooks while AI-Diplomacy carries the alpha demonstration). Written from `kb/ai_diplomacy__kb.md` Rule 5 and the stance/tactic notes in `kb/war__kb.md`; there was no `ai_war` doc or kb before. **Everything beyond those two sources was tagged as proposed**; the designer confirmed it on 2026-12-13.
 
-**2026-12-04**: the designer asked that the AI open and propose in a Peace Conference (the Peace Conference on the Negotiation Session, `war__kb.md` rev 3 and `diplomacy__kb.md` rev 5, was confirmed 2026-12-03). Rule 8 ("no peace in alpha") is replaced and the section Peace Conference below is new; **its rules are proposed**.
+**2026-12-04**: the designer asked that the AI open and propose in a Peace Conference (the Peace Conference on the Negotiation Session, `war__kb.md` rev 3 and `diplomacy__kb.md` rev 5, was confirmed 2026-12-03). Rule 8 ("no peace in alpha") is replaced and the section Peace Conference below is new; **its rules were confirmed 2026-12-13**.
 
 ## Data Structures
 
@@ -14,7 +14,7 @@ Status: first pass, 2026-11-11. **Minimal alpha interface only** (designer input
 ### Inputs (read-only)
 ```
 campaigns(A)  = AI-Diplomacy's cached Campaign list for Country A   // { target, type, since }
-hostile(type) = type ∈ { Provoke, Strike, Squeeze }                 // (proposed) the types that justify visible force
+hostile(type) = type ∈ { Provoke, Strike, Squeeze }                 // (confirmed 2026-12-13) the types that justify visible force
 war state, armies, border provinces, free Army labour per cell      // ordinary War/World Map readouts
 ```
 
@@ -23,7 +23,7 @@ war state, armies, border provinces, free Army labour per cell      // ordinary 
 stancePolicy(contingent, army, campaign, war) -> stance            // owned here; alpha: always Balanced
 ```
 
-### Peace Conference (proposed — 2026-12-04)
+### Peace Conference (confirmed 2026-12-13)
 The AI takes part in a Peace Conference by two orders only, `openPeaceConference` and `putTerm`; **signing off, accepting optional terms and walking out are Diplomacy's automatic step for an AI side** (`diplomacy__kb.md`, Negotiation Session; the sign-off is still gated by the `war` Veto), so the AI never emits `acceptTerms` or `withdrawNegotiation`.
 ```
 weary(me, enemy)  = peace_evaluation(me, enemy, no terms) approves          // it would sign a white peace as it stands
@@ -38,15 +38,16 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 - **Not in alpha**: treaty terms or optional terms, softening or retracting a demand, concessions in the Rights/Duties vocabulary, internal wars, the one-shot `proposePeace`, a treaty session.
 
 ## Rules
-1. **Pre-war deployment (proposed).** A non-player Country holding a hostile Campaign toward a Country it is not at war with raises one army at a border province (an own province adjacent to the target's), using part of the free Army labour of the most populous peasant cell of that Region. Positioning armies is the action; Show of Force is derived from it (`war__kb.md`), no separate order.
+1. **Pre-war deployment (confirmed 2026-12-13).** A non-player Country holding a hostile Campaign toward a Country it is not at war with raises one army at a border province (an own province adjacent to the target's), using part of the free Army labour of the most populous peasant cell of that Region. Positioning armies is the action; Show of Force is derived from it (`war__kb.md`), no separate order.
 2. **Army handling at war** stays exactly the existing minimal behaviour (`simpleWar.js`): raise one army near the enemy border if none exists; idle armies march on the nearest enemy army, else the nearest enemy province.
-3. **Tactic (proposed).** An army whose owner holds a Strike Campaign against one of the Country's current enemies is set to `aggressive`; otherwise `balanced`. The tactic is set per army until per-detachment tactics exist in code (`war__kb.md` Rule 26), then per detachment with the same rule. It is a free dial; changing it emits an order only when the value differs. **Per detachment (proposed — 2026-12-13)**: Vanguard and Center follow that rule; the Rearguard is `defensive` while the Country is at war (its duty is to protect).
+3. **Tactic (confirmed 2026-12-13).** An army whose owner holds a Strike Campaign against one of the Country's current enemies is set to `aggressive`; otherwise `balanced`. The tactic is set per army until per-detachment tactics exist in code (`war__kb.md` Rule 26), then per detachment with the same rule. It is a free dial; changing it emits an order only when the value differs. **Per detachment (confirmed 2026-12-13)**: Vanguard and Center follow that rule; the Rearguard is `defensive` while the Country is at war (its duty is to protect).
 4. **Composition.** The AI fields what the cell can give and uses the Default sorting template once sorting exists; it never reassigns Contingents manually in alpha.
-5. **Merge / Split (proposed — 2026-12-13).** A non-player Country issues at most one Merge per turn: the smaller army into the larger, for the first pair War accepts (same province, within depth tolerance). The AI does not split.
+5. **Merge / Split (confirmed 2026-12-13).** A non-player Country issues at most one Merge per turn: the smaller army into the larger, for the first pair War accepts (same province, within depth tolerance). The AI does not split.
 6. **Reinforcement** is automatic once implemented; the AI issues no order for it.
 7. **War declaration** belongs to AI-Diplomacy (Strike Campaign: Declare War with goals proportionate to the CB). AI-War only reacts to a war that exists.
-8. **Peace (proposed, 2026-12-04; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
-9. **Mobilization (proposed — 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not Demobilize and does not set `standing_share`.
+8. **Peace (confirmed 2026-12-13; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
+9. **Mobilization (confirmed 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not set `standing_share`; Demobilization is Rule 10.
+10. **Demobilization (proposed — 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
 
 ## Cross-references
 - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
@@ -56,13 +57,14 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 
 ## Status
 - **Settled (designer input, 2026-11-11)**: AI-War is minimal in alpha; border deployment, Declare War and default army handling are its hooks; stance changes for AI armies are its future job (Balanced for now). **Settled (designer instruction, 2026-12-04)**: the AI opens and proposes in a Peace Conference.
-- **Proposed (awaiting OK)**: Rules 1, 3, 5 as written; the hostile Campaign types; **Rule 8 and the Peace Conference section as written: the two triggers (weary; holds enemy provinces the enemy would give up), the greedy demand set over occupied provinces, one proposal per conference per Country, the withdrawal cooldown of 3 turns, reading the enemy's evaluation as the meter does**.
-- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; standing forces and Demobilization; split heuristics; fog of war (post-alpha).
-- **2026-12-13 — proposed (Rules rev 3)**: Rearguard tactic (Rule 3), merging (Rule 5, replaces "no merge in alpha"), Mobilization (Rule 9). The earlier items above that were awaiting OK are unchanged.
+- **Confirmed by the designer (2026-12-13)**: every item that was awaiting OK: Rules 1, 3, 5, 8, 9, the hostile Campaign types, the Peace Conference section.
+- **Proposed (awaiting OK)**: Rule 10 (Demobilization).
+- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; standing forces (`standing_share`); split heuristics; fog of war (post-alpha).
+- **2026-12-13 (Rules rev 3, confirmed)**: Rearguard tactic (Rule 3), merging (Rule 5, replaces "no merge in alpha"), Mobilization (Rule 9).
 - **Not yet done**: `ui__kb.md` hooks, numbers pass, `.outline/`. Spec: `spec/ai_war__spec.md`. Code: `src/modules/ai/aiWar.js` (opt-in), `src/modules/ai/aiPeace.js` (2026-12-04, opt-in with it).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Principles = 2
   - Data Structures > Inputs (read-only) = 1
   - Data Structures > Reserved interface (post-alpha) = 1
-  - Data Structures > Peace Conference (proposed — 2026-12-04) = 1
-  - Rules = 3
+  - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
+  - Rules = 4

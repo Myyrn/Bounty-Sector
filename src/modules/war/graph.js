@@ -22,5 +22,5 @@ export function findPath(ctx, from, to, army) {                         // Dijks
   const path = []; for (let c = to; c !== from; c = prev[c]) path.unshift(c); return path }
 export const bfsDistance = (ctx, from, isGoal, canEnter = () => true) => { const d = { [from]: 0 }, q = [from], P = ctx.state.world.provinces
   while (q.length) { const c = q.shift(); if (isGoal(c)) return { province: c, distance: d[c] }
-    for (const n of ctx.derive.worldmap.neighbors(c)) if (d[n] === undefined && !landBlocked(ctx, P[n]) && canEnter(n)) { d[n] = d[c] + 1; q.push(n) } }
+    for (const n of ctx.derive.worldmap.neighbors(c)) if (d[n] === undefined && !landBlocked(ctx, P[n]) && canEnter(n, c)) { d[n] = d[c] + 1; q.push(n) } }
   return null }

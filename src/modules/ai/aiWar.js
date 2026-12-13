@@ -21,6 +21,13 @@ function mobilizeOrder(ctx, cid, mine, enemies) {
     if (valid(ctx, order)) return order }
   return null }
 
+/** At peace with everyone and holding no hostile Campaign: the levy goes home (standing units stay under arms). */
+function demobilizeOrder(ctx, cid, camps) {
+  const others = [...Object.keys(ctx.state.countries), ...Object.keys(ctx.state.war.blocs ?? {})]
+  if (others.some(o => o !== cid && atWar(ctx, cid, o)) || camps.some(k => HOSTILE.includes(k.type) && ctx.state.countries[k.target])) return null
+  const order = { id: `ai.${cid}.demobilize.${ctx.state.meta.turn}`, actor: me(cid), type: 'demobilize', params: { scope: { kind: 'empire' } } }
+  return valid(ctx, order) ? order : null }
+
 /** At most one Merge per turn: the smaller army into the larger, first pair War accepts (same province, within depth tolerance). */
 function mergeOrder(ctx, cid, mine) {
   const bySize = [...mine].sort((x, y) => menIn(ctx, [y]) - menIn(ctx, [x]) || x.id.localeCompare(y.id))
@@ -51,6 +58,7 @@ export function aiWarOrders(ctx) {
       if (cell) { const n = Math.floor(((cell.labour['Shock Infantry'] ?? 0) - (cell.labourCommitted['Shock Infantry'] ?? 0)) * 0.3)
         const order = { id: `ai.${cid}.deploy.${turn}`, actor: me(cid), type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, at } }
         if (n > 0 && valid(ctx, order)) out.push(order) } }
+    const home = mine.length && demobilizeOrder(ctx, cid, mineCamps); if (home) { out.push(home); continue }    // armies may vanish: no other order this turn
     const mob = enemies.length && mobilizeOrder(ctx, cid, mine, enemies); if (mob) out.push(mob)          // 2. reinforce the field
     const merge = mergeOrder(ctx, cid, mine); if (merge) out.push(merge)                                  // 3. concentrate
     const tactic = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'   // 4. tactic: the Rearguard holds while at war

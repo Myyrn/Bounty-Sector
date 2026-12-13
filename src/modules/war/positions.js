@@ -6,6 +6,8 @@
 // Spread gate (engagedDetachments, read by combat.js): spread = max - min of the held depths; above `war.spread.max` only the closest pair fights (with two held, the larger one). Missing fields read as the defaults, so older saves need no migration.
 import { sideTo } from '../worldmap/hex.js'
 import { armorSpeedPenalty } from './armor.js'
+import { estateMod } from './modifiers.js'
+import { tacticStats } from './tactics.js'
 export const DETACHMENTS = ['vanguard', 'center', 'rearguard']
 export const POSITION_DEFAULTS = { 'war.depth.vanguard': 0.7, 'war.depth.center': 0.5, 'war.depth.rearguard': 0.3, 'war.tol.base': 0.3, 'war.speed.ref': 1, 'war.depth.lead': 0.03, 'war.depth.lag': 0.04, 'war.depth.regroup': 0.2, 'war.spread.max': 0.5 }   // placeholders (numbers pass)
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? POSITION_DEFAULTS[k]
@@ -22,11 +24,11 @@ export const distance = (p, q) => Math.hypot(p.x - q.x, p.y - q.y)
 /** The depth that places a point on the army's own entry axis (projection onto it). */
 export const depthOfPoint = (army, pt) => { const E = sideVector(entrySideOf(army)); return clamp01((1 - (pt.x * E.x + pt.y * E.y)) / 2) }
 
-export const unitSpeed = (ctx, u) => ctx.ruleset.pools[u.pool].combat.speed * (1 - armorSpeedPenalty(ctx, u))
+export const unitSpeed = (ctx, u, army = null) => ctx.ruleset.pools[u.pool].combat.speed * (1 - armorSpeedPenalty(ctx, u)) * estateMod(ctx, u).speed * (army ? tacticStats(tacticOf(army, detachmentOf(u))).speed : 1)
 /** army_speed = min(speed(Center), speed(Rearguard)), Vanguard exempt; an army with only Vanguard units uses all of them. (Movement still uses the slowest unit, `speedOf`: unchanged.) */
 export function armySpeed(ctx, army) {
   const us = army.units.map(id => ctx.state.war.units[id]).filter(Boolean), core = us.filter(u => detachmentOf(u) !== 'vanguard'), use = core.length ? core : us
-  return use.length ? Math.min(...use.map(u => unitSpeed(ctx, u))) : 0 }
+  return use.length ? Math.min(...use.map(u => unitSpeed(ctx, u, army))) : 0 }
 /** depth_tolerance(S) = tol_base x S / speed_ref: quicker troops count as closer, so their tolerance is larger. */
 export const depthTolerance = (ctx, S) => TK(ctx, 'war.tol.base') * S / TK(ctx, 'war.speed.ref')
 export const troopsIn = (ctx, army, d) => sum(army.units.map(id => ctx.state.war.units[id]).filter(u => u && detachmentOf(u) === d).map(u => u.n))
@@ -50,7 +52,7 @@ export function advanceDepths(ctx, army) {
   const depths = depthsOf(ctx, army), held = heldDetachments(ctx, army), speed = armySpeed(ctx, army)
   if (held.includes('vanguard') && speed > 0) {
     const van = army.units.map(id => ctx.state.war.units[id]).filter(u => u && detachmentOf(u) === 'vanguard' && u.n > 0)
-    depths.vanguard = clamp01(depths.vanguard + TK(ctx, 'war.depth.lead') * Math.max(0, Math.min(...van.map(u => unitSpeed(ctx, u))) / speed - 1)) }
+    depths.vanguard = clamp01(depths.vanguard + TK(ctx, 'war.depth.lead') * Math.max(0, Math.min(...van.map(u => unitSpeed(ctx, u, army))) / speed - 1)) }
   if (held.includes('rearguard')) { const infra = ctx.state.world.provinces[army.position]?.infrastructureLevel ?? 30
     depths.rearguard = clamp01(depths.rearguard - TK(ctx, 'war.depth.lag') * (1 - clamp01(infra / 100))) }
   army.depths = depths }

@@ -8,6 +8,8 @@ import { registerMobilizationActions } from './mobilization.js'
 import { armorParamOk, registerArmorActions } from './armor.js'
 import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
 import { registerFormationActions } from './formation.js'
+import { registerSiegeActions } from './forts.js'
+import { TACTIC_IDS } from './tactics.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
 const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
@@ -18,6 +20,7 @@ export function registerWarActions(reg) {
   registerArmorActions(reg)
   registerTemplateActions(reg)
   registerFormationActions(reg)
+  registerSiegeActions(reg)
   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }
@@ -43,7 +46,7 @@ export function registerWarActions(reg) {
       const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
       if (heading !== undefined && ar.path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom } })      // a changed next step costs this turn's movement (step.js)
   reg.register({ id: 'setTactic', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
-    validate: (ctx, a) => (myArmy(ctx, a) && ['balanced', 'aggressive', 'defensive'].includes(a.params.tactic) && (a.params.detachment === undefined || DETACHMENTS.includes(a.params.detachment)) ? { ok: true } : { ok: false, reasons: ['bad army, detachment or tactic'] }),
+    validate: (ctx, a) => (myArmy(ctx, a) && TACTIC_IDS.includes(a.params.tactic) && (a.params.detachment === undefined || DETACHMENTS.includes(a.params.detachment)) ? { ok: true } : { ok: false, reasons: ['bad army, detachment or tactic'] }),
     apply: (ctx, a) => { const ar = myArmy(ctx, a), { tactic, detachment } = a.params; if (!ar) return
       if (detachment === undefined) { ar.tactic = tactic; delete ar.tactics } else ar.tactics = { ...ar.tactics, [detachment]: tactic } } })
   reg.register({ id: 'declareWar', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },

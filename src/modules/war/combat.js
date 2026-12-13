@@ -1,19 +1,24 @@
 // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
 import { armorMitigation } from './armor.js'
-import { engagedDetachments, detachmentOf, tacticOf } from './positions.js'
+import { engagedDetachments, detachmentOf, tacticOf, troopsIn } from './positions.js'
+import { tacticStats } from './tactics.js'
+import { estateMod, ammoMult, tk } from './modifiers.js'
+import { chargePlan } from './screening.js'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
 const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
 const tag = (ctx, u) => stat(ctx, u).tags[0]
-const TACTICS = { aggressive: { atk: 1.15, def: 0.9 }, defensive: { atk: 0.9, def: 1.15 }, balanced: { atk: 1, def: 1 } }
-const tacticMod = (army, u) => TACTICS[tacticOf(army, detachmentOf(u))]                              // each Contingent fights under its detachment's tactic
+const tacticMod = (army, u) => tacticStats(tacticOf(army, detachmentOf(u)))                          // each Contingent fights under its detachment's tactic
 const terrainMod = (ctx, terrain, u) => ctx.ruleset.terrain[terrain]?.combat?.[u.pool] ?? 1
 const supplyMod = u => 0.5 + 0.5 * (u.supply ?? 1)
 export function power(ctx, u, army, terrain, kind) {
   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
-  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk }
-const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def)
+  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk * estateMod(ctx, u).atk * ammoMult(ctx, u) }
+const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def * estateMod(ctx, u).def)
 function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
   const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
+  return casualties(ctx, u, loss, log) }
+/** Removes `loss` men from a unit and books it against the origin cell. */
+export function casualties(ctx, u, loss, log = []) {
   u.n -= loss; const killed = loss * (1 - ctx.T('war.wounded.share')), wounded = loss - killed
   if (wounded > 0) (u.wounded ??= []).push({ n: wounded, returnTurn: ctx.state.meta.turn + ctx.T('war.wounded.delay') })
   const cell = ctx.state.polity.cells[u.originCell]
@@ -30,6 +35,8 @@ export function fight(ctx, A, D, province) {
     return army.units.map(id => U[id]).filter(u => u.n > 0 && (engaged.includes(detachmentOf(u)) || !missed[side].push(u.id))).sort((x, y) => y.n - x.n || (x.id < y.id ? -1 : 1)) }
   const la = line(A, 'A'), ld = line(D, 'D')
   const pairs = Math.min(la.length, ld.length); if (!pairs) return { winner: la.length ? 'A' : 'D', score: {}, log, missed, rounds: [] }
+  let charging = chargePlan(ctx, A, la, D, ld); if (!charging.size && !la.some(u => tag(ctx, u) === 'mounted')) charging = chargePlan(ctx, D, ld, A, la)
+  const charge = u => (charging.has(u.id) ? 1 + tk(ctx, 'war.k.charge') * stat(ctx, u).speed : 1)
   const flankA = 1 + ctx.T('war.flank') * Math.min(1, (la.length - pairs) / pairs), flankD = 1 + ctx.T('war.flank') * Math.min(1, (ld.length - pairs) / pairs)
   const inter = (x, y) => ctx.ruleset.war.interaction[tag(ctx, x)]?.[tag(ctx, y)] ?? 1
   const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: 'balanced', stance_B: 'balanced', matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
@@ -42,7 +49,7 @@ export function fight(ctx, A, D, province) {
     skirmish.casualties_B += hit(ctx, d, sa, D, log, a, 'ranged'); skirmish.casualties_A += hit(ctx, a, sd, A, log, d, 'ranged')
     edge.A += (inter(a, d) - 1) * a.n; edge.B += (inter(d, a) - 1) * d.n
     // 2. melee (charge/reach interaction table)
-    const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a)
+    const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d) * charge(a), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a) * charge(d)
     melee.casualties_B += hit(ctx, d, ma, D, log, a, 'melee'); melee.casualties_A += hit(ctx, a, md, A, log, d, 'melee') }
   melee.matchup_A = matchup(edge.A); melee.matchup_B = matchup(edge.B)
   // 3. rout
@@ -51,7 +58,11 @@ export function fight(ctx, A, D, province) {
   for (const u of lw) u.cohesion = clamp(u.cohesion + ctx.T('war.cohesion.win'), 0, 1); for (const u of ll) u.cohesion = clamp(u.cohesion - ctx.T('war.cohesion.loss'), 0, 1)
   const agg = sum(ll.map(u => u.cohesion)) / (ll.length || 1)
   const rout = round('rout', agg < ctx.T('war.rout.threshold') ? 'clean break, pursuit' : 'orderly withdrawal'), ran = winner === 'A' ? 'casualties_B' : 'casualties_A'
-  if (agg < ctx.T('war.rout.threshold')) { const speedRatio = Math.max(...lw.map(u => stat(ctx, u).speed)) / Math.max(...ll.map(u => stat(ctx, u).speed))
+  // Rearguard: a present one keeps the broken force in order; with none at all, a much larger winner encircles it
+  const covered = ll.some(u => detachmentOf(u) === 'rearguard'), men = us => sum(us.map(u => u.n))
+  if (!covered && troopsIn(ctx, L, 'rearguard') === 0 && men(lw) >= tk(ctx, 'war.encircle.ratio') * men(ll)) { rout.actions = 'encircled'
+    for (const u of ll) rout[ran] += hit(ctx, u, u.n * tk(ctx, 'war.encircle.casualty'), L, log) }
+  if (agg < ctx.T('war.rout.threshold')) { const speedRatio = Math.max(...lw.map(u => stat(ctx, u).speed * estateMod(ctx, u).pursuit)) / Math.max(...ll.map(u => stat(ctx, u).speed)) * (covered ? tk(ctx, 'war.rearguard.pursuit') : 1)
     for (const u of ll) rout[ran] += hit(ctx, u, u.n * ctx.T('war.pursuit') * speedRatio, L, log) }              // clean break: pursuit casualties scale with speed
   return { winner, score, log, missed, rout: agg < ctx.T('war.rout.threshold'), rounds: [skirmish, melee, rout] } }
 /** Troop-weighted interaction edge of a side over its pairs -> the report's matchup word. */

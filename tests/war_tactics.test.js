@@ -8,13 +8,14 @@ import { power } from '../src/modules/war/combat.js'
 import { tacticOf } from '../src/modules/war/positions.js'
 import { findPath } from '../src/modules/war/graph.js'
 
-const json = u => JSON.parse(readFileSync(u, 'utf8')), ruleset = json(new URL('../data/ruleset.json', import.meta.url))
+const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
 const V = { kind: 'government', country: 'vantiria' }
-const send = async (c, type, params) => { await c.submit({ actor: V, type, params }); return c.endTurn() }
+const send = async (c, type, params) => { await c.submit({ actor: V, type, params }); return (await c.endTurn()).report }
 async function oneArmy() {
-  const c = new EngineClient({ ruleset }); await c.newGame(await readPackage(new URL('../data/packages/demo/', import.meta.url)), { seed: 1 })
-  const cell = Object.values(c.state.polity.cells).find(x => x.region && c.state.nations[x.nation]?.country === 'vantiria' && x.estate === 'peasants' && (x.labour['Shock Infantry'] ?? 0) > 200)
-  await send(c, 'fieldUnits', { originCell: cell.key, composition: { 'Shock Infantry': 30 } })
+  const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }
+  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs)
+  const cell = Object.values(c.state.polity.cells).filter(x => c.ctx().derive.worldmap.regionOwner(x.region) === 'vantiria').sort((a, b) => (b.labour['Shock Infantry'] ?? 0) - (a.labour['Shock Infantry'] ?? 0))[0]
+  await send(c, 'fieldUnits', { originCell: cell.key, composition: { 'Shock Infantry': Math.floor(cell.labour['Shock Infantry'] / 4) } })
   return { c, id: Object.values(c.state.war.armies).find(a => a.owner === 'vantiria').id } }
 
 test('power: each Contingent fights under its detachment tactic, else the army-wide one', () => {

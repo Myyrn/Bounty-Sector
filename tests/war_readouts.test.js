@@ -36,7 +36,7 @@ test('siegeReadout: null without a siege; otherwise progress against capture, st
   c.state.war.sieges['p:1,0'] = { besieger: 'X', progress: 40, since: 3 }
   const r = siegeReadout(c, 'p:1,0')
   assert.equal(r.besieger, 'X'); assert.equal(r.progress, 40); assert.equal(r.capture, 100); assert.equal(r.since, 3)
-  close(r.besiegerStrength, 80); close(r.garrison, 0.01 * 1000 * 2, 'perPop x population x fortress count'); assert.equal(r.maxCapacity, null)
+  close(r.besiegerStrength, 80); close(r.garrison, 0.01 * 1000 * 2, 'perPop x population x fortress count'); close(r.maxCapacity, 0.01 * 1000 * 2)
   close(r.besiegerSupply, 0.8); close(r.defenderSupply, 1); assert.equal(r.supplyCut, false); assert.equal(r.assaultAvailable, false)
   c.state.war.units.u1.supply = 0.4; const cut = siegeReadout(c, 'p:1,0'); assert.equal(cut.supplyCut, true, 'below 0.5 the besieger is cut off')
   c.state.war.armies = {}; const empty = siegeReadout(c, 'p:1,0'); assert.equal(empty.besiegerSupply, null); assert.equal(empty.supplyCut, false); assert.equal(empty.defenderSupply, null); assert.equal(empty.besiegerStrength, 0)

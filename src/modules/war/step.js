@@ -1,17 +1,21 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
+import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, refillGarrisons } from './forts.js'
+import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
+import { compel, detachmentScreen } from './screening.js'
+import { tacticStats } from './tactics.js'
+import { tk } from './modifiers.js'
 import { edgePassable } from '../worldmap/hex.js'
-import { fight, battleReport } from './combat.js'
-import { upkeepMult } from './kinds.js'
-import { armorSpeedPenalty } from './armor.js'
-import { enterProvince, advanceDepths } from './positions.js'
+import { fight, battleReport, casualties } from './combat.js'
+import { enterProvince, advanceDepths, unitSpeed, tacticOf, detachmentOf } from './positions.js'
 import { stepReinforcement } from './reinforce.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
 export const atWar = (ctx, a, b) => W(ctx).wars.some(w => w.active && ((w.a === a && w.b === b) || (w.a === b && w.b === a)))
 export const armyStrength = (ctx, army) => sum(army.units.map(id => W(ctx).units[id].n))
-const speedOf = (ctx, army) => Math.min(...army.units.map(id => { const u = W(ctx).units[id]; return ctx.ruleset.pools[u.pool].combat.speed * (1 - armorSpeedPenalty(ctx, u)) }))
+const speedOf = (ctx, army) => Math.min(...army.units.map(id => unitSpeed(ctx, W(ctx).units[id], army)))
+const statsOf = (army, u) => tacticStats(tacticOf(army, detachmentOf(u)))
 const enemyArmies = (ctx, army, p) => Object.values(W(ctx).armies).filter(o => o.owner !== army.owner && o.position === p && atWar(ctx, army.owner, o.owner) && armyStrength(ctx, o) > 0)
 
 function moveArmies(ctx) {
@@ -28,7 +32,8 @@ function formations(ctx) { for (const army of Object.values(W(ctx).armies)) adva
 const SUPPLY_ALLIES = ['Confederation', 'Defensive', 'Coalition', 'StandingOffensive']
 /** Where an army's supply may pass and start (kb Supply): own or allied territory not occupied by anyone else, or territory it occupies; a besieged province passes nothing out as a source. */
 export function supplyNetwork(ctx, army) {
-  const me = army.owner, allied = o => o === me || SUPPLY_ALLIES.includes(ctx.derive.diplomacy?.treatyTier(me, o))
+  const me = army.owner, granted = o => (ctx.state.diplomacy?.treaties ?? []).some(t => t.status === 'active' && t.kind === 'MilitaryAccess' && t.grantor === o && t.parties.includes(me))
+  const allied = o => o === me || SUPPLY_ALLIES.includes(ctx.derive.diplomacy?.treatyTier(me, o)) || granted(o)
   const friendly = p => { const occ = W(ctx).occupations[p]?.occupier; if (occ === me) return true
     const owner = P(ctx)[p].owner; return Boolean(owner) && allied(owner) && controller(ctx, p) === owner && (!occ || allied(occ)) }        // another side's occupation interdicts
   const besieged = p => { const s = W(ctx).sieges?.[p]; return Boolean(s) && s.besieger !== me && atWar(ctx, me, s.besieger) }
@@ -37,40 +42,96 @@ function supply(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
     const { friendly, source } = supplyNetwork(ctx, army), terrain = p => P(ctx)[p].terrain
     const canEnter = (p, from) => (friendly(p) || p === army.position) && edgePassable(from, p, ctx.state.world.edges, terrain)     // Rule 28: supply obeys the Mountain edge rule
-    const src = bfsDistance(ctx, army.position, source, canEnter), d = src?.distance ?? 99
+      && !supplyInterdicted(ctx, army, from, p, friendly)                                              // and a soft Fortress interdicts it unless blockaded
+    const units = army.units.map(id => W(ctx).units[id]), need = needOf(ctx, units)
+    const src = bfsDistance(ctx, army.position, p => source(p) && stocked(ctx, p, need), canEnter) ?? bfsDistance(ctx, army.position, source, canEnter)     // a sufficient warehouse first
+    const d = src?.distance ?? 99
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30, base = d >= 99 ? 0 : clamp01(1 - ctx.T('war.supply.decay') * d * (1 - ctx.T('war.supply.infraRelief') * infra / 100))
-    // real draw against the nearest warehouse (zero-sum with civilians): upkeep goods per man
-    let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n * upkeepMult(ctx, u) }
     army.pathSevered = d >= 99                                                                          // no friendly source reachable: Reinforcement is gated on it (war/reinforce.js)
     army.src = src?.province ?? army.position                                                          // read back by Economics as military demand next turn
-    let got = 1                                                                                          // real zero-sum draw from the supply zone's market (competes with civilians)
-    for (const [g, q] of Object.entries(need)) { const take = ctx.services.economics.draw(army.src, g, q); got = Math.min(got, q > 0 ? take / q : 1) }
-    for (const id of army.units) { const u = W(ctx).units[id]; u.supply = clamp01(base * got); if (u.supply < 0.5) u.cohesion = clamp01(u.cohesion - 0.02) } } }
+    const occupied = W(ctx).occupations[army.position]?.occupier === army.owner, enemyLand = atWar(ctx, army.owner, controller(ctx, army.position))
+    acquireUpkeep(ctx, army, base, { atWar: W(ctx).wars.some(w => w.active && (w.a === army.owner || w.b === army.owner)), foraging: occupied || enemyLand })   // real zero-sum draw
+    for (const u of units) { u.supply = clamp01(u.supply * statsOf(army, u).supply)
+      if (army.arrived && tacticOf(army, detachmentOf(u)) === 'forced_march') u.cohesion = clamp01(u.cohesion - tk(ctx, 'war.march.cohesion'))
+      if (u.supply < 0.5) u.cohesion = clamp01(u.cohesion - 0.02) } } }
+/** `raid` tactic. In enemy land it destroys warehouse stock; a raiding Vanguard next to an enemy army cuts its supply if it beats that army's Rearguard screen. */
+function raids(ctx) {
+  for (const army of Object.values(W(ctx).armies)) {
+    const men = sum(army.units.map(id => W(ctx).units[id]).filter(u => tacticOf(army, detachmentOf(u)) === 'raid').map(u => u.n)); if (!(men > 0)) continue
+    const owner = controller(ctx, army.position), stock = ctx.state.economy?.warehouses?.[army.position]?.stock
+    if (stock && atWar(ctx, army.owner, owner)) { const keep = 1 - tk(ctx, 'war.raid.destroy') * Math.min(1, men / tk(ctx, 'war.raid.men')); for (const g of Object.keys(stock)) stock[g] *= keep }
+    if (tacticOf(army, 'vanguard') !== 'raid') continue
+    const raider = detachmentScreen(ctx, army, 'vanguard'), near = ctx.derive.worldmap.neighbors(army.position)
+    const target = Object.values(W(ctx).armies).filter(o => near.includes(o.position) && atWar(ctx, army.owner, o.owner)).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
+    if (target && raider > detachmentScreen(ctx, target, 'rearguard')) for (const id of target.units) { const u = W(ctx).units[id]; u.supply = clamp01((u.supply ?? 1) * (1 - tk(ctx, 'war.raid.supplyCut'))) } } }
+/** Where a disengaging army can go: back the way it came, else a friendly neighbour, never into an enemy. null = cornered. */
+function retreatProvince(ctx, army) {
+  const free = p => p && p !== army.position && !enemyArmies(ctx, army, p).length && stepAllowed(ctx, army.position, p, army)
+  return [army.prev, ...ctx.derive.worldmap.neighbors(army.position).filter(n => controller(ctx, n) === army.owner).sort()].find(free) ?? null }
+const withdraw = (army, to) => { army.position = to; army.path = []; army.destination = null }
+/** The beaten army is destroyed or falls back. */
+function resolveLoser(ctx, loser) {
+  if (armyStrength(ctx, loser) < 1) { for (const id of loser.units) delete W(ctx).units[id]; delete W(ctx).armies[loser.id] }
+  else if (loser.prev) withdraw(loser, loser.prev) }
+/** One battle: resolve, report, score, remove the loser. */
+function battle(ctx, attacker, defender, province) {
+  const r = fight(ctx, attacker, defender, province)
+  if (ctx.report) (ctx.report.battles ??= []).push(battleReport(r, attacker, defender, province, ctx.state.meta.turn))
+  for (const l of r.log) if (l.cell !== 'garrison') logScore(ctx, { cause: 'battle', side: r.winner === 'A' ? attacker.owner : defender.owner, cells: [l.cell], harm: { killed: l.killed, wounded: l.wounded } })
+  return r }
 function clashes(ctx) {
   const done = new Set()
   for (const a of Object.values(W(ctx).armies).sort((x, y) => (x.id < y.id ? -1 : 1))) {
     if (done.has(a.id) || armyStrength(ctx, a) <= 0) continue
     const foes = enemyArmies(ctx, a, a.position); if (!foes.length) continue
     const D = foes[0], attacker = a.arrived || !D.arrived ? a : D, defender = attacker === a ? D : a; done.add(a.id); done.add(D.id)
-    const r = fight(ctx, attacker, defender, a.position)
-    if (ctx.report) (ctx.report.battles ??= []).push(battleReport(r, attacker, defender, a.position, ctx.state.meta.turn))
-    for (const l of r.log) logScore(ctx, { cause: 'battle', side: r.winner === 'A' ? attacker.owner : defender.owner, cells: [l.cell], harm: { killed: l.killed, wounded: l.wounded } })
-    const loser = r.winner === 'A' ? defender : attacker
-    if (armyStrength(ctx, loser) < 1) { for (const id of loser.units) delete W(ctx).units[id]; delete W(ctx).armies[loser.id] }
-    else if (loser.prev) { loser.position = loser.prev; loser.path = []; loser.destination = null } } }
+    const siege = W(ctx).sieges[a.position], reliever = siege && [attacker, defender].find(x => x.owner === controller(ctx, a.position))
+    const relief = Boolean(reliever) && [attacker, defender].some(x => x.owner === siege.besieger)                 // Relief: an immediate battle, the Garrison joins in full
+    if (!relief) { const outcome = compel(ctx, attacker, defender), who = outcome === 'deflect' ? attacker : defender, to = outcome === 'battle' ? null : retreatProvince(ctx, who)
+      if (to) { withdraw(who, to); if (ctx.report) (ctx.report.disengagements ??= []).push({ province: a.position, turn: ctx.state.meta.turn, outcome, army: who.id, owner: who.owner }); continue } }
+    const garrison = relief && garrisonStrength(ctx, a.position) * tk(ctx, 'war.garrison.men') >= 1 ? garrisonUnit(ctx, a.position, reliever.id) : null
+    if (garrison) reliever.units.push(garrison.id)
+    const r = battle(ctx, attacker, defender, a.position)
+    if (garrison) { reliever.units = reliever.units.filter(id => id !== garrison.id); garrison.done() }
+    resolveLoser(ctx, r.winner === 'A' ? defender : attacker) } }
 /** The besieger's siege strength: men x the pool's siege rating x supply. Shared by `sieges` and the siege readout (war/readouts.js). */
-export const siegeStrength = (ctx, army) => sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply }))
+export const siegeStrength = (ctx, army) => sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply * statsOf(army, u).siege }))
 /** 1 + the number of fortress edges touching the province (the siege defence multiplier). */
 export const fortressCount = (ctx, p) => 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
+/** The defence a besieger must overcome at `p`. */
+const defenceOf = (ctx, p, garrison) => ctx.T('war.siege.defRate') * garrison * fortressCount(ctx, p) * 10
+/** A hard Fortress edge is reduced from the province in front of it by an army with a detachment on the `siege` tactic. */
+function reduceForts(ctx, army) {
+  if (!['vanguard', 'center', 'rearguard'].some(d => tacticOf(army, d) === 'siege')) return
+  for (const n of ctx.derive.worldmap.neighbors(army.position)) { const e = fortEdge(ctx, army.position, n), ctl = P(ctx)[n] && controller(ctx, n)
+    if (!e || e.owner === army.owner || !atWar(ctx, army.owner, ctl) || blockadeType(ctx, army.position, n) !== 'hard') continue
+    const str = ctx.T('war.siege.rate') * siegeStrength(ctx, army), def = defenceOf(ctx, n, garrisonStrength(ctx, n))
+    e.progress = (e.progress ?? 0) + ctx.T('war.siege.capture') / ctx.T('war.siege.turns') * (str / (str + def + 1e-9))
+    if (e.progress >= ctx.T('war.siege.capture')) e.reduced = true } }
+/** Sally: the Garrison fights the besieger as a full unit. */
+function sallies(ctx) {
+  for (const [p, s] of Object.entries(W(ctx).sieges)) { if (!s.sally) continue; delete s.sally
+    const besieger = Object.values(W(ctx).armies).filter(a => a.position === p && a.owner === s.besieger && armyStrength(ctx, a) > 0).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
+    if (!besieger || garrisonStrength(ctx, p) * tk(ctx, 'war.garrison.men') < 1) continue
+    const owner = controller(ctx, p), g = garrisonUnit(ctx, p, 'garrison'), r = battle(ctx, { id: 'garrison', owner, position: p, units: [g.id] }, besieger, p)
+    g.done(); if (r.winner === 'A') { resolveLoser(ctx, besieger); if (!Object.values(W(ctx).armies).some(a => a.position === p && a.owner === s.besieger)) delete W(ctx).sieges[p] } } }
 function sieges(ctx) {
+  sallies(ctx)
   for (const army of Object.values(W(ctx).armies)) {
+    reduceForts(ctx, army)
     const p = army.position, prov = P(ctx)[p], ctl = prov && controller(ctx, p); if (!prov || ctl === army.owner || !atWar(ctx, army.owner, ctl) || enemyArmies(ctx, army, p).length || W(ctx).occupations[p]?.occupier === army.owner) continue
-    const garrison = ctx.T('war.garrison.perPop') * prov.population, fort = fortressCount(ctx, p)
-    const siegeStr = siegeStrength(ctx, army)
     const s = (W(ctx).sieges[p] ??= { besieger: army.owner, progress: 0, since: ctx.state.meta.turn })
-    const def = ctx.T('war.siege.defRate') * garrison * fort * 10, ratio = Math.max(-0.5, Math.min(1, (ctx.T('war.siege.rate') * siegeStr - def) / (ctx.T('war.siege.rate') * siegeStr + def + 1e-9)))
+    const garrison = garrisonStrength(ctx, p)
+    const cutOff = !ctx.derive.worldmap.neighbors(p).some(n => P(ctx)[n] && controller(ctx, n) === ctl && !enemyArmies(ctx, { owner: ctl }, n).length)   // defender supply
+    const def = defenceOf(ctx, p, garrison) * (cutOff ? tk(ctx, 'war.siege.cutOff') : 1), str = ctx.T('war.siege.rate') * siegeStrength(ctx, army)
+    const ratio = Math.max(-0.5, Math.min(1, (str - def) / (str + def + 1e-9)))
     s.progress += ctx.T('war.siege.capture') / ctx.T('war.siege.turns') * ratio                                      // ~`turns` turns when the besieger clearly dominates
+    if (s.assault === army.id) { delete s.assault                                                                    // Assault: spends Siege Corps for a jump in progress
+      const engines = army.units.map(id => W(ctx).units[id]).filter(u => ctx.ruleset.pools[u.pool].combat.siege)
+      s.progress += ctx.T('war.siege.capture') * tk(ctx, 'war.assault.gain') * Math.min(1, ctx.T('war.siege.rate') * sum(engines.map(u => u.n * ctx.ruleset.pools[u.pool].combat.siege * u.supply)) / (def + 1e-9))
+      for (const u of engines) casualties(ctx, u, u.n * tk(ctx, 'war.assault.spend')) }
     s.progress = Math.max(0, s.progress)
+    if (ratio > 0) setGarrison(ctx, p, garrison - tk(ctx, 'war.garrison.attrition') * garrison * ratio)
     for (const k of cellsIn(ctx, p)) logScore(ctx, { cause: 'siege', side: army.owner, cells: [k], harm: { turns: 1 } })
     if (s.progress >= ctx.T('war.siege.capture')) { if (isBloc(ctx, ctl) && army.owner === prov.owner) delete W(ctx).occupations[p]; else W(ctx).occupations[p] = { occupier: army.owner, since: ctx.state.meta.turn }; delete W(ctx).sieges[p] } } }   // the owner retaking a bloc-held province liberates it
 export const cellsIn = (ctx, p) => { const region = ctx.state.world.regionSnapshot.assignment[p]; return Object.keys(ctx.state.polity.cells).filter(k => k.endsWith(`|${region}`) && ctx.derive.worldmap.presence(p, k.split('|')[0]) > 0) }
@@ -79,4 +140,4 @@ function recover(ctx) {
   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
-export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); clashes(ctx); sieges(ctx); refillGarrisons(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }

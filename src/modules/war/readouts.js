@@ -1,6 +1,7 @@
 // war/readouts.js — derived readouts over existing state; nothing is stored (kb war__kb.md: Occupation and siege readouts, confirmed 2026-11-10, no rule change; spec war__spec.md).
 // `occupationReadout` is NOT here: the occupation garrison claim and martial-law cost on occupied cells are not in code (the readout would show costs the game does not charge).
 import { siegeStrength, fortressCount, atWar, armyStrength } from './step.js'
+import { garrisonStrength, garrisonCapacity } from './forts.js'
 const W = ctx => ctx.state.war, sum = a => a.reduce((s, x) => s + x, 0)
 const armiesAt = (ctx, p) => Object.values(W(ctx).armies).filter(a => a.position === p && armyStrength(ctx, a) > 0).sort((a, b) => (a.id < b.id ? -1 : 1))
 const supplyOf = (ctx, armies) => { const n = sum(armies.map(a => armyStrength(ctx, a))); return n > 0 ? sum(armies.map(a => sum(a.units.map(id => W(ctx).units[id].n * (W(ctx).units[id].supply ?? 1))))) / n : null }
@@ -16,7 +17,7 @@ export function siegeReadout(ctx, p) {
   const s = W(ctx).sieges[p], prov = ctx.state.world.provinces[p]; if (!s || !prov) return null
   const besiegers = armiesAt(ctx, p).filter(a => a.owner === s.besieger), defenders = armiesAt(ctx, p).filter(a => a.owner !== s.besieger), bSup = supplyOf(ctx, besiegers)
   return { besieger: s.besieger, progress: s.progress, capture: ctx.T('war.siege.capture'), since: s.since, besiegerStrength: sum(besiegers.map(a => siegeStrength(ctx, a))),
-    garrison: ctx.T('war.garrison.perPop') * prov.population * fortressCount(ctx, p), maxCapacity: null, defenderSupply: supplyOf(ctx, defenders), besiegerSupply: bSup, supplyCut: bSup !== null && bSup < 0.5, assaultAvailable: false } }
+    garrison: garrisonStrength(ctx, p) * fortressCount(ctx, p), maxCapacity: garrisonCapacity(ctx, p) * fortressCount(ctx, p), defenderSupply: supplyOf(ctx, defenders), besiegerSupply: bSup, supplyCut: bSup !== null && bSup < 0.5, assaultAvailable: false } }
 
 // ---- Occupation garrison (soft, substitutable; kb war__kb.md Occupation garrison, settled 2026-11-02) and the occupation readout. Alpha forms are (spec decision), awaiting OK.
 // Demand = war.garrison.perPop x the province's population x (1 + the occupied cells' mean war-attributable grievance, presence-weighted: `warHarm` stands in for "Grievance: Occupation").

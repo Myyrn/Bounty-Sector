@@ -16,9 +16,9 @@ export const worldSchema = obj({
     infrastructureLevel: num({ min: 0, max: 100 }), tradeInfrastructureLevel: num({ min: 0, max: 100 }), owner: F('any'), provenance: en(['generated', 'manual']), resourceOverrides: rec(num({ min: 0 })) })),
   edges: list(obj({ a: ref('provinces', { required: true }), b: ref('provinces', { required: true }), type: en(['river', 'mountain_pass', 'sea_lane'], { required: true }), fortress: bool(), bridge: bool(), viaHexes: F('any') })),
   warehouses: rec(obj({ capacity: F('any'), stock: rec(num({ min: 0 })) })) })
-export const nationsSchema = obj({ nations: rec(obj({ name: str({ required: true }), color: F('color'), reactionTemperament: num({ min: 0, max: 1 }), poolAffinity: rec(num({ min: 0 })), prefTraits: rec(num({ min: -1, max: 1 })) })),
+export const nationsSchema = obj({ nations: rec(obj({ name: str({ required: true }), color: F('color'), reactionTemperament: num({ min: 0, max: 1 }), poolAffinity: rec(num({ min: 0 })), prefTraits: rec(num({ min: -1, max: 1 })), materialModifier: obj({ effectiveness: num({ min: 0 }), speedPenalty: num({ min: 0 }) }) })),
   presence: rec(rec(num({ min: 0 }))) })
-export const countriesSchema = obj({ countries: rec(obj({ name: str({ required: true }), color: F('color'), titularNations: list(ref('nations')), isPlayer: bool(), aiProfile: F('any') })) })
+export const countriesSchema = obj({ countries: rec(obj({ name: str({ required: true }), color: F('color'), titularNations: list(ref('nations')), isPlayer: bool(), aiProfile: F('any'), technologyTier: en(['cold_steel', 'gunpowder']) })) })
 export const politySchema = obj({
   estates: rec(obj({ label: str({ required: true }), populationShare: num({ min: 0, max: 1, required: true }), prefBaseline: rec(num({ min: -1, max: 1 })), wealthPerCap: num({ min: 0 }), labourShare: rec(num({ min: 0, max: 1 })) })),
   lawTemplates: rec(obj({ rights: rec(F('any')), duties: rec(F('any')), requisitions: list(F('any')) })),

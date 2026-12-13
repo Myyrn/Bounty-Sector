@@ -50,12 +50,13 @@ export async function run(n) {
 function showReport(rep) {
   const bad = rep.rejected.length + rep.refused.length; const m = $('modal'); m.replaceChildren()
   const battles = (rep.battles ?? []).filter(b => Object.values(b.battle.sides).includes(app.me()))
-  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length && !battles.length) { return }
+  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length && !battles.length && !rep.disengagements?.some(d => d.owner === app.me())) { return }
   m.append(h('div', { class: 'sheet report', id: 'report' }, h('h3', null, 'Turn report'), h('p', null, `${rep.executed.length} executed`, bad ? ` · ${rep.rejected.length} rejected · ${rep.refused.length} refused by a Veto` : ''),
     rep.rejected.length ? h('ul', null, rep.rejected.map(r => h('li', null, badge('rejected', 'bad'), ` ${r.type}: ${(r.reasons ?? []).join(', ')}`))) : null,
     rep.refused.length ? h('ul', null, rep.refused.map(r => h('li', null, badge('refused', 'warn'), ` ${r.type ?? r.a?.type ?? 'action'} — holders: ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`))) : null,
     rep.entitlementLosses?.length ? h('p', { class: 'muted' }, `${rep.entitlementLosses.length} entitlement loss(es) recorded`) : null,
     ...battles.map(battleCard),
+    ...(rep.disengagements ?? []).filter(d => d.owner === app.me()).map(d => h('p', null, `${d.outcome === 'deflect' ? 'Attack deflected' : 'Disengaged'} at ${d.province}, turn ${d.turn}`)),
     h('button', { class: 'primary', onclick: () => m.replaceChildren() }, 'Close'))) }
 
 // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone

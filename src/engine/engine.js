@@ -22,7 +22,7 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
   return ctx
 }
 
-export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = [] }
+export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = []; this.disengagements = [] }
   reject(a, reasons) { this.rejected.push({id: a.id, type: a.type, reasons}) }
   refuse(a, g) { this.refused.push({id: a.id, type: a.type, holders: g.holders}) } }
 

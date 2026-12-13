@@ -1,16 +1,17 @@
 // war/graph.js — land movement graph: World Map edges only (not trade edges).
 import { edgePassable, edgeKey } from '../worldmap/hex.js'
+import { fortEdge, blockadeType } from './forts.js'
 export const hasTrait = (army, t) => (army?.traits ?? []).includes(t)
 /** Water provinces (terrain Sea, an open sea or a lake: `waterBody`) are not land: `ruleset.traversal.Sea|Lake.land === false` keeps armies on foot out of them (kb 2026-11-09/10; ships and sea lanes are naval movement, not in code). */
 export const landBlocked = (ctx, province) => { if (!province || province.terrain !== 'Sea') return false
   return ctx.ruleset.traversal?.[province.waterBody === 'lake' ? 'Lake' : 'Sea']?.land === false }
-/** false | {cost} — water blocked; Mountain interior blocked unless pass; forest hard-block (forest_movement overrides); Fortress edges blocked until reduced; river crossing costs extra. */
+/** false | {cost} — water blocked; Mountain interior blocked unless pass; forest hard-block (forest_movement overrides); hard Fortress edges blocked until reduced (they pass their `owner`; soft ones only interdict Supply); river crossing costs extra. */
 export function stepAllowed(ctx, a, b, army) {
   const P = ctx.state.world.provinces; if (!P[a] || !P[b]) return false
   if (landBlocked(ctx, P[a]) || landBlocked(ctx, P[b])) return false
   if (!edgePassable(a, b, ctx.state.world.edges, p => P[p].terrain)) return false
   if (P[b].forestation >= ctx.T('war.forest.block') && !hasTrait(army, 'forest_movement')) return false
-  const e = ctx.state.world.edges[edgeKey(a, b)]; if (e?.fortress && !e.reduced) return false
+  const e = ctx.state.world.edges[edgeKey(a, b)]; const f = fortEdge(ctx, a, b); if (f && f.owner !== (army?.owner ?? null) && blockadeType(ctx, a, b) === 'hard') return false
   return { cost: e?.type === 'river' && !e.bridge ? ctx.T('war.river.cost') : 1 } }
 export function findPath(ctx, from, to, army) {                         // Dijkstra over passable edges; returns provinces after `from`
   if (from === to) return []

@@ -12,7 +12,7 @@ import { unitKind } from './kinds.js'
 import { armorParamOk } from './armor.js'
 import { getTemplate, autoSort } from './templates.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
-export const MOBILIZE_DEFAULTS = { 'war.levy.default': 0 }
+export const MOBILIZE_DEFAULTS = { 'war.levy.default': 0, 'war.contingent.minShare': 0.1 }
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? MOBILIZE_DEFAULTS[k]
 const cells = ctx => ctx.state.polity.cells
 const armyPools = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k)
@@ -25,12 +25,24 @@ export function standingShare(ctx, key) {
 export const scopeValid = scope => Boolean(scope && SCOPES.includes(scope.kind) && (scope.kind !== 'cell' || (scope.nation && scope.estate && scope.region)) && (scope.kind !== 'region' || scope.region))
 export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx, country)).sort()
 
-/** Men a cell owes this turn per Army pool: floor(free labour x Levy Duty x involuntary compliance). */
-export function levyOwed(ctx, key) {
-  const c = cells(ctx)[key], duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary, out = {}
-  for (const pool of armyPools(ctx)) { const n = Math.floor(Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * duty * inv); if (n > 0) out[pool] = n }
+/** Generation (kb war__kb.md: Contingents and Army Composition, Generation; spec decision on the inputs, awaiting OK nothing: confirmed 2026-12-12).
+ *  mobilized_total(cell)  = floor(Levy Duty x involuntary compliance x the cell's FREE Army labour, all pools together)
+ *  pool_share(cell, p)    = labour[p] / sum of the cell's Army-pool labour           (the pools it actually generates; the Retinue boost is already inside, see retinue.js)
+ *  contribution(cell, p)  = mobilized_total x pool_share; a Contingent exists iff contribution >= war.contingent.minShare x mobilized_total, or p is exempt (Artillery, Siege Corps, Mages)
+ *  A share under the threshold is simply not deployed: those people stay in production. A pool cannot give more than its own free labour.
+ *  Returns {pool: men} for the pools that deploy. */
+export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']
+export function generation(ctx, key) {
+  const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary
+  const lab = Object.fromEntries(pools.map(p => [p, Math.max(0, c.labour[p] ?? 0)])), free = Object.fromEntries(pools.map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
+  const output = sum(Object.values(lab)), total = Math.floor(sum(Object.values(free)) * duty * inv), out = {}; if (!(output > 0) || !(total > 0)) return out
+  const minShare = TK(ctx, 'war.contingent.minShare')
+  for (const p of pools) { if (!(lab[p] > 0)) continue
+    const contribution = total * lab[p] / output; if (!(contribution >= minShare * total || MIN_SHARE_EXEMPT.includes(p))) continue
+    const n = Math.min(Math.floor(contribution), Math.floor(free[p])); if (n > 0) out[p] = n }
   return out }
-
+/** Men a cell owes this turn per Army pool (the generation rule above). */
+export const levyOwed = generation
 /** The plan of a Mobilize: per Region the cells' Contingents after the weapons limit. Shared by validate and apply. */
 export function mobilizationPlan(ctx, country, scope) {
   const byRegion = {}; for (const k of covered(ctx, country, scope)) { const r = cells(ctx)[k].region; (byRegion[r] ??= []).push(k) }

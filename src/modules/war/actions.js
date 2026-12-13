@@ -6,6 +6,7 @@ import { registerInternalActions } from './internal.js'
 import { registerMobilizationActions } from './mobilization.js'
 import { armorParamOk, registerArmorActions } from './armor.js'
 import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
+import { registerFormationActions } from './formation.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
 const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
@@ -15,6 +16,7 @@ export function registerWarActions(reg) {
   registerMobilizationActions(reg)
   registerArmorActions(reg)
   registerTemplateActions(reg)
+  registerFormationActions(reg)
   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }

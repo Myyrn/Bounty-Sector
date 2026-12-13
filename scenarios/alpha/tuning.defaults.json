@@ -284,5 +284,11 @@
  "war.reinforce.goods": {"value": 0, "status": "placeholder"},
  "war.retinue.k": {"value": 0, "status": "placeholder"},
  "war.standing.cellCost": {"value": 0, "status": "placeholder"},
- "war.standing.burden": {"value": 0, "status": "placeholder"}
+ "war.standing.burden": {"value": 0, "status": "placeholder"},
+ "war.contingent.minShare": {"value": 0.1, "status": "authored"},
+ "war.depth.vanguard": {"value": 0.7, "status": "placeholder"},
+ "war.depth.center": {"value": 0.5, "status": "placeholder"},
+ "war.depth.rearguard": {"value": 0.3, "status": "placeholder"},
+ "war.tol.base": {"value": 0.3, "status": "placeholder"},
+ "war.speed.ref": {"value": 1, "status": "placeholder"}
 }

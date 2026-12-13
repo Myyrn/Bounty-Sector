@@ -1,5 +1,6 @@
 import { stepShowOfForce, showOfForce } from './showOfForce.js'
 import { upkeepMult } from './kinds.js'
+import { armyPosition } from './positions.js'
 import { stepStandingCost, standingBurden } from './standing.js'
 import { standingPetitions } from './mobilization.js'
 import { retinueBoost } from './retinue.js'
@@ -45,4 +46,4 @@ const handlers = {
 export function upkeepBySource(ctx) { const out = []
   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
   return out }
-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
+export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }

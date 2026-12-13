@@ -3,6 +3,7 @@ import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { fight } from './combat.js'
 import { upkeepMult } from './kinds.js'
 import { armorSpeedPenalty } from './armor.js'
+import { enterProvince } from './positions.js'
 import { stepReinforcement } from './reinforce.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
@@ -18,7 +19,7 @@ function moveArmies(ctx) {
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30
     let steps = Math.max(1, Math.floor(speedOf(ctx, army) * (0.5 + infra / 100)))                    // speed = slowest of the formation; edge quality gates progress
     while (steps > 0 && army.path.length) { const next = army.path[0], s = stepAllowed(ctx, army.position, next, army); if (!s) { army.path = findPath(ctx, army.position, army.destination, army) ?? []; break }
-      steps -= s.cost; army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true
+      steps -= s.cost; army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true; enterProvince(ctx, army, army.prev)
       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
 }
 function supply(ctx) {

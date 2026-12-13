@@ -37,6 +37,8 @@ export function enterProvince(ctx, army, from) {
   const side = sideTo(a, b, g.w, g.h); army.entrySide = side >= 0 ? side : 0
   const nxt = army.path?.[0], rs = nxt && P[nxt] ? sideTo(a, P[nxt], g.w, g.h) : -1; army.routeSide = rs >= 0 ? rs : (army.entrySide + 3) % 6
   army.depths = depthsOf(ctx, army) }
+/** A tactic is a dial per detachment: the detachment's own setting, else the army-wide one. */
+export const tacticOf = (army, d) => army.tactics?.[d] ?? army.tactic ?? 'balanced'
 /** The detachments that have troops in them. */
 export const heldDetachments = (ctx, army) => DETACHMENTS.filter(d => troopsIn(ctx, army, d) > 0)
 /** One turn of depth change, after movement. Marched (`army.arrived`): Vanguard + lead x max(0, speed(Vanguard)/army_speed - 1), Rearguard - lag x (1 - infrastructure/100).

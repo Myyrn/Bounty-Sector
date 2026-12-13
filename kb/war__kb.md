@@ -285,14 +285,16 @@ concealment. Stacking uncapped, self-limited by Supply competition.
 Formation cohesion gate: `spread = max(depths)−min(depths)`; over
 threshold, closest pair fights first, remainder delayed/misses.
 
-**Depth dynamics (proposed — 2026-12-13, awaiting OK)**, applied once per turn after movement, to the detachments that hold troops:
+**Depth dynamics (confirmed 2026-12-13)**, applied once per turn after movement, to the detachments that hold troops:
 ```
 marched:  vanguard  += lead × max(0, speed(Vanguard) / army_speed − 1)       // a quicker Vanguard runs ahead
           rearguard −= lag  × (1 − infrastructure_level / 100)               // the column strings out on poor roads
 halted:   every depth moves back toward its default by at most `regroup`
 ```
 Entering a province keeps the formation's depths. Center does not drift. `lead`, `lag`, `regroup`: numbers pass.
-**Spread gate, alpha form (proposed)**: `spread` counts only the detachments that hold troops. Over `spread_max`, the closest pair by depth fights (tie: more troops) and the third **misses the whole battle** (no damage dealt or taken, no part in the Rout step). With only two detachments held, the one with more troops fights alone (tie: Center, then Vanguard).
+**Spread gate, alpha form (confirmed 2026-12-13)**: `spread` counts only the detachments that hold troops. Over `spread_max`, the closest pair by depth fights (tie: more troops) and the third **misses the whole battle** (no damage dealt or taken, no part in the Rout step). With only two detachments held, the one with more troops fights alone (tie: Center, then Vanguard).
+
+**Reroute, alpha form (proposed — 2026-12-13)**: an order counts as a reroute only when it changes the **next province** of an army already under way (including halting it and redirecting it in the same turn). Extending or shortening the same road is free; a stationary army sets out at once.
 
 **Detachment roles (designer, 2026-11-10)** — the three detachments are a **strategic**
 division of the army, not a tactical battle line:
@@ -390,6 +392,7 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 `garrison_strength × 3` against a soft-type target.
 **Class (settled 2026-11-02)**: Army Tactics are **dials** — free to change, with consequences coming only from the resulting state.
 **Scope (settled 2026-11-10)**: a tactic is set **per detachment**, not per army.
+**Alpha form (proposed — 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
@@ -602,6 +605,8 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-04 — proposed (Peace Conference rev 4, Rule 46)**: the cession re-check also guards the one-shot Propose Peace (a cession is carried out only if the province still belongs to the ceding side, on either path; struck cessions are reported, the rest goes through); the AI opens and fills a Peace Conference with the player's own acts (the designer's instruction of 2026-12-04; the rules are in `ai_war__kb.md`, proposed).
 - **2026-12-12 — confirmed by the designer**: Show of Force (efficiency = troop-weighted supply), the control and siege readouts, the Occupation garrison (per province, `war.occ.control`), `standing_share`/Mobilize/Demobilize, Reinforcement and their alpha decisions. (the Armor, Retinue boost, sorting-template, standing-cost and petition decisions confirmed too). **Built, awaiting OK (proposed; no kb rule change)**: the generation rule `pool_share` / `contingent_min_share`; Reassign, Merge and Split with derived positions and depth tolerance (depths start at default values on entering a province and do not advance yet; no spread gate); Armor (dial, mitigation, speed penalty, `refitArmor`); the Retinue contribution boost (through Teaching's target profile); sorting templates with `autoSort`, `templateId` and `resortArmy` (no Merge/Split/Reassign, no depths); the standing cost paid by origin cells with the `standingSubsidy` item and the burden term in acceptance; the cell-petition route for `standing_share` (without the Question). Alpha forms are in `spec/war__spec.md`.
 - **2026-12-13 — proposed (Army Position & Maneuver rev 2)**: depth dynamics (march stretches, halt regroups) and the alpha form of the spread gate. The earlier line saying depths do not advance and there is no spread gate is superseded.
+- **2026-12-13 — confirmed by the designer**: the generation rule, Reassign/Merge/Split decisions, depth dynamics and the alpha spread gate. Their earlier awaiting-OK wording is superseded.
+- **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Technology Tier = 1
   - Data Structures > Army Roster = 1
@@ -616,7 +621,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Estate / Nation Modifiers = 1
   - Data Structures > Armor = 1
   - Data Structures > Terrain Combat Modifier = 1
-  - Data Structures > Army Position & Maneuver = 2
+  - Data Structures > Army Position & Maneuver = 3
   - Data Structures > Evasion / Compel = 1
   - Data Structures > Supply = 1
   - Data Structures > Fortress / Blockade Typing (derived) = 1
@@ -624,7 +629,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Siege State = 1
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
-  - Data Structures > Army Tactics = 1
+  - Data Structures > Army Tactics = 2
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1

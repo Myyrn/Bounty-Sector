@@ -66,7 +66,7 @@ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
 - Armed-rung role unchanged (see Internal Armed Conflict). Open in kb: whether Siege Corps stays in the boost list.
 
 ### Contingents and Army Composition (2026-11-10)
-Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: per-detachment tactic; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
+Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: the seven kb tactics; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
 ```js
 // generation (mobilize)
 poolShare(cell,p)    = cell.labour[p] / Σ_army cell.labour[q]      // (spec decision) labour generated, Retinue boost already inside
@@ -163,7 +163,7 @@ moveArmies: steps = max(1, floor(speed × (0.5 + infra/100)))          // (code-
 armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (target; code uses the slowest unit)
 edgeQuality = province.infrastructureLevel × edgeTypeModifier         // gates the ATTACKER on its committed route; defenders use the full network (code: attacker/defender distinction not yet implemented)
 ```
-Since 2026-12-13 (**(spec decisions) awaiting OK**, `tests/war_depths.test.js`): `advanceDepths` (`step4`, after `moveArmies`, before `supply` and `clashes`), `spreadOf`, `engagedDetachments` in `positions.js`; `fight()` drops the detachments the gate stops and returns `missed: {A: unitIds, D: unitIds}`; `armyPosition` also returns `spread` and `engaged`; `enterProvince` no longer resets depths.
+Since 2026-12-13 (**(spec decisions) confirmed 2026-12-13**, `tests/war_depths.test.js`): `advanceDepths` (`step4`, after `moveArmies`, before `supply` and `clashes`), `spreadOf`, `engagedDetachments` in `positions.js`; `fight()` drops the detachments the gate stops and returns `missed: {A: unitIds, D: unitIds}`; `armyPosition` also returns `spread` and `engaged`; `enterProvince` no longer resets depths.
 ```js
 // advanceDepths(army): only detachments with troops change on the march
 army.arrived:  vanguard  = clamp01(v + T('war.depth.lead') × max(0, min unitSpeed(Vanguard) / armySpeed − 1))     // lead 0.03
@@ -174,7 +174,8 @@ engaged        = spread ≤ T('war.spread.max') ? held : held == 2 ? [more troop
 ```
 - One change per turn of marching, however many provinces were crossed. A detachment that misses takes no casualties and no cohesion change; a defeated army still retreats or is deleted as a whole.
 - With the placeholders a Cavalry Vanguard over an Infantry body on poor roads passes `spread.max` 0.5 on the second turn of marching; an all-Infantry army on the fourth.
-- Target adds: reroute is always legal, costs a full turn with zero progress. Formation cohesion gate: delayed (not only missing) detachments joining in a later round. Detection: Vanguard composition vs terrain concealment. Stacking uncapped.
+- **Reroute** (2026-12-13, **(spec decision) awaiting OK**, `tests/war_tactics.test.js`): `orderMove` sets `army.rerouteFrom = <old next province>` when the new path's first step differs; `moveArmies` clears it and skips the army that turn (`arrived` false, so its depths regroup). Reverting to the old heading in the same turn clears it.
+- Target adds: Formation cohesion gate: delayed (not only missing) detachments joining in a later round. Detection: Vanguard composition vs terrain concealment. Stacking uncapped.
 - **Detachment roles** (strategic, not a battle line): Vanguard — detection, harassment, screening (Compel), local foraging/requisition; Center — battles and sieges; Rearguard — intercepts supply-route raids, prevents encirclement, keeps broken main forces in order, can itself be scattered under the same spread gate. Numbers open (numbers pass).
 
 ### Evasion / Compel
@@ -240,9 +241,10 @@ matchup(x, y) = inter(x,y) ≥ 1+ε ? 'good_counter' : inter(x,y) ≤ 1−ε ? '
 - `fight()` returns `rounds` (one per skirmish exchange, melee round and rout step); `step4` appends the report to `ctx.report.battles` (TurnReport) once per battle; the UI renders one Message Feed message. Writes nothing to War Score. Visibility: own side exact; enemy side follows the stamp (exact in alpha, `estimated` with fog-of-war).
 
 ### Army Tactics
-Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`)
-- **Today (code-led)**: `setTactic {armyId, tactic ∈ balanced|aggressive|defensive}`, class dial, army-wide; `tacticMod`: aggressive atk 1.15 / def 0.9, defensive 0.9 / 1.15.
-- **Target**: tactic per detachment — `setTactic {armyId, detachment, tactic}` (omitted `detachment` sets all three) with the kb list Seek Battle, Raid, Forced March, Siege, Garrison/Hold, Shadow/Screen, Blockade; Raid damages enemy production/Warehousing; Forced March trades Supply for speed/depth; Shadow/Screen is recon; Blockade commits strength ≥ `garrison × war.blockade.mult` against a soft target. Class stays dial (free to change). The code's three army-wide tactics are a gap against this target, not a conflict.
+Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`tacticOf`), `tests/war_tactics.test.js`
+- **Today** (2026-12-13, per detachment **(spec decision) awaiting OK**): `setTactic {armyId, tactic ∈ balanced|aggressive|defensive, detachment?}`, class dial; with `detachment` it sets `army.tactics[detachment]`, without it sets `army.tactic` and drops `army.tactics`; a Contingent uses `tactics[d] ?? tactic`. Split copies both; in a Merge the receiving army's settings apply.
+- Placeholder values: `tacticMod`: aggressive atk 1.15 / def 0.9, defensive 0.9 / 1.15.
+- **Target**: the kb list Seek Battle, Raid, Forced March, Siege, Garrison/Hold, Shadow/Screen, Blockade; Raid damages enemy production/Warehousing; Forced March trades Supply for speed/depth; Shadow/Screen is recon; Blockade commits strength ≥ `garrison × war.blockade.mult` against a soft target. Class stays dial (free to change). The code's three placeholder tactics are a gap against this target, not a conflict.
 - `orderMove {armyId, to}` is a dial (validates route with `findPath`).
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
@@ -424,7 +426,7 @@ Code: per-rule notes
   - Data Structures > Estate / Nation Modifiers = 1 / -
   - Data Structures > Armor = 1 / 1
   - Data Structures > Terrain Combat Modifier = 1 / -
-  - Data Structures > Army Position & Maneuver = 2 / 2
+  - Data Structures > Army Position & Maneuver = 3 / 3
   - Data Structures > Evasion / Compel = 1 / -
   - Data Structures > Supply = 1 / -
   - Data Structures > Fortress / Blockade Typing (derived) = 1 / -
@@ -432,7 +434,7 @@ Code: per-rule notes
   - Data Structures > Siege State = 1 / 1
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / -
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
-  - Data Structures > Army Tactics = 1 / -
+  - Data Structures > Army Tactics = 2 / -
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / -

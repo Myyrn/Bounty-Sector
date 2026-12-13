@@ -42,5 +42,5 @@ export function registerFormationActions(reg) {
       return ids.length < army.units.length ? { ok: true } : { ok: false, reasons: ['the parent army must keep at least one Contingent'] } },
     apply: (ctx, a) => { const W = ctx.state.war, parent = W.armies[a.params.armyId], id = ctx.nextId('a'), ids = [...a.params.unitIds]
       parent.units = parent.units.filter(x => !ids.includes(x)); for (const uid of ids) W.units[uid].army = id
-      W.armies[id] = { id, owner: parent.owner, units: ids, position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
+      W.armies[id] = { id, owner: parent.owner, units: ids, position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
 }

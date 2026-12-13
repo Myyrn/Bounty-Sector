@@ -1,16 +1,17 @@
 // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
 import { armorMitigation } from './armor.js'
-import { engagedDetachments, detachmentOf } from './positions.js'
+import { engagedDetachments, detachmentOf, tacticOf } from './positions.js'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
 const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
 const tag = (ctx, u) => stat(ctx, u).tags[0]
-const tacticMod = a => ({ aggressive: { atk: 1.15, def: 0.9 }, defensive: { atk: 0.9, def: 1.15 }, balanced: { atk: 1, def: 1 } })[a.tactic ?? 'balanced']
+const TACTICS = { aggressive: { atk: 1.15, def: 0.9 }, defensive: { atk: 0.9, def: 1.15 }, balanced: { atk: 1, def: 1 } }
+const tacticMod = (army, u) => TACTICS[tacticOf(army, detachmentOf(u))]                              // each Contingent fights under its detachment's tactic
 const terrainMod = (ctx, terrain, u) => ctx.ruleset.terrain[terrain]?.combat?.[u.pool] ?? 1
 const supplyMod = u => 0.5 + 0.5 * (u.supply ?? 1)
 export function power(ctx, u, army, terrain, kind) {
   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
-  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army).atk }
-const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army).def)
+  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk }
+const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def)
 function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
   const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
   u.n -= loss; const killed = loss * (1 - ctx.T('war.wounded.share')), wounded = loss - killed

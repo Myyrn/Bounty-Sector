@@ -3,7 +3,7 @@ import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { fight } from './combat.js'
 import { upkeepMult } from './kinds.js'
 import { armorSpeedPenalty } from './armor.js'
-import { enterProvince } from './positions.js'
+import { enterProvince, advanceDepths } from './positions.js'
 import { stepReinforcement } from './reinforce.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
@@ -22,6 +22,7 @@ function moveArmies(ctx) {
       steps -= s.cost; army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true; enterProvince(ctx, army, army.prev)
       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
 }
+function formations(ctx) { for (const army of Object.values(W(ctx).armies)) advanceDepths(ctx, army) }          // march stretches, halt regroups
 function supply(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
     const friendly = p => (P(ctx)[p].owner === army.owner && controller(ctx, p) === army.owner) || W(ctx).occupations[p]?.occupier === army.owner
@@ -66,4 +67,4 @@ function recover(ctx) {
   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
-export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }

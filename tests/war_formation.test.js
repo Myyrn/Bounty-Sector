@@ -29,9 +29,9 @@ test('armySpeed: Vanguard exempt (Center and Rearguard decide), an all-Vanguard 
   close(depthTolerance(fake(), 1), 0.3); close(depthTolerance(fake(), 3), 0.9, 'cavalry may be farther apart'); close(depthTolerance(fake({ 'war.tol.base': 0.5, 'war.speed.ref': 2 }), 1), 0.25)
 })
 
-test('enterProvince: the entry side is the side of the new province facing the old one; the route side faces the next step, else straight through; depths reset', () => {
+test('enterProvince: the entry side is the side of the new province facing the old one; the route side faces the next step, else straight through; depths are kept', () => {
   const c = fake(), a = { position: 'p:1,1', path: ['p:2,1'], depths: { center: 0.1 } }; enterProvince(c, a, 'p:0,1')
-  assert.equal(a.entrySide, 3, 'came from the west: entered by the W side'); assert.equal(a.routeSide, 0, 'leaves by the E side'); assert.deepEqual(a.depths, defaultDepths(c))
+  assert.equal(a.entrySide, 3, 'came from the west: entered by the W side'); assert.equal(a.routeSide, 0, 'leaves by the E side'); assert.deepEqual(a.depths, { ...defaultDepths(c), center: 0.1 })
   const b = { position: 'p:1,1', path: [] }; enterProvince(c, b, 'p:2,1'); assert.equal(b.entrySide, 0); assert.equal(b.routeSide, 3, 'no next step: straight through')
   const none = { position: 'p:1,1', path: [] }; enterProvince({ ...c, state: { world: { provinces: c.state.world.provinces } } }, none, 'p:2,1'); assert.equal(none.entrySide, undefined, 'no grid: untouched')
 })
@@ -86,12 +86,12 @@ test('reassignContingent: within depth tolerance only (Vanguard <-> Rearguard is
 })
 
 import { sideTo } from '../src/modules/worldmap/hex.js'
-test('movement gives the army its sides and default depths on entering a province; armyPosition reports them', async () => {
+test('movement gives the army its sides on entering a province; armyPosition reports them', async () => {
   const { c, as } = await twoArmies(), A = as[0], wm = c.ctx().derive.worldmap, from = A.position, P = c.state.world.provinces, g = c.state.world.grid
   const to = wm.neighbors(from).find(p => !['Sea', 'Mountain'].includes(P[p].terrain) && P[p].owner === 'vantiria'); assert.ok(to, 'a friendly neighbouring province')
   assert.equal(armyPosition(c.ctx(), A.id).entrySide, 0, 'a mustered army reads the defaults'); await send(c, 'orderMove', { armyId: A.id, to })
   for (let i = 0; i < 8 && c.state.war.armies[A.id].position !== to; i++) await c.endTurn()
   const moved = c.state.war.armies[A.id]; assert.equal(moved.position, to, 'the move completes within a few turns')
-  assert.equal(moved.entrySide, sideTo(P[to], P[from], g.w, g.h), 'entered by the side that faces where it came from'); assert.deepEqual(moved.depths, defaultDepths(c.ctx())); assert.equal(moved.routeSide, (moved.entrySide + 3) % 6, 'path ended: straight through')
+  assert.equal(moved.entrySide, sideTo(P[to], P[from], g.w, g.h), 'entered by the side that faces where it came from'); assert.deepEqual(Object.keys(moved.depths).sort(), ['center', 'rearguard', 'vanguard']); assert.equal(moved.routeSide, (moved.entrySide + 3) % 6, 'path ended: straight through')
   const info = armyPosition(c.ctx(), A.id); assert.equal(info.entrySide, moved.entrySide); assert.equal(Object.keys(info.positions).length, 3); assert.equal(armyPosition(c.ctx(), 'nope'), null)
 })

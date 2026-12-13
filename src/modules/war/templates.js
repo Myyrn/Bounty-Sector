@@ -1,6 +1,6 @@
 // war/templates.js — sorting templates (kb war__kb.md: Contingents and Army Composition, Sorting templates; spec war__spec.md). Player data, CRUD outside the simulation (no Decision Log entry): `state.war.templates[country][id]`.
 // The simulation only sees `unit.detachment` ('vanguard' | 'center' | 'rearguard'). Whole Contingents only; capacity counted in troops; priority Vanguard, Rearguard, then Center (takes everything left, may exceed its share).
-// `fight()` does not read detachments yet (depths, positions, Merge/Split/Reassign are not built); stance is always 'balanced'.
+// `fight()` reads detachments only through the formation spread gate (positions.js); stance is always 'balanced'.
 const sum = a => a.reduce((s, x) => s + x, 0)
 export const DETACHMENTS = ['vanguard', 'center', 'rearguard']
 export const DEFAULT_TEMPLATE = { name: 'Default', shares: { vanguard: 0.2, center: 0.6, rearguard: 0.2 },

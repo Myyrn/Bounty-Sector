@@ -5,6 +5,7 @@ import { resolveAllocation } from '../../kernel/allocation.js'
 import { scopeCtx } from '../administration/module.js'
 import * as D from './derive.js'
 import { blendWeights, planEfficiency, crossZoneLending } from './planning.js'
+import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
@@ -191,7 +192,7 @@ function creditClearing(ctx) {                                         // greedy
   for (const k of Object.keys(cells(ctx)).sort()) (byZone[D.cellZone(ctx, k)] ??= []).push(k)
   for (const [c, g] of Object.entries(ctx.state.admin.governments)) if ((g.borrowRequest ?? 0) > 0) {                 // the Government's demand is its Borrow Event (2026-11-29): it borrows in the zone of its capital
     const p = ctx.derive.countries?.capital?.(c) ?? Object.keys(ctx.state.world.provinces).sort().find(q => ctx.state.world.provinces[q].owner === c)
-    if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: g.borrowRequest }) }
+    if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: Math.min(g.borrowRequest, borrowRoom(ctx, c)) }) }
   const books = {}
   for (const [z, ks] of Object.entries(byZone)) {
     const lenders = ks.map(k => { const c = cells(ctx)[k], res = c.population * ctx.T('credit.reservePerCap'); return { k, s: ctx.derive.polity.canLend(k) && c.wealth > res ? (c.wealth - res) * ctx.T('credit.lendFraction') : 0 } }).filter(x => x.s > 0)
@@ -209,12 +210,14 @@ function creditClearing(ctx) {                                         // greedy
   for (const g of Object.values(ctx.state.admin.governments)) g.borrowRequest = 0 }                  // a request is for this turn only; the unmet part lapses
 function ledgerUpdate(ctx, L0) {
   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]
-    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, start, scopeCtx(ctx, country))
+    const kind = upkeepInKind(ctx, country, g.spendingDial)                              // upkeep paid from the inventory first counts as extra budget
+    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, start + kind, scopeCtx(ctx, country))
     for (const row of r.rows) if (typeof row.u === 'string' && row.u.startsWith('item:') && row.grant > 0) { const m = ((ctx.scratch.itemGrants ??= {})[country] ??= {}), id = row.u.slice(5); m[id] = (m[id] ?? 0) + row.grant }   // read by War (standingSubsidy)
     const spent = sum(r.rows.map(x => x.grant)); const mand = r.rows.filter(x => x.mandatory), need = sum(mand.map(x => x.floor))
     g.upkeepFraction = need > 0 ? clamp01(1 - sum(mand.map(x => x.grant)) / need) : 0
     g.poolUnmet = poolUnmetFrom(r.rows)                                 // per-pool upkeep shortfall (kb rev 2); replaces last turn's value, read by produceCCO next turn
-    g.ledger = Math.max(0, start - spent - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0 } }      // Government debt service comes out of the start-of-turn Ledger too
+    const refund = dialPurchases(ctx, country, r.rows); g.lastRevenue = ctx.scratch.tax[country] ?? 0
+    g.ledger = Math.max(0, start + kind - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0 } }      // Government debt service comes out of the start-of-turn Ledger too
 
 import { stepTeaching } from './teaching.js'
 import { stepNonMaterial } from './nonmaterial.js'

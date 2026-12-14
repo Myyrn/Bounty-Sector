@@ -41,10 +41,14 @@ export function collectTariffs(ctx) {
 export function buyQuote(ctx, province, good) { const zone = ctx.derive.economics.zoneOf(province)
   return { zone, price: ctx.state.economy.lastMarket?.[zone]?.[good]?.price ?? ctx.ruleset.goods[good].baseValue * ctx.derive.economics.priceLevel() } }
 export function buyGoods(ctx, country, good, qty, province) {
+  const g = ctx.state.admin.governments[country], got = purchase(ctx, country, good, qty, province, g.ledger ?? 0); g.ledger -= got.cost
+  return got }
+/** Takes up to `qty` from the zone into the inventory within `budget` and pays the sellers; the caller has set the money aside. */
+export function purchase(ctx, country, good, qty, province, budget) {
   const g = ctx.state.admin.governments[country], { zone, price } = buyQuote(ctx, province, good), zs = D.zones(ctx), ps = zs[D.zoneOf(ctx, province)] ?? [province]
-  const stock = sum(ps.map(p => store(ctx, p).stock[good] ?? 0)), bought = Math.max(0, Math.min(qty, stock, price > 0 ? (g.ledger ?? 0) / price : qty)); if (!(bought > 0)) return { bought: 0, cost: 0 }
+  const stock = sum(ps.map(p => store(ctx, p).stock[good] ?? 0)), bought = Math.max(0, Math.min(qty, stock, price > 0 ? budget / price : qty)); if (!(bought > 0)) return { bought: 0, cost: 0 }
   for (const p of ps) { const s = store(ctx, p).stock; s[good] = (s[good] ?? 0) - bought * (s[good] ?? 0) / stock }
-  const cost = bought * price; g.ledger -= cost; (g.inventory ??= {})[good] = (g.inventory[good] ?? 0) + bought
+  const cost = bought * price; (g.inventory ??= {})[good] = (g.inventory[good] ?? 0) + bought
   const sellers = Object.entries(ctx.state.polity.cells).filter(([k]) => D.cellZone(ctx, k) === zone).map(([, c]) => c), tp = sum(sellers.map(c => c.population))
   for (const c of sellers) c.wealth += cost * c.population / (tp || 1)
   return { bought, cost } }

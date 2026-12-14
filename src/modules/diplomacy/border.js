@@ -16,4 +16,5 @@ export function borderOpenness(ctx, a, b) {
   if (!a || !b || a === b) return 1
   const goods = Object.keys(ctx.ruleset.goods ?? {}); if (!goods.length) return 1
   const grants = axisGrants(ctx)
-  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length * (1 - (ctx.state.economy?.tariffs?.[a] ?? 0)) * (1 - (ctx.state.economy?.tariffs?.[b] ?? 0)) }
+  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length * (1 - (ctx.state.economy?.tariffs?.[a] ?? 0)) * (1 - (ctx.state.economy?.tariffs?.[b] ?? 0))
+    * (ctx.state.admin?.governments?.[a]?.borderPolicy ?? 1) * (ctx.state.admin?.governments?.[b]?.borderPolicy ?? 1) }

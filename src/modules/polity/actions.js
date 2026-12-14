@@ -1,6 +1,7 @@
 // polity/actions.js — Government action types (with `impact` for gating/acceptance) and the first cell action types.
 import { scopeCtx } from '../administration/module.js'
 import { covers } from '../../kernel/scope.js'
+import { registerReformActions } from './reforms.js'
 import { parseCellKey } from '../../kernel/ids.js'
 const clamp01 = x => Math.min(1, Math.max(0, x))
 const cellsMap = ctx => ctx.state.polity.cells
@@ -11,6 +12,7 @@ const tax = (ctx, key) => ctx.derive.polity.duty(key, 'Taxation', { market: 0, w
 const EI = 'extraction_investment'
 
 export function registerPolityActions(reg) {
+  registerReformActions(reg)
   // ---------------- Government (and Country) actions
   // `axisShift(ctx, a)` (optional) = the act's realized direction on the Portrait axes, evaluated by the engine BEFORE apply and snapshotted on the Decision Log entry (`loads`);
   // `axisLoads` stays the static default (gating stance, older log entries). Tax rise / bigger requisition = Extraction (+1); tax cut / smaller or lifted requisition = Investment (-1). Sign everywhere: + = Pole A.

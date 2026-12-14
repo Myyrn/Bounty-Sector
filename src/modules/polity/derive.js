@@ -15,7 +15,7 @@ export const marketAccess = (ctx, key) => right(ctx, key, 'MarketAccess') !== fa
 export const canLend = (ctx, key) => right(ctx, key, 'Lending') !== false
 export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Object.values(c.labour)) || 1
   const share = sum(['Teaching', 'Culture', 'Bureaucrats', 'Diplomacy', 'Trade/Commerce'].map(p => (c.labour[p] ?? 0) / tot))
-  return clamp01(ctx.T('aware.base') + ctx.T('aware.k') * share) }
+  return clamp01(ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0)) }   // printed goods are a luxury-tier good
 export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}
   let p = 0; for (const id of Object.keys(R)) { const v = right(ctx, key, id); p += (R[id].prestigeWeight ?? 0) * (typeof v === 'number' ? v : v ? 1 : 0) }
   const country = countryOf(ctx, key)

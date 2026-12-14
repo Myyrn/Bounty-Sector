@@ -651,6 +651,13 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
 39. The length and the assembly of a debate follow the scope of the faction that raised the Question: one Region 1 turn, several Regions 3, more than half of the Country's Regions 5 (2026-11-22).
 40. Question-time Persuasion is a Ledger-paid decaying Opinion benefit to the faction, and a concession in the debate; a Right granted during the debate is a concession too, sized by `entitlement_gain_size` (2026-11-22, confirmed 2026-11-24).
 
+**Government actions on cells — alpha forms (2026-12-14, numbers delegated; placeholders)**
+- **Direct intervention** (grant): Ledger to the cells of a Region or one cell by population; Opinion up to +0.2, scaled by the gift against income.
+- **Debt forgiveness**: voids the obligations owed by the targeted cells; each creditor cell loses up to 0.3 Opinion, scaled by what it lost.
+- **Structural reform**: moves a share of the Labor Profile of a Nation's cells (optionally one Estate) to a pool at once; the fairness Grievance rises by 0.5 × the share moved. `administration` Veto.
+- **Incentive** (also the Restructuring route): Ledger spent among those cells moves their Profile by amount / population, at most 0.1 per order, without Grievance.
+- **Awareness**: Printed Goods consumption adds up to 0.1, read from the luxury tier's satisfaction.
+
 ## Cross-references
 - **World Map** — Region (administrative Region, stored partition, 2026-11-09) is the geographic-clustering source for Actor-cell resolution; fracture/merger/reorganization triggers proportional stock-split and sum (Rule above); Nations' population data is the divisor. `urbanization_rate` is an awareness input (2026-11-01).
 - **Economics** — Skilled Labor pool/Duty vocabulary; Estate Labor Profile reads it as ground truth; land ownership is a per-cell Land Right (Economics, 2026-11-01); Local Jurisdiction enables estate-tariffs. Supplies the contribution valuation (Fairness), pre-cascade Requisition resolution, and the Culture/Print/Teaching pools propaganda draws on. Ledger inflows read Economics' Taxation, State tariffs and minting (2026-11-02).

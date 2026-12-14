@@ -4,6 +4,7 @@ import { resolveState, covers } from '../../kernel/scope.js'
 import { resolveAllocation } from '../../kernel/allocation.js'
 import { scopeCtx } from '../administration/module.js'
 import * as D from './derive.js'
+import { blendWeights, planEfficiency, crossZoneLending } from './planning.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
@@ -71,7 +72,8 @@ function production(ctx) {
       const feasible = recs.filter(([, d]) => d.recipe.inputs.every(inp => pick(inp)[1] > 1e-9))
       const value = (g) => goodsDef[g].baseValue * D.scarcity(ctx, zoneStock(ctx, zs, z, g), need[z][g] ?? 0 + 0)   // live value: authored base x scarcity
       const margin = ([g, d]) => Math.max(1e-6, value(g) * d.recipe.outQty - sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goodsDef[a].baseValue)) * i.qty)))
-      const ws = feasible.map(r => margin(r) ** ctx.T('prod.theta'))
+      const planner = ctx.state.world.provinces[ps[0]]?.owner                                             // the zone follows its hub owner's planning posture
+      const ws = blendWeights(ctx, planner, feasible.map(([g]) => g), feasible.map(r => margin(r) ** ctx.T('prod.theta')), need[z], ctx.scratch.mil[z])
       const caps = feasible.map(([g, d]) => { let m = need[z][g] / d.recipe.outQty; for (const inp of d.recipe.inputs) m = Math.min(m, pick(inp)[1] / inp.qty); return Math.max(0, m) })
       const alloc = feasible.map(() => 0); let budget = labLeft[key]                       // water-filling: weights by value added, capped by need/inputs, leftovers redistributed
       for (let it = 0; it < 8 && budget > 1e-9; it++) {
@@ -83,7 +85,7 @@ function production(ctx) {
         if (runs <= 1e-9) return
         for (const inp of d.recipe.inputs) zoneTake(ctx, zs, z, pick(inp)[0], runs * inp.qty)
         labLeft[key] -= runs * d.recipe.labourPerRun
-        const out = runs * d.recipe.outQty; zoneAdd(ctx, zs, z, g, out)
+        const out = runs * d.recipe.outQty * planEfficiency(ctx, planner); zoneAdd(ctx, zs, z, g, out)
         const ks = Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z), w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
         ks.forEach((k, j) => credit(k, g, out * w[j] / t))
       })
@@ -190,9 +192,14 @@ function creditClearing(ctx) {                                         // greedy
   for (const [c, g] of Object.entries(ctx.state.admin.governments)) if ((g.borrowRequest ?? 0) > 0) {                 // the Government's demand is its Borrow Event (2026-11-29): it borrows in the zone of its capital
     const p = ctx.derive.countries?.capital?.(c) ?? Object.keys(ctx.state.world.provinces).sort().find(q => ctx.state.world.provinces[q].owner === c)
     if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: g.borrowRequest }) }
+  const books = {}
   for (const [z, ks] of Object.entries(byZone)) {
-    const L = ks.map(k => { const c = cells(ctx)[k], res = c.population * ctx.T('credit.reservePerCap'); return { k, s: ctx.derive.polity.canLend(k) && c.wealth > res ? (c.wealth - res) * ctx.T('credit.lendFraction') : 0 } }).filter(x => x.s > 0).sort((a, b) => b.s - a.s || (a.k < b.k ? -1 : 1))
-    const B = [...ks.map(k => ({ k, d: cells(ctx)[k].shortfall ?? 0 })), ...(govB[z] ?? [])].filter(x => x.d > 0).sort((a, b) => b.d - a.d || (a.k < b.k ? -1 : 1))
+    const lenders = ks.map(k => { const c = cells(ctx)[k], res = c.population * ctx.T('credit.reservePerCap'); return { k, s: ctx.derive.polity.canLend(k) && c.wealth > res ? (c.wealth - res) * ctx.T('credit.lendFraction') : 0 } }).filter(x => x.s > 0)
+    const borrowers = [...ks.map(k => ({ k, d: cells(ctx)[k].shortfall ?? 0 })), ...(govB[z] ?? [])].filter(x => x.d > 0)
+    books[z] = { lenders, borrowers, demand: sum(borrowers.map(x => x.d)) } }
+  crossZoneLending(ctx, books)                                                      // supply moves toward dearer money before matching
+  for (const [z, book] of Object.entries(books)) {
+    const L = book.lenders.sort((a, b) => b.s - a.s || (a.k < b.k ? -1 : 1)), B = book.borrowers.sort((a, b) => b.d - a.d || (a.k < b.k ? -1 : 1))
     const S = sum(L.map(x => x.s)), Dm = sum(B.map(x => x.d)); if (!S || !Dm) { (e.lastRate ??= {})[z] = ctx.T('credit.r0'); continue }
     const r = Math.min(ctx.derive.polity.legalCeiling?.(z) ?? Infinity, ctx.T('credit.r0') * (Dm / S) ** ctx.T('credit.eta')); (e.lastRate ??= {})[z] = r
     for (const b of B) { let need = b.d; for (const l of L) { if (need <= 1e-9) break; const amt = Math.min(l.s, need); if (amt <= 1e-9) continue

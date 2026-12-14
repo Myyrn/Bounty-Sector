@@ -155,6 +155,8 @@ net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
 - **Voluntary Default (settled 2026-12-04 and confirmed in full 2026-12-07, designer; the Event's details are Economics' spec)**: besides the automatic default after the arrears limit, the Government may **repudiate its own obligations** by the Event `defaultDebt`, all of them or only those owed to a named creditor cell. The effect is the same as an automatic default: the principal and its arrears are removed, the creditor cells take the same Opinion and Fairness hits in the same turn, the debtor's net position rises by the debt removed and borrowing stays possible. **No Veto domain covers it** (settled): it is the Government's own decision, ungated, and its cost is its consequences. **A foreign creditor** (a creditor cell of another Country) gains a **Rights-tier CB** against the defaulting Country, the **Restitution** consequence named under Cross-Country default above; no other consequence (no separate Reputational Leverage penalty) is defined. The CB is **event-based** (a decaying modifier, since the debt record is gone and no grounding fact remains, Diplomacy's persistence classes) and the **automatic default creates it too** (both confirmed 2026-12-07); Diplomacy owns the CB (`diplomacy__kb.md`, Casus Belli rev 2, Rule 32).
 - **Loans stay nominal**: debasement hurts creditors (Money).
 
+**Lending between zones — alpha form (2026-12-13, numbers delegated; placeholders)**: before matching, lending supply moves along a zone edge to the dearer zone until the rate gap equals the spread. `spread = 0.01 × (1 + 4 × (1 − weaker hub infrastructure / 100)) / border openness`; a closed border lends nothing. The loan is recorded in the borrower's zone rate, the creditor stays where it is.
+
 ### Prices (settled shape 2026-11-02)
 ```
 price(good, zone) = base_value(good) × scarcity(good, zone) × price_level   // derived at resolution, never stored
@@ -239,6 +241,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 24. **Calibration target (numbers pass)**: starting numbers must make aggregate labour in food-relevant pools only slightly above what subsistence needs require, so the disposable surplus is a thin margin — medieval societies spend almost all agricultural output on subsistence. A demo run that piles up grain nobody can use fails the target. Spoilage (Warehousing) is the natural sink for excess perishables. No number is changed here (2026-11-09).
 25. **(2026-12-04, designer; confirmed 2026-12-07)** The Government's voluntary Default (`defaultDebt`) has no Veto domain and is ungated; it removes the Government's obligations (all, or those owed to a named creditor) with the same creditor hits as an automatic default, and a foreign creditor's Country gains a Rights-tier CB (Restitution), event-based, for the automatic default too. No other consequence is defined.
 
+**Planning posture — alpha form (2026-12-13)**: a standing Government dial in [0, 1]. In processing, each pool's labour weights blend the market's value weights with the plan's (priority × quantity needed; subsistence and military chains 3, comfort 1, luxury 0.3, or priorities the Government names). Output per run falls by up to 2% at full planning. A zone follows its hub owner's posture. Extraction is not planned.
 
 ## Cross-references
 - **Internal Politics** — Estate economic profiles use this file's vocabulary; unmet consumption feeds Grievance; Local Jurisdiction enables estate-tariffs.
@@ -289,7 +292,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1
-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 3
+  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4
   - Data Structures > Prices (settled shape 2026-11-02) = 1
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4

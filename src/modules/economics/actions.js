@@ -4,6 +4,7 @@ import { covers } from '../../kernel/scope.js'
 import { registerTradeActions } from './trade.js'
 import { registerPlanningActions } from './planning.js'
 import { registerTreasuryActions } from './treasury.js'
+import { registerRitualActions } from './ritual.js'
 import { scopeCtx } from '../administration/module.js'
 import { addOpinionMod } from '../polity/cellstate.js'
 import { opinionModDecay } from '../polity/transfer.js'
@@ -61,6 +62,7 @@ export function registerEconomicsActions(reg) {
   registerTradeActions(reg)
   registerPlanningActions(reg)
   registerTreasuryActions(reg)
+  registerRitualActions(reg)
   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const p = a.params ?? {}, g = govOf(ctx, a)
       if (!g) return no('a Government act')

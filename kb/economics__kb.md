@@ -111,7 +111,16 @@ Questions, Culture/Clergy with the grievance their output relieves. For
 landholding Estates the computation uses the Land layer (below).
 - **Teaching (settled 2026-11-02)** has two outputs. *Retraining* is credited as the **marginal value the conversion adds**, as a flow while conversion happens (not a permanent credit; avoids double-counting with the receiving cell's own output). *Education/propaganda* directed at cells is valued like Culture (need relief delivered: Identity, Awareness).
 - **Meteomancy/Theurgy (settled 2026-11-02, revised 2026-11-03)** is its own arcane pool (not Clergy) and **not a mana-like commodity**. Its rituals are preconditions for special actions (Actions: Ritual) that directly resolve, alleviate or change a crisis. Every **population-scale** ritual type gets a **manually authored relative price**, a multiple of the numeraire (a unit of Refined Precious Metals, the money metal) — relative, never absolute; **character-scale rituals are post-alpha**. The authored price is the ritual's value in numeraire units: contribution = authored price × rituals performed (× the general pool-scarcity factor applied to every pool). There is **no scarcity market and no live-crisis demand term**; a crisis is changed by the ritual's own authored effect. Reagent inputs are real goods, but their cost is not itself contribution.
-- **Open**: the ritual catalogue (which rituals exist in alpha) and their effects; the prices themselves (numbers pass).
+- **Alpha catalogue (crises chosen by the designer 2026-12-14; effects and numbers placeholders)**: one per crisis.
+
+| Ritual | crisis | lasts | Meteomancy labour | Reagents | authored price | effect on completion |
+|---|---|---|---|---|---|---|
+| Calling the rains | food shortage | 2 turns | 20 | 4 | 30 | next harvest's Agriculture output in the Region ×1.25 |
+| Consecration | unrest | 1 | 15 | 3 | 20 | every Grievance in the Region ×0.7 |
+| War storm | battle / siege | 1 | 25 | 5 | 40 | in the Region: enemy armies cohesion −0.2, own +0.1, own sieges +10% of the capture threshold |
+
+  A Government performs one at a time per Region, pays the price and the reagents from the Ledger, and the labour is committed until completion. Cells performing rituals themselves is not built.
+- **Open**: more rituals (epidemic and others).
 
 ### Land (ownership share — settled 2026-11-02)
 Land ownership is a Right (Internal Politics checklist) expressed as a
@@ -190,7 +199,8 @@ investment. Cross-Empire edges additionally gated by Diplomacy.
 ```
 shipment_value_realized = base_value − State_tariff(origin) − Σ estate_tariff(transit) − State_tariff(destination)
 ```
-**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers. Estate-tariffs are not built.
+**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers.
+**Estate-tariffs, alpha form (designer, 2026-12-14)**: cells holding Local Jurisdiction levy on goods **entering the zone where they rule**: 5% of the inbound value, paid from Wealth by the zone's other cells, shared by population. Throughput is unchanged.
 Levied by any Actor/Estate-cell holding Local Jurisdiction over a transited
 province. Affects extracted value only, never `throughput_cap`.
 
@@ -302,6 +312,6 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4
   - Data Structures > Trade-Zone Edges = 1
-  - Data Structures > Estate-Tariffs = 2
+  - Data Structures > Estate-Tariffs = 3
   - Data Structures > Warehousing (per province) = 3
   - Rules = 3

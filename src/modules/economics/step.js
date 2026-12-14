@@ -5,6 +5,7 @@ import { resolveAllocation } from '../../kernel/allocation.js'
 import { scopeCtx } from '../administration/module.js'
 import * as D from './derive.js'
 import { blendWeights, planEfficiency, crossZoneLending } from './planning.js'
+import { ritualDemand, harvestBonus, resolveRituals, collectEstateTariffs } from './ritual.js'
 import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
@@ -33,6 +34,7 @@ function production(ctx) {
   const credit = (key, g, q) => { if (q > 0) { prod[key] ??= {}; prod[key][g] = (prod[key][g] ?? 0) + q } }
   ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}
   ctx.scratch.mil = {}; for (const r of ctx.derive.war?.upkeepBySource?.() ?? []) { const z = D.zoneOf(ctx, r.province); ((ctx.scratch.mil[z] ??= {})[r.good] = (ctx.scratch.mil[z][r.good] ?? 0) + r.qty) }   // military demand (War state, via derive)
+  ritualDemand(ctx)
   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
   const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
@@ -50,8 +52,8 @@ function production(ctx) {
   for (const [g, def] of Object.entries(ctx.ruleset.goods)) {
     if (def.tier !== 'raw') continue
     for (const p of Object.keys(ctx.state.world.provinces)) {
-      const out = D.extract(ctx, p, g); if (out <= 0) continue
-      const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool
+      const base = D.extract(ctx, p, g); if (base <= 0) continue
+      const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool, out = base * harvestBonus(ctx, region, pool)
       const ks = Object.keys(cells(ctx)).filter(k => parseCellKey(k).region === region)
       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
@@ -92,7 +94,7 @@ function production(ctx) {
       })
     }
   }
-  ctx.scratch.prod = prod
+  ctx.scratch.prod = prod; delete ctx.state.economy.harvest                  // a rain ritual serves one harvest
 }
 function landSplit(ctx) {                                              // holders take their share of a province's output first (Σ shares ≤ 1)
   const land = ctx.state.economy.land ?? {}
@@ -128,12 +130,13 @@ function pricePass(ctx) {
   const base = g => ctx.ruleset.goods[g].baseValue
   const pre = (z, g) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl
   const ownerOf = z => ctx.state.world.provinces[zs[z][0]]?.owner ?? null
-  ctx.scratch.borderFlows = []
+  ctx.scratch.borderFlows = []; ctx.scratch.flows = []
   for (const [a, b] of D.zoneEdges(ctx)) for (const g of goods) {       // cross-zone flows: one pass, capped by throughput
     const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a], origin = ownerOf(lo), destination = ownerOf(hi), border = origin !== destination
     const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - tariffOf(ctx, origin)) * (1 - tariffOf(ctx, destination)) : 1)
     if (pre(hi, g) > pre(lo, g) * (1 + ctx.T('flow.friction'))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
       if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q
+        ctx.scratch.flows.push({ to: hi, value: q * pre(lo, g) })
         if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, value: q * pre(lo, g) }) } } }
   ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
@@ -225,7 +228,7 @@ import { stepDefection } from './defection.js'
 export function step3(ctx) {
   ctx.scratch = {}; ctx._grav = null
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))

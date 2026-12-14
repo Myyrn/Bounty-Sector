@@ -312,6 +312,8 @@
 "infra.builderPerLevel": {"value": 1, "status": "placeholder"},
 "credit.ceilingMultiple": {"value": 5, "status": "placeholder"},
 "credit.ceilingFloor": {"value": 500, "status": "placeholder"},
+"ritual.reagentStock": {"value": 10, "status": "placeholder"},
+"tariff.estate": {"value": 0.05, "status": "placeholder"},
 "planning.waste": {"value": 0.02, "status": "placeholder"},
 "credit.spread": {"value": 0.01, "status": "placeholder"},
 "credit.spreadInfra": {"value": 4, "status": "placeholder"},

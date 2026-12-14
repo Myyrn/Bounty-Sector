@@ -1,7 +1,7 @@
 // economics/planning.js — planning posture (central planning <-> market) and lending between trade zones (economics kb). All numbers are placeholders.
 import * as D from './derive.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
-export const PLAN_DEFAULTS = { 'planning.waste': 0.02, 'credit.spread': 0.01, 'credit.spreadInfra': 4 }
+export const PLAN_DEFAULTS = { 'planning.waste': 0.02, 'credit.spread': 0.01, 'credit.spreadInfra': 4, 'credit.debasement': 0.2 }
 export const planKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? PLAN_DEFAULTS[k]
 const TIER_PRIORITY = { subsistence: 3, comfort: 1, luxury: 0.3 }
 
@@ -25,18 +25,22 @@ export const planEfficiency = (ctx, country) => 1 - planKey(ctx, 'planning.waste
 
 // ---- lending between zones
 const rate = (ctx, S, Dm) => (Dm <= 0 ? 0 : S <= 0 ? Infinity : ctx.T('credit.r0') * (Dm / S) ** ctx.T('credit.eta'))
+/** Coins are valued by metal between issuers: how much of `into`'s coin one unit of `from`'s is worth (1 when neither has minted). */
+export const fineness = (ctx, country) => ctx.state.economy.coinage?.issuers?.[country]?.fineness ?? 1
+export const exchangeRate = (ctx, from, into) => fineness(ctx, from) / fineness(ctx, into)
 /** Rate spread a loan must beat to cross the edge: smaller with better trade infrastructure at the weaker hub, larger across a restricted border; null = closed. */
-export function spreadOf(ctx, a, b) {
+export function spreadOf(ctx, a, b) {                                       // a lends, b borrows
   const owner = z => ctx.state.world.provinces[z]?.owner ?? null, open = owner(a) === owner(b) ? 1 : ctx.derive.diplomacy?.borderOpenness?.(owner(a), owner(b)) ?? 1
   if (!(open > 0)) return null
   const infra = Math.min(ctx.state.economy.tradeInfra[a] ?? 0, ctx.state.economy.tradeInfra[b] ?? 0)
-  return planKey(ctx, 'credit.spread') * (1 + planKey(ctx, 'credit.spreadInfra') * (1 - clamp01(infra / 100))) / open }      // trade infrastructure is on a 0-100 scale
+  return planKey(ctx, 'credit.spread') * (1 + planKey(ctx, 'credit.spreadInfra') * (1 - clamp01(infra / 100))) / open
+    + planKey(ctx, 'credit.debasement') * Math.max(0, 1 - exchangeRate(ctx, owner(b), owner(a))) }      // trade infrastructure is on a 0-100 scale
 /** Moves lending supply along zone edges until the rate gap equals the spread. `books[z] = {lenders: [{k, s}], demand}`; mutates the lender lists. */
 export function crossZoneLending(ctx, books) {
   const supply = z => sum(books[z].lenders.map(l => l.s))
   for (const [a, b] of D.zoneEdges(ctx)) { if (!books[a] || !books[b]) continue
-    const spread = spreadOf(ctx, a, b); if (spread === null) continue
     const [lo, hi] = rate(ctx, supply(a), books[a].demand) <= rate(ctx, supply(b), books[b].demand) ? [a, b] : [b, a]
+    const spread = spreadOf(ctx, lo, hi); if (spread === null) continue
     const S = supply(lo), H = supply(hi), gap = x => rate(ctx, H + x, books[hi].demand) - rate(ctx, S - x, books[lo].demand) - spread
     if (!(S > 1e-9) || !(gap(0) > 0)) continue
     let min = 0, max = S; for (let i = 0; i < 40; i++) { const mid = (min + max) / 2; if (gap(mid) > 0) min = mid; else max = mid }

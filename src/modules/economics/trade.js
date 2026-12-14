@@ -7,7 +7,7 @@ export const tradeKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? TRADE_DEF
 export const BUILDERS = 'Builders'
 const store = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })
 /** A scenario `capacity` wins; otherwise the province's own granaries (capPerPop x population) plus what was built. */
-export const capacityOf = (ctx, p) => { const w = store(ctx, p); return w.capacity ?? tradeKey(ctx, 'warehouse.capPerPop') * (ctx.state.world.provinces[p]?.population ?? 0) + (w.built ?? 0) }
+export const capacityOf = (ctx, p) => { const w = store(ctx, p); return w.capacity ?? tradeKey(ctx, 'warehouse.capPerPop') * (ctx.state.world.provinces[p]?.population ?? 0) + (w.built ?? 0) + (w.private ?? 0) }
 const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return Object.entries(ctx.state.polity.cells).filter(([k]) => parseCellKey(k).region === region).map(([, c]) => c) }
 /** Share of the Region's people who are rebelling or refusing (tax, hoarding). */
 export function unrest(ctx, p) { const cs = regionCells(ctx, p), pop = sum(cs.map(c => c.population))
@@ -22,7 +22,8 @@ export function spoilage(ctx) {
       if (!good.perishable) w.stock[g] *= 1 - theft } } }
 /** Built capacity costs upkeep from the Ledger; the unpaid share of it falls down. */
 export function warehouseUpkeep(ctx) {
-  for (const [p, w] of Object.entries(ctx.state.economy.warehouses)) { if (!(w.built > 0)) continue
+  for (const [p, w] of Object.entries(ctx.state.economy.warehouses)) { if (w.private > 0) w.private *= 1 - tradeKey(ctx, 'warehouse.upkeep')      // private granaries wear out
+    if (!(w.built > 0)) continue
     const g = ctx.state.admin.governments[ctx.state.world.provinces[p]?.owner]; const due = w.built * tradeKey(ctx, 'warehouse.upkeep'); if (!g) continue
     const paid = Math.min(due, Math.max(0, g.ledger ?? 0)); g.ledger = (g.ledger ?? 0) - paid; if (due > 0) w.built *= paid / due } }
 

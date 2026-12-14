@@ -43,7 +43,7 @@ const countryOfParty = (ctx, key) => typeof key !== 'string' ? null : key.starts
 export function readPolityQueue(ctx) {
   const Q = ctx.polityQueue ?? {}, turn = ctx.state.meta.turn, P = ctx.state.polity.cells, decay = { kind: 'exp', rateKey: 'opinion.modDecay' }
   for (const h of Q.requisitionHits ?? []) { const c = P[h.cell]; if (!c || !(h.value > 0)) continue
-    const burden = h.value / Math.max(1e-9, (c.salesValueBase ?? 0) + h.value)
+    const burden = h.value * (h.essential ?? 1) / Math.max(1e-9, (c.salesValueBase ?? 0) + h.value)     // essential goods are felt more
     addOpinionMod(c, { id: `req.${turn}.${h.target}`, value: -ctx.T('req.opinionHit') * burden, decay: { ...decay }, turn, source: 'requisition' }) }
   for (const d of Q.defaults ?? []) { const c = P[d.creditor]; if (!c) continue
     const loss = d.principal / Math.max(1e-9, (c.wealth ?? 0) + d.principal)

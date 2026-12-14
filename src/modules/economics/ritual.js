@@ -14,8 +14,8 @@ export const ritualKey = (ctx, k, d) => ctx.ruleset?.tuning?.[k]?.value ?? d
 const regionOf = (ctx, p) => ctx.state.world.regionSnapshot.assignment[p]
 const regionCells = (ctx, region) => Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).sort()
 const free = c => Math.max(0, (c.labour?.[POOL] ?? 0) - (c.labourCommitted?.[POOL] ?? 0))
-const zoneReagents = (ctx, province) => sum((D.zones(ctx)[D.zoneOf(ctx, province)] ?? [province]).map(p => ctx.state.economy.warehouses[p]?.stock[REAGENT] ?? 0))
-function takeReagents(ctx, province, qty) { let left = qty
+export const zoneReagents = (ctx, province) => sum((D.zones(ctx)[D.zoneOf(ctx, province)] ?? [province]).map(p => ctx.state.economy.warehouses[p]?.stock[REAGENT] ?? 0))
+export function takeReagents(ctx, province, qty) { let left = qty
   for (const p of D.zones(ctx)[D.zoneOf(ctx, province)] ?? [province]) { const s = ctx.state.economy.warehouses[p]?.stock; if (!s) continue
     const n = Math.min(left, s[REAGENT] ?? 0); if (n > 0) { s[REAGENT] -= n; left -= n } } }
 /** Zones with Meteomancers want a small stock of reagents, so the chain that makes them has a demand. */
@@ -31,7 +31,7 @@ export function resolveRituals(ctx) {
   for (const r of e.rituals ?? []) { if (ctx.state.meta.turn < r.done) { keep.push(r); continue }
     const def = ritualOf(ctx, r.ritual), total = sum(r.from.map(f => f[1]))
     for (const [key, n] of r.from) { const c = ctx.state.polity.cells[key]; if (!c) continue
-      c.labourCommitted[POOL] = Math.max(0, (c.labourCommitted[POOL] ?? 0) - n); const pay = r.paid * n / total; c.wealth += pay; c.salesValue = (c.salesValue ?? 0) + pay; c.salesValueBase = (c.salesValueBase ?? 0) + pay }
+      c.labourCommitted[POOL] = Math.max(0, (c.labourCommitted[POOL] ?? 0) - n); const pay = r.paid * n / total, credit = (r.value ?? r.paid) * n / total; c.wealth += pay; c.salesValue = (c.salesValue ?? 0) + credit; c.salesValueBase = (c.salesValueBase ?? 0) + credit }     // a cell's own ritual is credited, not paid
     applyEffect(ctx, r, def)
   }
   e.rituals = keep }

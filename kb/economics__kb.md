@@ -119,7 +119,8 @@ landholding Estates the computation uses the Land layer (below).
 | Consecration | unrest | 1 | 15 | 3 | 20 | every Grievance in the Region ×0.7 |
 | War storm | battle / siege | 1 | 25 | 5 | 40 | in the Region: enemy armies cohesion −0.2, own +0.1, own sieges +10% of the capture threshold |
 
-  A Government performs one at a time per Region, pays the price and the reagents from the Ledger, and the labour is committed until completion. Cells performing rituals themselves is not built.
+  A Government performs one at a time per Region, pays the price and the reagents from the Ledger, and the labour is committed until completion. A cell holding enough Meteomancers performs Calling the rains or Consecration for its own sharpest grievance (above 0.2), paying only the reagents; the authored price counts as its contribution.
+  **Reagents (designer, 2026-12-14)**: the alpha world seeds Reagent Gathering as 5% of the peasants' field labour in Regions with Jungle.
 - **Open**: more rituals (epidemic and others).
 
 ### Land (ownership share — settled 2026-11-02)
@@ -148,6 +149,7 @@ price_level = f(coined_money_supply / cleared_transaction_volume)
 - **Loans stay nominal** (face value): debasement erodes creditors' real claims (see Credit).
 - Debasement is a causal action (public or covert in the Decision Log); discontent follows awareness × causal visibility (Internal Politics).
 - Open: recoinage cost; how fast an issuer's fineness record shifts (numbers pass).
+- **Alpha forms (2026-12-14)**: a cell holding the `Minting` Right buys metal on its zone market and coins it at fineness 0.9. Valuation between issuers by fineness enters lending between zones: a lender asks a spread wider by 0.2 × the shortfall of the borrower's coin against its own.
 
 ### Credit (obligation records — settled shape 2026-11-02)
 ```
@@ -257,6 +259,11 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **Upkeep in kind**: inventory goods of the subsistence and comfort tiers are consumed at the last price up to the mandatory upkeep floors, before the spending dial resolves; what they cover stays in the Ledger.
 - **Trade infrastructure by the Government**: an Event, 10 Ledger per level, 1 free Builder in the Region per level (not tied up), up to 100.
 - **Borrowing ceiling**: outstanding Government principal may not exceed the larger of 500 and 5 × last turn's tax revenue.
+
+**Further alpha forms (2026-12-14, placeholders)**
+- **Private granaries**: a rich cell adds warehouse capacity where a province is at least 80% full; private capacity wears down by the upkeep rate.
+- **Essentialness of a Requisition**: the direct Opinion hit weighs the good by its tier: subsistence 1.5, comfort 1, luxury 0.6, others 1.
+- **Flow friction**: the base friction, up to doubled by poor trade infrastructure at the weaker hub. What moved on each zone edge this turn is recorded.
 
 ## Cross-references
 - **Internal Politics** — Estate economic profiles use this file's vocabulary; unmet consumption feeds Grievance; Local Jurisdiction enables estate-tariffs.

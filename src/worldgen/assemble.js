@@ -7,7 +7,9 @@ import { generateTerrain, makeRng } from './terrain.js'
 import { worldFromTerrain } from './world.js'
 import { terrain as TERRAIN_RULES } from '../data/terrainRules.js'
 import { seedCells } from '../editor/generators.js'
+import { regionsOf } from '../data/validators/index.js'
 
+const REAGENT_SHARE = 0.05
 export const ALPHA_SEED = 20261128
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0), byId = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const AXES = ['ruthlessness_restraint', 'conservatism_reformism', 'extraction_investment', 'homogenizing_pluralist', 'fervor_secular']
@@ -166,6 +168,11 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
     for (const [k, cell] of Object.entries(docs.polity.cells)) { const [kn, , r] = k.split('|'); if (kn === n) { pops[r] = (pops[r] ?? 0) + cell.population; delete docs.polity.cells[k] } }
     for (const [r, pop] of Object.entries(pops)) for (const [eid, sh] of Object.entries(c.shares)) { const e = docs.polity.estates[eid], Pp = Math.round(pop * sh); if (Pp < 1) continue
       docs.polity.cells[`${n}|${eid}|${r}`] = { population: Pp, wealth: Math.round(Pp * (e.wealthPerCap ?? 0)), labour: Object.fromEntries(Object.entries(e.labourShare ?? {}).map(([k, v]) => [k, Math.round(Pp * v)])) } } }
+
+  // Reagent Gathering (designer, 2026-12-14): a share of the peasants' field labour in every Region with Jungle gathers Magical Reagents; without it no Ritual can be performed
+  const jungle = new Set(Object.entries(regionsOf(docs).regions).filter(([, reg]) => reg.provinces.some(p => P[p]?.terrain === 'Jungle')).map(([r]) => r))
+  for (const [k, cell] of Object.entries(docs.polity.cells)) { const [, estate, r] = k.split('|'); if (estate !== 'peasants' || !jungle.has(r)) continue
+    const n = Math.round((cell.labour.Agriculture ?? 0) * REAGENT_SHARE); if (n > 0) { cell.labour.Agriculture -= n; cell.labour['Reagent Gathering'] = n } }
 
   // ---- stage 15 (the part that exists): report and constraints
   const owned = land.filter(id => P[id].owner), perCountry = Object.fromEntries(C.map((c, ci) => { const mine = land.filter(id => P[id].owner === c.id)

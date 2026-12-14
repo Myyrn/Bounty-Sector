@@ -115,8 +115,14 @@ function requisition(ctx) {                                            // PRE-ca
       const inv = ctx.derive.polity.compliance(k).involuntary, delivered = Math.min(have, claimed * inv)
       if (ctx.scratch.prod[k]) ctx.scratch.prod[k][e.target.good] = have - delivered
       const g = gov(ctx, country); g.inventory ??= {}; g.inventory[e.target.good] = (g.inventory[e.target.good] ?? 0) + delivered
-      ctx.polityQueue.requisitionHits.push({ cell: k, country, target: e.target.good, claimed, delivered, value: delivered * (ctx.ruleset.goods[e.target.good]?.baseValue ?? 1), shortfall: claimed - delivered })   // read by polity step 5 (readPolityQueue)
+      ctx.polityQueue.requisitionHits.push({ cell: k, country, target: e.target.good, claimed, delivered, value: delivered * (ctx.ruleset.goods[e.target.good]?.baseValue ?? 1), essential: essentialness(ctx, e.target.good), shortfall: claimed - delivered })   // read by polity step 5 (readPolityQueue)
     } } }
+
+/** How much being deprived of a good is felt: its consumption tier. */
+const ESSENTIAL = { subsistence: 1.5, comfort: 1, luxury: 0.6 }
+export function essentialness(ctx, good) { let w = null
+  for (const [tier, items] of Object.entries(ctx.ruleset.consumption)) if (items.some(i => i.any.includes(good))) w = Math.max(w ?? 0, ESSENTIAL[tier] ?? 1)
+  return w ?? 1 }
 
 // ---- prices (single pass, nothing stored) and cascade
 function pricePass(ctx) {
@@ -130,13 +136,14 @@ function pricePass(ctx) {
   const base = g => ctx.ruleset.goods[g].baseValue
   const pre = (z, g) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl
   const ownerOf = z => ctx.state.world.provinces[zs[z][0]]?.owner ?? null
-  ctx.scratch.borderFlows = []; ctx.scratch.flows = []
+  ctx.scratch.borderFlows = []; ctx.scratch.flows = []; ctx.state.economy.currentFlow = {}
   for (const [a, b] of D.zoneEdges(ctx)) for (const g of goods) {       // cross-zone flows: one pass, capped by throughput
     const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a], origin = ownerOf(lo), destination = ownerOf(hi), border = origin !== destination
     const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - tariffOf(ctx, origin)) * (1 - tariffOf(ctx, destination)) : 1)
-    if (pre(hi, g) > pre(lo, g) * (1 + ctx.T('flow.friction'))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
+    if (pre(hi, g) > pre(lo, g) * (1 + friction(ctx, a, b))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
       if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q
         ctx.scratch.flows.push({ to: hi, value: q * pre(lo, g) })
+        ;((ctx.state.economy.currentFlow[`${lo}~${hi}`] ??= {})[g] = q)                 // the edge record: what moved this turn
         if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, value: q * pre(lo, g) }) } } }
   ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
@@ -225,6 +232,8 @@ function ledgerUpdate(ctx, L0) {
 import { stepTeaching } from './teaching.js'
 import { stepNonMaterial } from './nonmaterial.js'
 import { stepDefection } from './defection.js'
+/** Flow friction on a zone edge: the base value, higher the worse the weaker hub's trade infrastructure (0-100). */
+const friction = (ctx, a, b) => ctx.T('flow.friction') * (1 + (ctx.ruleset.tuning?.['flow.infraFriction']?.value ?? 1) * (1 - clamp01(Math.min(ctx.state.economy.tradeInfra[a] ?? 0, ctx.state.economy.tradeInfra[b] ?? 0) / 100)))
 export function step3(ctx) {
   ctx.scratch = {}; ctx._grav = null
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))

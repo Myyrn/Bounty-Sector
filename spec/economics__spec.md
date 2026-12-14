@@ -155,7 +155,7 @@ pricePass: S = zone stock;  Dm = cells' tier needs (best alternative by stock) +
     if pre(hi) > pre(lo) × (1 + T('flow.friction')): q = min(cap, max(0, S[lo] − Dm[lo]) × T('flow.share'), stock(lo)) → move goods lo → hi, update S
   final price(g, z) recomputed once from post-flow balances (no equilibrium solver)
 ```
-- **(code-led)** friction is a constant `flow.friction`, not `1 / max(eps.infra, minTradeInfra(edge))`; no tariffs inside the flow (Estate-Tariffs target); no stored `currentFlow` (kb edge record); price pass runs after production and Requisition. Open: scarcity shape (numbers pass).
+- **(code-led)** friction is `flow.friction` scaled by the weaker hub's infrastructure (`friction(a, b)`), not `1 / max(eps.infra, minTradeInfra(edge))`; no tariffs inside the flow (Estate-Tariffs target); `currentFlow` stored per turn since 2026-12-14; price pass runs after production and Requisition. Open: scarcity shape (numbers pass).
 
 ### Resolution order within Economics (settled 2026-11-03)
 Code: `step.js` (`step3`), `upkeep.js` (`poolUnmetFrom`)
@@ -242,7 +242,7 @@ zoneTake: draw pro rata from the zone's warehouses;  zoneAdd: into province ware
 ```
 - Markets are zone-pooled; `drawFromZone(ctx, province, good, qty)` (service `economics.draw`) serves War supply. Capacity is a province stock independent of zone membership.
 - `economics/trade.js` (2026-12-13, `tests/economics_gaps.test.js`): `capacityOf` (`w.capacity ?? capPerPop × population + w.built`), `spoilage`, `warehouseUpkeep`, `collectTariffs` (after `taxation`, on `ctx.scratch.borderFlows`), actions `setTariff {rate}`, `buildWarehouse {province, amount}`, `governmentBuy {good, qty, province}`; `state.economy.tariffs[country]`.
-- **Not in code**: private warehouse construction, cell-performed rituals. Overflow is only lost at `zoneAdd`.
+- **Not in code**: none here. Overflow is only lost at `zoneAdd`.
 - **Placeholder pools and extraction**:
 ```js
 extract(ctx, p, good):  wasteland → 0;  y(g) = resourceYield(g) × (province.resourceOverrides?.[g] ?? 1);  resourceYield = good === 'Timber' ? T('yield.timberPerForest') × forestation : T('yield.baseline') + (terrain.favor[good] ?? 0)
@@ -304,7 +304,8 @@ Code: per-rule notes
 - **Implemented, no direct test**: zone gravity/hubs inside one Country, price pass and capped flows, derived demand and water-filling processing, Land split, debt service with auto-default, Teaching, trade infrastructure decay, Government inventory accumulation.
 - **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
 - **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Confirmed 2026-12-12 (the formula and that the cells producing the output are the ones credited).
-- **Not in code**: Ritual and Meteomancy contribution, non-material channel delivery inside Economics, `currentFlow`, `setPoolSplit`, the essentialness weighting of the direct Requisition hit (polity), the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
+- **2026-12-14** (`cellActs.js`, `tests/economics_cells.test.js`): cell commitments `cellMint` (Right `Minting`), `cellBuildGranary` (`w.private`), `cellRitual`; `planning.js` `exchangeRate` in `spreadOf(lender, borrower)` (`credit.debasement`); `essentialness` on `requisitionHits.essential`, read by `polity/step.js`; `friction(a, b)` (`flow.infraFriction`); `state.economy.currentFlow['lo~hi'][good]`.
+- **Not in code**: `setPoolSplit` (Administration), Printed Goods as an awareness input (polity), theft of hoards. Ritual, non-material delivery and the Requisition hits are in code (see above).
 - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
 - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
 - **Confirmed 2026-11-15 (were spec decisions)**: `polityQueue` hand-offs (requisition hits carry `claimed`/`delivered`/`value`; defaults `{creditor, debtor, principal}`), `zone.openFloor`, the `borderOpenness` aggregate, no pull from unowned land or water across an owner boundary.

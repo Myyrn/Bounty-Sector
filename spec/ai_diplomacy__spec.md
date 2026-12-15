@@ -88,6 +88,8 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
 10. **Internal politics on autopilot.** No economy or internal-politics orders are emitted; **in particular no `defaultDebt`, `borrow` or `mint`** (the Government's economic Events of Economics are player-only for now).
 11. **Fog.** Exact reads (`reads.js` is the single swap point for estimates).
 
+12. Treaty talks: `aiTalkOrders` (`src/modules/ai/aiTalks.js`), orders `openNegotiation`, `putTerm`, `withdrawNegotiation`; tuning `ai.talk.cooldown` (code default 4).
+
 ## Status
 - **Implemented**: Principles, Posture, Campaign, Leverage weights, Action Score, and Rules except the not-implemented items named in Rules 4, 6, 8, 9. Contested Asset is a placeholder. Tests: `tests/ai_diplomacy.test.js` written, **not yet run** (no execution environment); code rev below therefore means "written", not "verified".
 - **Decided 2026-11-13**: the self-targeted false flag is post-alpha (kb Rules rev 2); `covert.js` keeps rejecting `target === actor`. The `selfFlag` candidate is dead code until then.
@@ -102,4 +104,4 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
   - Data Structures > Leverage weights (decision-time) = 1 / 1
   - Data Structures > Contested Asset (derived readout) = 1 / -
   - Data Structures > Action Score = 1 / 1
-  - Rules = 2 / -
+  - Rules = 3 / -

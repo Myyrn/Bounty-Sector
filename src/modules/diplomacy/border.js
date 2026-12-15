@@ -10,8 +10,10 @@ export function ownerTradeFactor(ctx, a, b, good, grants = axisGrants(ctx)) {
   let factor = 1
   for (const g of grants) {
     if (g.axis === 'ResourceExportBan' && g.terms.good === good && pair(g.grantor, g.grantee)) factor *= 1 - clamp01(g.terms.strength ?? 1)
-    if (g.axis === 'TradeAccess' && g.terms.embargo && pair(g.grantor, g.terms.embargo) && (!g.terms.goods || g.terms.goods.includes(good)))   // Embargo: strength, chosen goods, chosen Regions of the embargoed Country
-      factor *= 1 - clamp01((g.terms.strength ?? 1) * regionShare(ctx, g.terms.embargo, g.terms.regions)) }
+    if (g.axis === 'TradeAccess' && g.terms.embargo && (!g.terms.goods || g.terms.goods.includes(good))) {   // Embargo: strength, chosen goods, chosen Regions of the embargoed Country
+      // `embargo` naming either side of the grant binds that pair (the sanctioned side is the grantor); naming a third Country binds grantor and third
+      const within = [g.grantor, g.grantee].includes(g.terms.embargo), other = within ? g.grantee : g.terms.embargo
+      if (pair(g.grantor, other)) factor *= 1 - clamp01((g.terms.strength ?? 1) * regionShare(ctx, within ? g.grantor : g.terms.embargo, g.terms.regions)) } }
   return factor }
 /** The share of a Country's provinces in the named Regions (1 when no Regions are named). */
 function regionShare(ctx, country, regions) {

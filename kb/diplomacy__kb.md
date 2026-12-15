@@ -145,7 +145,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
 - **Scope (confirmed 2026-12-01)**: the session applies to every bilateral diplomatic negotiation, including the Peace Conference (war and internal-conflict terms alike). The Peace Conference's alpha shape on the session is below.
 - **Alliance negotiation (2026-11-10)**: a higher link in the alliance chain automatically covers the lower links; the lower actions are **disabled** (greyed out) in that negotiation.
 - **Alpha shape (2026-12-01, confirmed by the designer)**:
-  - **The table.** A session is opened by one Country with another (one open session per pair at a time). Each side puts **terms** on the table; a term is a treaty of the existing kinds (the alliance tiers, Dependency, Confederation, Cooperation, Merger — a Sanction or Embargo is a unilateral act and is never a term). A term is checked like a treaty proposal when it is put (unknown axis, overlord or senior not a party, a Merger's preconditions) and an identical term is refused. Terms can be removed by the side that put them. The alliance chain applies on the table: putting a higher link replaces the lower chain links already there, and a lower link is refused while a higher one stands; Coalition and Guarantee are independent.
+  - **The table.** A session is opened by one Country with another (one open session per pair at a time). Each side puts **terms** on the table; a term is a treaty of the existing kinds (the alliance tiers, Dependency, Confederation, Cooperation, Merger — a Sanction or Embargo is a unilateral act and is never a treaty-session term; for peace terms see Rules). A term is checked like a treaty proposal when it is put (unknown axis, overlord or senior not a party, a Merger's preconditions) and an identical term is refused. Terms can be removed by the side that put them. The alliance chain applies on the table: putting a higher link replaces the lower chain links already there, and a lower link is refused while a higher one stands; Coalition and Guarantee are independent.
   - **Sign-off.** The side that edits the table (puts or removes a term) signs off on it as it then stands, and any edit clears the other side's sign-off. The other side signs off with an explicit accept; an AI Government signs off by itself once its satisfaction reaches the approval level of the treaty stance. When both have signed off, the session **concludes** at the Diplomacy step: every term goes through ratification as for a proposal — the treaty Veto holders of both Countries, ForeignPolicy consent, a Merger's preconditions checked again — and a term that fails is struck with its reason while the others are installed. The session then closes.
   - **Satisfaction and walk-out.** The satisfaction of a side is the **mean over the terms on the table of its treaty stance** (the stance of the ratification skeleton: material self-interest of the term × a modifier from the other Country's Reputational Leverage); an empty table reads 0. The walk-out threshold is the approval level lowered by a gap (**placeholders**; numbers pass). A side whose satisfaction is below it **withdraws automatically** at the Diplomacy step, which counts as a withdrawal for the mark.
   - **The mark.** The withdrawing Country is the stronger party when it wins **more of the four Leverage categories** against the other than the other wins against it (categories compared one by one, never summed; a tie leaves no mark). The mark is a negative modifier of fixed size on **the other Country's Reputational Leverage stack toward the withdrawing Country**, which lowers the withdrawer's Diplomatic Leverage over it, and decays like the rest of the stack. Only bilateral scoping in alpha.
@@ -208,7 +208,7 @@ Merger     = { senior, lesser }              // a treaty kind that executes once
 | Guarantee | asymmetric: guarantor defends, no reciprocal obligation |
 | Benevolent Neutrality | mutual non-aggression + CB-suppression |
 | Defensive | + mutual defense trigger, feeds Great-War chain; gated by CB external recognition |
-| Coalition | situational offensive, expires with named conflict |
+| Coalition | situational offensive against a named Country (the coalition goal), expires with named conflict |
 | Standing Offensive | open-ended mutual offensive commitment |
 | Confederation | symmetric Dependency-style bundle: each member grants the same axes (any axes of the shared menu — e.g. ForeignPolicy, MilitaryCap, TradeAccess, DomainVeto — granted symmetrically; optional Common Ruler — post-alpha, Characters beyond alpha); changes need mutual consent; no overlord and **no teeth** beyond the axes' own effects |
 
@@ -370,7 +370,9 @@ deniability cost.
 - **Coalition demand**: when a Dependency demand backed by the great powers is refused, the demander and its allies (only they) think less of the refuser.
 
 **More alpha forms (2026-12-14, Claude's reading where the kb was silent; placeholders)**
-- **Coalition action (Existential tier)**: a Sanction imposed by two or more Countries with the great powers behind it gives each imposer an Existential CB against the target. Not decided by the designer: say if only a joint war should count.
+- **Coalition action** (designer, 2026-12-15): an action by a member of a Coalition treaty that falls under the coalition goal. The goal is the third Country the treaty is `against`; a Coalition cannot be made without one. Claude's reading: joining a member's war on that Country and sanctioning it count. A great-power-backed Sanction on it gives each member imposer an Existential CB.
+- **Peace terms Demand and Sanction** (proposed 2026-12-15): a Peace Conference also takes a Demand (the other side grants axes) and a Sanction (falls on the other side), each needing an axis. A Merger is still not a peace term.
+- **No repeated Alliance**: an Alliance already in force between the pair cannot be proposed again.
 - **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
 - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
 
@@ -415,11 +417,11 @@ deniability cost.
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
   - Data Structures > Leverage (general) = 1
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
-  - Data Structures > Negotiation Session (2026-11-10) = 6
+  - Data Structures > Negotiation Session (2026-11-10) = 7
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
-  - Data Structures > Sanction / Dependency / Alliance = 2
+  - Data Structures > Sanction / Dependency / Alliance = 3
   - Data Structures > Cooperation / Facilitation Grant = 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
   - Data Structures > Action Catalogue (2026-11-10) = 2
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
-  - Rules = 8
+  - Rules = 9

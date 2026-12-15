@@ -8,6 +8,8 @@ export const D = ctx => ctx.state.diplomacy
 export const countryIds = ctx => Object.keys(ctx.state.countries)
 export const treatiesOf = ctx => D(ctx).treaties.filter(t => t.status === 'active')
 export const pairKey = (observer, subject) => `${observer}>${subject}`
+/** A coalition action is an action by a member of a Coalition treaty that falls under its goal (`against`). */
+export const inCoalitionAgainst = (ctx, actor, target) => treatiesOf(ctx).some(t => t.kind === 'Alliance' && t.tier === 'Coalition' && t.against === target && t.parties.includes(actor))
 export const partiesOf = t => (t.kind === 'Sanction' ? [...t.imposers, t.target] : t.kind === 'Dependency' ? [t.overlord, t.subject] : t.parties)
 export const isCountry = (ctx, id) => !!ctx.state.countries[id]
 export const sum = a => a.reduce((s, x) => s + x, 0)

@@ -363,6 +363,12 @@ deniability cost.
 
 **Military Access (2026-12-13)**: a treaty in which one party (the grantor) lets the other's army supply use its territory. Negotiated by proposal like other treaties; not a peace term.
 
+**Alpha forms (2026-12-14, numbers delegated; placeholders)**
+- **Improve Relations**: a Government spends Ledger to raise the other Government's goodwill (amount / 500, at most 0.3 either way); it fades 10% a turn and counts in that Government's value of a treaty.
+- **Tariff asymmetry**: when B's tariff exceeds A's by more than 0.05 and the two trade, A holds a Grievance CB while it lasts and loses 0.01 goodwill toward B per turn.
+- **Kin-state appeal**: an aggrieved cell (fairness or identity above 0.3) whose Nation is titular in another Country, but not in its own, can give that Country a Sovereignty CB against its own. Facilitation Grants with it are not built.
+- **Coalition demand**: when a Dependency demand backed by the great powers is refused, the demander and its allies (only they) think less of the refuser.
+
 ## Cross-references
 - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
 - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).

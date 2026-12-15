@@ -1,0 +1,283 @@
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index 67e5254..cc4a1d8 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":421},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":426},
+   {"l":2,"t":"Data Structures","s":37,"e":327},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":77},
+   {"l":3,"t":"Reputational Leverage","s":78,"e":90},
+@@ -14,7 +14,7 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":228,"e":238},
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":239,"e":308},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":309,"e":327},
+-  {"l":2,"t":"Rules","s":328,"e":371},
+-  {"l":2,"t":"Cross-references","s":372,"e":384},
+-  {"l":2,"t":"Status","s":385,"e":421}
++  {"l":2,"t":"Rules","s":328,"e":376},
++  {"l":2,"t":"Cross-references","s":377,"e":389},
++  {"l":2,"t":"Status","s":390,"e":426}
+ ]}
+diff --git a/.outline/diplomacy__spec.md.json b/.outline/diplomacy__spec.md.json
+index 4d10ac0..d1cfe25 100644
+--- a/.outline/diplomacy__spec.md.json
++++ b/.outline/diplomacy__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/diplomacy__spec.md","headings":[
+-  {"l":1,"t":"Diplomacy — Specification","s":1,"e":331},
++  {"l":1,"t":"Diplomacy — Specification","s":1,"e":333},
+   {"l":2,"t":"Data Structures","s":5,"e":264},
+   {"l":3,"t":"Casus Belli (CB)","s":18,"e":44},
+   {"l":3,"t":"Reputational Leverage","s":45,"e":55},
+@@ -14,6 +14,6 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":213,"e":224},
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":225,"e":246},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":247,"e":264},
+-  {"l":2,"t":"Rules","s":265,"e":301},
+-  {"l":2,"t":"Status","s":302,"e":331}
++  {"l":2,"t":"Rules","s":265,"e":303},
++  {"l":2,"t":"Status","s":304,"e":333}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 05919a8..473e89f 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -167,3 +167,8 @@
+ - diplomacy: Improve Relations, tariff-asymmetry CB, kin-state appeal, coalition-demand rejection mark. UI form.
+ - tuning (**run `npm run build:data`**): `relations.*`, `tariffAsym.*`, `kin.grievance`, `rep.coalitionReject`.
+ - Tests: `tests/diplomacy_relations.test.js` (3, added to `npm test`). **Not run.**
++
++## 2026-12-14 (Diplomacy, slice 21)
++- designer: continue (the coalition-action question was left to Claude).
++- diplomacy: Embargo strength, goods and Regions; Demand treaties (disarmament, fortification, migration and trade axes); Existential CB for backed joint Sanctions. `tradeFactor` folded onto `ownerTradeFactor`.
++- Tests: `tests/diplomacy_demands.test.js` (3, added to `npm test`). **Not run.**
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 91b1d60..952d96f 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -369,6 +369,11 @@ deniability cost.
+ - **Kin-state appeal**: an aggrieved cell (fairness or identity above 0.3) whose Nation is titular in another Country, but not in its own, can give that Country a Sovereignty CB against its own. Facilitation Grants with it are not built.
+ - **Coalition demand**: when a Dependency demand backed by the great powers is refused, the demander and its allies (only they) think less of the refuser.
+ 
++**More alpha forms (2026-12-14, Claude's reading where the kb was silent; placeholders)**
++- **Coalition action (Existential tier)**: a Sanction imposed by two or more Countries with the great powers behind it gives each imposer an Existential CB against the target. Not decided by the designer: say if only a joint war should count.
++- **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
++- **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
++
+ ## Cross-references
+ - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
+ - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).
+diff --git a/package.json b/package.json
+index 2f1164b..227f15e 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index 238e4ef..bb2b1b7 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -299,6 +299,8 @@ Code: per-rule notes
+ 
+ - **2026-12-14** (`diplomacy/relations.js`, `tests/diplomacy_relations.test.js`): goodwill `diplomacy.goodwill['holder>about']`; step 7 runs `decayGoodwill`, `tariffAsymmetry` (CB `tariff-asymmetry` rewritten each turn); cell action `kinStateAppeal` (CB `kin-appeal`).
+ 
++- **2026-12-14** (`tests/diplomacy_demands.test.js`): `ownerTradeFactor` multiplies grants and reads `terms.strength / goods / regions`; `treaties.tradeFactor` now calls it; treaty kind `Demand` (`from` demands, `to` grants: `axisGrants`, `treatyValue`, `dismantleForts` in `installTreaty`); `imposeSanction` grants the `coalition-action` Existential CB when backed with two or more imposers.
++
+ ## Status
+ - **Implemented and tested** (`tests/diplomacy.test.js`, `tests/espionage.test.js`): Reputational Leverage and alliance bonus readout, CB classes and decay, ad hoc vs backed Sanctions and `stripsCB`, per-observer overreach, ratification with Veto holders and ForeignPolicy, treaty proposals (AI at once, player answers, identical pending rejected), war chain, denounce, axis hooks (MilitaryCap, TradeAccess/ResourceExportBan, DomainVeto, ForeignPolicy), recognition route with Guarantee and Formation, Facilitation Grant, Espionage thresholds, overt/covert propaganda, covert influence, detection tiers, false flag, counter-intelligence, Observation dial, determinism.
+ - **Implemented 2026-11-15, suite reported green by the designer 2026-11-16**: `borderOpenness` and `ownerTradeFactor` (`tests/economics_zones.test.js`: values for none/embargo/partial bans, symmetry, registered as a derive, agreement with `tradeFactor` for every good in both directions).
+diff --git a/src/modules/diplomacy/actions.js b/src/modules/diplomacy/actions.js
+index 135c3a3..e67253f 100644
+--- a/src/modules/diplomacy/actions.js
++++ b/src/modules/diplomacy/actions.js
+@@ -16,7 +16,7 @@ export function registerDiplomacyActions(reg) {
+   registerNegotiationActions(reg)
+   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
+-      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation, Merger or MilitaryAccess (a Sanction is imposed)'] }
++      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation, Merger, MilitaryAccess or Demand (a Sanction is imposed)'] }
+       if (!party(ctx, p.to) || p.to === from) return { ok: false, reasons: ['unknown or self counterpart'] }
+       if (!isCountry(ctx, p.to) && !(p.kind === 'Alliance' && p.tier === 'Guarantee' && p.guarantor === from)) return { ok: false, reasons: ['a rebel bloc can only be offered a Guarantee'] }
+       if (p.kind === 'Alliance' && !ALLIANCE_TIERS.includes(p.tier)) return { ok: false, reasons: ['unknown alliance tier'] }
+@@ -41,6 +41,7 @@ export function registerDiplomacyActions(reg) {
+       let t; if (existing) { if (!existing.imposers.includes(a.actor.country)) existing.imposers.push(a.actor.country); t = existing }
+       else { t = { id: ctx.nextId('tr'), kind: 'Sanction', status: 'active', since: ctx.state.meta.turn, imposers: [a.actor.country], target: p.target, axes: p.axes, stripsCB: !!p.stripsCB }; D(ctx).treaties.push(t) }
+       t.backed = greatPowerBacked(ctx, t.imposers)
++      if (t.backed && t.imposers.length >= 2) for (const i of t.imposers) grantCB(ctx, i, p.target, 'Existential', 'coalition-action', 1)     // a Sanction several Countries impose with the great powers behind it
+       if (!t.backed) grantCB(ctx, p.target, a.actor.country, 'Grievance', 'ad-hoc-sanction', ctx.T('cb.mag.sanction'))
+       addReputation(ctx, p.target, a.actor.country, -ctx.T('rep.sanction'), 'sanction'); ctx.bump() } })
+   reg.register({ id: 'denounceTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
+diff --git a/src/modules/diplomacy/border.js b/src/modules/diplomacy/border.js
+index 0814ef9..dae611a 100644
+--- a/src/modules/diplomacy/border.js
++++ b/src/modules/diplomacy/border.js
+@@ -1,14 +1,23 @@
+ // diplomacy/border.js — border openness for Economics' cross-border zone pull (economics kb rev 3; spec: Trade-Zone Network).
+ import { axisGrants } from './readouts.js'
++const clamp01 = x => Math.min(1, Math.max(0, x))
+ 
+ /** Owner-level twin of treaties.tradeFactor (which is keyed by zone hubs): 0 when a ResourceExportBan on `good` or a TradeAccess embargo binds the pair, else 1.
+  *  tests/economics_zones.test.js keeps the two equal; fold tradeFactor onto this when treaties.js is next touched. */
+ export function ownerTradeFactor(ctx, a, b, good, grants = axisGrants(ctx)) {
+   if (!a || !b || a === b) return 1
++  const pair = (x, y) => (x === a && y === b) || (x === b && y === a)
++  let factor = 1
+   for (const g of grants) {
+-    if (g.axis === 'ResourceExportBan' && g.terms.good === good && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a))) return 0
+-    if (g.axis === 'TradeAccess' && g.terms.embargo && ((g.grantor === a && g.terms.embargo === b) || (g.grantor === b && g.terms.embargo === a))) return 0 }
+-  return 1 }
++    if (g.axis === 'ResourceExportBan' && g.terms.good === good && pair(g.grantor, g.grantee)) factor *= 1 - clamp01(g.terms.strength ?? 1)
++    if (g.axis === 'TradeAccess' && g.terms.embargo && pair(g.grantor, g.terms.embargo) && (!g.terms.goods || g.terms.goods.includes(good)))   // Embargo: strength, chosen goods, chosen Regions of the embargoed Country
++      factor *= 1 - clamp01((g.terms.strength ?? 1) * regionShare(ctx, g.terms.embargo, g.terms.regions)) }
++  return factor }
++/** The share of a Country's provinces in the named Regions (1 when no Regions are named). */
++function regionShare(ctx, country, regions) {
++  if (!regions?.length) return 1
++  const own = Object.entries(ctx.state.world.provinces).filter(([, p]) => p.owner === country).map(([id]) => id); if (!own.length) return 0
++  return own.filter(p => regions.includes(ctx.state.world.regionSnapshot?.assignment?.[p])).length / own.length }
+ 
+ /** Goods-independent trade openness of the border between two Countries, in [0,1]: the mean of ownerTradeFactor over the ruleset goods.
+  *  1 unrestricted; 0 under an embargo or when every good is banned. Each side's State tariff lowers it too (Estate-tariffs are not in code). */
+diff --git a/src/modules/diplomacy/common.js b/src/modules/diplomacy/common.js
+index 11c1d63..40d197f 100644
+--- a/src/modules/diplomacy/common.js
++++ b/src/modules/diplomacy/common.js
+@@ -3,7 +3,7 @@ export const TIERS = ['Grievance', 'Rights', 'Sovereignty', 'Existential']
+ export const rank = t => TIERS.indexOf(t) + 1                                   // 0 = no CB at all
+ export const ALLIANCE_TIERS = ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']
+ export const NON_AGGRESSION = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']      // mutual non-aggression (Confederation members too)
+-export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Merger', 'MilitaryAccess']      // MilitaryAccess (2026-12-13): `grantor` lets the other party's supply pass through; Merger (2026-11-29): executes once, leaves a record with status 'executed' (merger.js)
++export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Merger', 'MilitaryAccess', 'Demand']      // MilitaryAccess (2026-12-13): `grantor` lets the other party's supply pass through; Merger (2026-11-29): executes once, leaves a record with status 'executed' (merger.js)
+ export const D = ctx => ctx.state.diplomacy
+ export const countryIds = ctx => Object.keys(ctx.state.countries)
+ export const treatiesOf = ctx => D(ctx).treaties.filter(t => t.status === 'active')
+diff --git a/src/modules/diplomacy/readouts.js b/src/modules/diplomacy/readouts.js
+index 259462b..ee4ddd3 100644
+--- a/src/modules/diplomacy/readouts.js
++++ b/src/modules/diplomacy/readouts.js
+@@ -35,6 +35,7 @@ export function axisGrants(ctx) {
+     for (const g of t.axes ?? []) {
+       if (t.kind === 'Dependency') push(t.subject, t.overlord, g)
+       else if (t.kind === 'Sanction') for (const i of t.imposers) push(t.target, i, g)
++      else if (t.kind === 'Demand') push(t.to, t.from, g)
+       else for (const x of t.parties ?? []) for (const y of t.parties) if (x !== y) push(x, y, g) } }
+   return out }
+ export const grantsOver = (ctx, grantor, axis) => axisGrants(ctx).filter(g => g.grantor === grantor && g.axis === axis)
+diff --git a/src/modules/diplomacy/relations.js b/src/modules/diplomacy/relations.js
+index 0a60dc3..9cb374f 100644
+--- a/src/modules/diplomacy/relations.js
++++ b/src/modules/diplomacy/relations.js
+@@ -22,7 +22,7 @@ export function tariffAsymmetry(ctx) {
+ 
+ // ---- a rejected demand that great powers stood behind marks the refuser with those supporters only
+ export function coalitionRejection(ctx, p) {
+-  if (p.kind !== 'Dependency' || p.overlord !== p.from) return
++  if (!(p.kind === 'Demand' || (p.kind === 'Dependency' && p.overlord === p.from))) return
+   const supporters = countries(ctx).filter(c => c === p.from || (c !== p.to && treatyTier(ctx, c, p.from)))
+   if (supporters.length < 2 || !greatPowerBacked(ctx, supporters)) return
+   for (const s of supporters) addReputation(ctx, s, p.to, -relKey(ctx, 'rep.coalitionReject'), 'coalition-demand') }
+diff --git a/src/modules/diplomacy/treaties.js b/src/modules/diplomacy/treaties.js
+index 1f2369b..f1c84b8 100644
+--- a/src/modules/diplomacy/treaties.js
++++ b/src/modules/diplomacy/treaties.js
+@@ -1,4 +1,5 @@
+ // diplomacy/treaties.js — proposals, ratification (Administration skeleton under the hood), installation, axis hooks, war chain, recognition.
++import { ownerTradeFactor } from './border.js'
+ import { goodwill, coalitionRejection } from './relations.js'
+ import { stance, approves } from '../../kernel/stance.js'
+ import { D, KINDS, ALLIANCE_TIERS, NON_AGGRESSION, treatiesOf, partiesOf, isCountry, countryIds, sum } from './common.js'
+@@ -11,12 +12,7 @@ export const militaryCap = (ctx, country) => Math.min(Infinity, ...grantsOver(ct
+ export const titularForced = (ctx, country) => grantsOver(ctx, country, 'CultureLanguageSovereignty').map(g => g.grantee)                 // grantees who force the titular Nation; Countries reads it
+ export const laborMigrationBanned = (ctx, a, b) => axisGrants(ctx).some(g => g.axis === 'LaborMigrationBan' && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a)))
+ /** Trade edge factor for a good between two zone hubs: ResourceExportBan (single good) and TradeAccess embargo vs a third party drive throughput_cap to 0. */
+-export function tradeFactor(ctx, za, zb, good) {
+-  const a = ctx.state.world.provinces[za]?.owner, b = ctx.state.world.provinces[zb]?.owner; if (!a || !b || a === b) return 1
+-  for (const g of axisGrants(ctx)) {
+-    if (g.axis === 'ResourceExportBan' && g.terms.good === good && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a))) return 0
+-    if (g.axis === 'TradeAccess' && g.terms.embargo && ((g.grantor === a && g.terms.embargo === b) || (g.grantor === b && g.terms.embargo === a))) return 0 }
+-  return 1 }
++export function tradeFactor(ctx, za, zb, good) { const P = ctx.state.world.provinces; return ownerTradeFactor(ctx, P[za]?.owner, P[zb]?.owner, good) }          // the owner-level rule (border.js)
+ /** Veto the grantee holds over named Rights/Duties domains of the grantor (DomainVeto axis; replaces Countries' government_form). Exercised by the grantee Government's stance. */
+ export function foreignVetoes(ctx, a, domain) {
+   const country = a.actor.country ?? ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[a.actor.key]?.region)
+@@ -34,6 +30,7 @@ export function treatyValue(ctx, party, p) {
+     case 'Confederation': return T('treaty.conf') + enemy - T('treaty.axisBurden') * n * T('treaty.confAxisShare')
+     case 'Cooperation': return T('treaty.coop') * Math.max(1, (p.cooperation ?? []).length)
+     case 'MilitaryAccess': return p.grantor === party ? enemy - (ctx.ruleset?.tuning?.['treaty.access.burden']?.value ?? 0.05) : (ctx.ruleset?.tuning?.['treaty.access.benefit']?.value ?? 0.2)
++    case 'Demand': return p.to === party ? -T('treaty.axisBurden') * Math.max(1, n) : T('treaty.axisGain') * Math.max(1, n)         // a Demand: the target grants the axes, the demander gains them
+     case 'Merger': return mergerTreatyValue(ctx, party, p)                                                           // the senior gains with the strategic benefits; the lesser loses its state, pressed by Leverage (merger.js)
+     default: return 0 } }
+ const treatyStanceFns = (ctx, p) => ({ selfInterest: party => treatyValue(ctx, party, p) + goodwill(ctx, party, p.from === party ? p.to : p.from), modifier: party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, p.from === party ? p.to : p.from) })
+@@ -49,10 +46,16 @@ export function ratify(ctx, p) {
+   const refusers = holders.filter(c => !approves(stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, 'ratifyTreaty')), ctx)); if (refusers.length) return { ok: false, reason: 'treaty Veto holders refused', holders: refusers }
+   return { ok: true } }
+ 
++/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction has nothing to stop yet: no action builds fortresses. */
++function dismantleForts(ctx, t) {
++  for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
++    const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
++    for (const [key, e] of Object.entries(ctx.state.world.edges)) if (e.fortress && key.split('|').some(p => mine.has(p))) e.fortress = false } }
+ export function installTreaty(ctx, spec) {
+   const t = { id: ctx.nextId('tr'), status: 'active', since: ctx.state.meta.turn, axes: [], ...structuredClone(spec) }
+   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
+   if (t.kind !== 'Sanction' && t.kind !== 'Dependency') t.parties ??= [spec.from, spec.to]
++  if (t.kind === 'Demand') dismantleForts(ctx, t)
+   D(ctx).treaties.push(t); if (t.kind === 'Alliance' && t.tier === 'Guarantee') joinGuaranteedWars(ctx, t)
+   ctx.bump(); return t }
+ 
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 9d2a1ab..c261901 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -10,7 +10,7 @@ const PROVINCE = o => ({ name: 'province', label: 'Target province', type: 'text
+ const MEORTHEM = [opt('me', 'me'), opt('them', 'counterpart')]
+ // The treaty body shared by `proposeTreaty` and the negotiation `putTerm`: kind, tier, overlord, senior, axes, terms, cooperation. `to` = the counterpart Country (the "them" of the me/them selects).
+ // `putTerm` adds the Cede kind and the peace fields (a Cede term, and the obligatory / optional class that only a Peace Conference reads).
+-const treatyFields = (o, peace = false) => [sel('kind', 'Kind', ['Alliance', 'Dependency', 'Confederation', 'Cooperation', 'Merger', ...(peace ? ['Cede'] : ['MilitaryAccess'])]), sel('grantor', 'Who grants access (Military Access)', MEORTHEM), sel('tier', 'Alliance tier', ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']), sel('overlord', 'Overlord (Dependency)', MEORTHEM), sel('senior', 'Senior (Merger)', MEORTHEM), AXES(o), TERMS, { name: 'cooperation', label: 'Cooperation fields (comma list)', type: 'text', default: 'Trade' },
++const treatyFields = (o, peace = false) => [sel('kind', 'Kind', ['Alliance', 'Dependency', 'Confederation', 'Cooperation', 'Merger', ...(peace ? ['Cede'] : ['MilitaryAccess', 'Demand'])]), sel('grantor', 'Who grants access (Military Access)', MEORTHEM), sel('tier', 'Alliance tier', ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']), sel('overlord', 'Overlord (Dependency)', MEORTHEM), sel('senior', 'Senior (Merger)', MEORTHEM), AXES(o), TERMS, { name: 'cooperation', label: 'Cooperation fields (comma list)', type: 'text', default: 'Trade' },
+   ...(peace ? [{ name: 'province', label: 'Province (Cede)', type: 'text', default: o.selectedProvince ?? '' }, sel('recipient', 'Receives the province (Cede)', MEORTHEM), sel('class', 'Class (Peace Conference)', ['obligatory', 'optional'])] : [])]
+ const treatyBody = (v, o, to) => { const a = axesFrom(v.axes, v.terms); if (a.error) return a; const p = { kind: v.kind, axes: v.kind === 'Merger' ? [] : a.axes }
+   if (v.kind === 'Alliance') { p.tier = v.tier; if (v.tier === 'Guarantee') p.guarantor = o.me }; if (v.kind === 'MilitaryAccess') p.grantor = v.grantor === 'me' ? o.me : to
+diff --git a/tests/diplomacy_demands.test.js b/tests/diplomacy_demands.test.js
+new file mode 100644
+index 0000000..bd37850
+--- /dev/null
++++ b/tests/diplomacy_demands.test.js
+@@ -0,0 +1,28 @@
++// Embargo controls, Demand treaties and the coalition CB (diplomacy/border.js, treaties.js). WRITTEN 2026-12-14, not run. Fake ctx.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { ownerTradeFactor, borderOpenness } from '../src/modules/diplomacy/border.js'
++import { installTreaty, tradeFactor } from '../src/modules/diplomacy/treaties.js'
++import { axisGrants } from '../src/modules/diplomacy/readouts.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const fake = (treaties = []) => ({ ruleset: { goods: { Grain: {}, Iron: {}, Wine: {}, Salt: {} } }, T: () => 0, nextId: p => `${p}1`, bump() {},
++  state: { meta: { turn: 1 }, countries: { a: {}, b: {} }, economy: {}, admin: {}, war: { wars: [] }, world: { provinces: { pa: { owner: 'a' }, pb1: { owner: 'b' }, pb2: { owner: 'b' } }, edges: {}, regionSnapshot: { assignment: { pa: 'ra', pb1: 'rb1', pb2: 'rb2' } } },
++    diplomacy: { treaties: treaties.map((t, i) => ({ id: `t${i}`, status: 'active', ...t })), cbs: [] } } })
++const embargo = terms => ({ kind: 'Sanction', imposers: ['a'], target: 'b', axes: [{ axis: 'TradeAccess', terms: { embargo: 'b', ...terms } }] })
++
++test('embargo: strength, chosen goods and chosen Regions scale the factor', () => {
++  close(ownerTradeFactor(fake([embargo({})]), 'a', 'b', 'Grain'), 0, 'default = total')
++  const c = fake([embargo({ strength: 0.5, goods: ['Grain'] })]); close(ownerTradeFactor(c, 'a', 'b', 'Grain'), 0.5); close(ownerTradeFactor(c, 'a', 'b', 'Iron'), 1)
++  close(ownerTradeFactor(fake([embargo({ regions: ['rb1'] })]), 'a', 'b', 'Grain'), 0.5, 'one of the two provinces of b')
++  close(borderOpenness(fake([embargo({ goods: ['Grain'] })]), 'a', 'b'), 0.75, 'one good of four')
++})
++
++test('trade factor by zone hubs follows the owner rule', () => { close(tradeFactor(fake([embargo({ strength: 0.25 })]), 'pa', 'pb1', 'Grain'), 0.75) })
++
++test('a Demand is a grant by its target; a fortification demand dismantles fortresses', () => {
++  const c = fake(); c.state.world.edges['pb1|pb2'] = { fortress: true }; c.state.world.edges['pa|pb1'] = { fortress: true }
++  const t = installTreaty(c, { kind: 'Demand', from: 'a', to: 'b', axes: [{ axis: 'Fortification', terms: { mode: 'dismantle', regions: ['rb1'] } }] })
++  assert.deepEqual(axisGrants(c).map(g => [g.grantor, g.grantee, g.axis]), [['b', 'a', 'Fortification']]); assert.equal(t.parties.length, 2)
++  assert.equal(c.state.world.edges['pb1|pb2'].fortress, false); assert.equal(c.state.world.edges['pa|pb1'].fortress, false, 'touches a province of rb1')
++  const d = fake(); d.state.world.edges['pa|pb2'] = { fortress: true }; installTreaty(d, { kind: 'Demand', from: 'a', to: 'b', axes: [{ axis: 'Fortification', terms: { mode: 'dismantle', regions: ['rb1'] } }] }); assert.equal(d.state.world.edges['pa|pb2'].fortress, true)
++})

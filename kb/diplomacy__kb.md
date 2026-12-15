@@ -369,6 +369,11 @@ deniability cost.
 - **Kin-state appeal**: an aggrieved cell (fairness or identity above 0.3) whose Nation is titular in another Country, but not in its own, can give that Country a Sovereignty CB against its own. Facilitation Grants with it are not built.
 - **Coalition demand**: when a Dependency demand backed by the great powers is refused, the demander and its allies (only they) think less of the refuser.
 
+**More alpha forms (2026-12-14, Claude's reading where the kb was silent; placeholders)**
+- **Coalition action (Existential tier)**: a Sanction imposed by two or more Countries with the great powers behind it gives each imposer an Existential CB against the target. Not decided by the designer: say if only a joint war should count.
+- **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
+- **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
+
 ## Cross-references
 - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
 - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).

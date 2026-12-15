@@ -1,4 +1,5 @@
 // diplomacy/treaties.js — proposals, ratification (Administration skeleton under the hood), installation, axis hooks, war chain, recognition.
+import { ownerTradeFactor } from './border.js'
 import { goodwill, coalitionRejection } from './relations.js'
 import { stance, approves } from '../../kernel/stance.js'
 import { D, KINDS, ALLIANCE_TIERS, NON_AGGRESSION, treatiesOf, partiesOf, isCountry, countryIds, sum } from './common.js'
@@ -11,12 +12,7 @@ export const militaryCap = (ctx, country) => Math.min(Infinity, ...grantsOver(ct
 export const titularForced = (ctx, country) => grantsOver(ctx, country, 'CultureLanguageSovereignty').map(g => g.grantee)                 // grantees who force the titular Nation; Countries reads it
 export const laborMigrationBanned = (ctx, a, b) => axisGrants(ctx).some(g => g.axis === 'LaborMigrationBan' && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a)))
 /** Trade edge factor for a good between two zone hubs: ResourceExportBan (single good) and TradeAccess embargo vs a third party drive throughput_cap to 0. */
-export function tradeFactor(ctx, za, zb, good) {
-  const a = ctx.state.world.provinces[za]?.owner, b = ctx.state.world.provinces[zb]?.owner; if (!a || !b || a === b) return 1
-  for (const g of axisGrants(ctx)) {
-    if (g.axis === 'ResourceExportBan' && g.terms.good === good && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a))) return 0
-    if (g.axis === 'TradeAccess' && g.terms.embargo && ((g.grantor === a && g.terms.embargo === b) || (g.grantor === b && g.terms.embargo === a))) return 0 }
-  return 1 }
+export function tradeFactor(ctx, za, zb, good) { const P = ctx.state.world.provinces; return ownerTradeFactor(ctx, P[za]?.owner, P[zb]?.owner, good) }          // the owner-level rule (border.js)
 /** Veto the grantee holds over named Rights/Duties domains of the grantor (DomainVeto axis; replaces Countries' government_form). Exercised by the grantee Government's stance. */
 export function foreignVetoes(ctx, a, domain) {
   const country = a.actor.country ?? ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[a.actor.key]?.region)
@@ -34,6 +30,7 @@ export function treatyValue(ctx, party, p) {
     case 'Confederation': return T('treaty.conf') + enemy - T('treaty.axisBurden') * n * T('treaty.confAxisShare')
     case 'Cooperation': return T('treaty.coop') * Math.max(1, (p.cooperation ?? []).length)
     case 'MilitaryAccess': return p.grantor === party ? enemy - (ctx.ruleset?.tuning?.['treaty.access.burden']?.value ?? 0.05) : (ctx.ruleset?.tuning?.['treaty.access.benefit']?.value ?? 0.2)
+    case 'Demand': return p.to === party ? -T('treaty.axisBurden') * Math.max(1, n) : T('treaty.axisGain') * Math.max(1, n)         // a Demand: the target grants the axes, the demander gains them
     case 'Merger': return mergerTreatyValue(ctx, party, p)                                                           // the senior gains with the strategic benefits; the lesser loses its state, pressed by Leverage (merger.js)
     default: return 0 } }
 const treatyStanceFns = (ctx, p) => ({ selfInterest: party => treatyValue(ctx, party, p) + goodwill(ctx, party, p.from === party ? p.to : p.from), modifier: party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, p.from === party ? p.to : p.from) })
@@ -49,10 +46,16 @@ export function ratify(ctx, p) {
   const refusers = holders.filter(c => !approves(stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, 'ratifyTreaty')), ctx)); if (refusers.length) return { ok: false, reason: 'treaty Veto holders refused', holders: refusers }
   return { ok: true } }
 
+/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction has nothing to stop yet: no action builds fortresses. */
+function dismantleForts(ctx, t) {
+  for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
+    const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
+    for (const [key, e] of Object.entries(ctx.state.world.edges)) if (e.fortress && key.split('|').some(p => mine.has(p))) e.fortress = false } }
 export function installTreaty(ctx, spec) {
   const t = { id: ctx.nextId('tr'), status: 'active', since: ctx.state.meta.turn, axes: [], ...structuredClone(spec) }
   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
   if (t.kind !== 'Sanction' && t.kind !== 'Dependency') t.parties ??= [spec.from, spec.to]
+  if (t.kind === 'Demand') dismantleForts(ctx, t)
   D(ctx).treaties.push(t); if (t.kind === 'Alliance' && t.tier === 'Guarantee') joinGuaranteedWars(ctx, t)
   ctx.bump(); return t }
 

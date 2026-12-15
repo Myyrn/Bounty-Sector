@@ -16,7 +16,7 @@ export function registerDiplomacyActions(reg) {
   registerNegotiationActions(reg)
   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
-      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation, Merger or MilitaryAccess (a Sanction is imposed)'] }
+      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation, Merger, MilitaryAccess or Demand (a Sanction is imposed)'] }
       if (!party(ctx, p.to) || p.to === from) return { ok: false, reasons: ['unknown or self counterpart'] }
       if (!isCountry(ctx, p.to) && !(p.kind === 'Alliance' && p.tier === 'Guarantee' && p.guarantor === from)) return { ok: false, reasons: ['a rebel bloc can only be offered a Guarantee'] }
       if (p.kind === 'Alliance' && !ALLIANCE_TIERS.includes(p.tier)) return { ok: false, reasons: ['unknown alliance tier'] }
@@ -41,6 +41,7 @@ export function registerDiplomacyActions(reg) {
       let t; if (existing) { if (!existing.imposers.includes(a.actor.country)) existing.imposers.push(a.actor.country); t = existing }
       else { t = { id: ctx.nextId('tr'), kind: 'Sanction', status: 'active', since: ctx.state.meta.turn, imposers: [a.actor.country], target: p.target, axes: p.axes, stripsCB: !!p.stripsCB }; D(ctx).treaties.push(t) }
       t.backed = greatPowerBacked(ctx, t.imposers)
+      if (t.backed && t.imposers.length >= 2) for (const i of t.imposers) grantCB(ctx, i, p.target, 'Existential', 'coalition-action', 1)     // a Sanction several Countries impose with the great powers behind it
       if (!t.backed) grantCB(ctx, p.target, a.actor.country, 'Grievance', 'ad-hoc-sanction', ctx.T('cb.mag.sanction'))
       addReputation(ctx, p.target, a.actor.country, -ctx.T('rep.sanction'), 'sanction'); ctx.bump() } })
   reg.register({ id: 'denounceTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },

@@ -22,7 +22,7 @@ export function tariffAsymmetry(ctx) {
 
 // ---- a rejected demand that great powers stood behind marks the refuser with those supporters only
 export function coalitionRejection(ctx, p) {
-  if (p.kind !== 'Dependency' || p.overlord !== p.from) return
+  if (!(p.kind === 'Demand' || (p.kind === 'Dependency' && p.overlord === p.from))) return
   const supporters = countries(ctx).filter(c => c === p.from || (c !== p.to && treatyTier(ctx, c, p.from)))
   if (supporters.length < 2 || !greatPowerBacked(ctx, supporters)) return
   for (const s of supporters) addReputation(ctx, s, p.to, -relKey(ctx, 'rep.coalitionReject'), 'coalition-demand') }

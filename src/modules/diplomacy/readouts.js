@@ -35,6 +35,7 @@ export function axisGrants(ctx) {
     for (const g of t.axes ?? []) {
       if (t.kind === 'Dependency') push(t.subject, t.overlord, g)
       else if (t.kind === 'Sanction') for (const i of t.imposers) push(t.target, i, g)
+      else if (t.kind === 'Demand') push(t.to, t.from, g)
       else for (const x of t.parties ?? []) for (const y of t.parties) if (x !== y) push(x, y, g) } }
   return out }
 export const grantsOver = (ctx, grantor, axis) => axisGrants(ctx).filter(g => g.grantor === grantor && g.axis === axis)

@@ -299,6 +299,8 @@ Code: per-rule notes
 
 - **2026-12-14** (`diplomacy/relations.js`, `tests/diplomacy_relations.test.js`): goodwill `diplomacy.goodwill['holder>about']`; step 7 runs `decayGoodwill`, `tariffAsymmetry` (CB `tariff-asymmetry` rewritten each turn); cell action `kinStateAppeal` (CB `kin-appeal`).
 
+- **2026-12-14** (`tests/diplomacy_demands.test.js`): `ownerTradeFactor` multiplies grants and reads `terms.strength / goods / regions`; `treaties.tradeFactor` now calls it; treaty kind `Demand` (`from` demands, `to` grants: `axisGrants`, `treatyValue`, `dismantleForts` in `installTreaty`); `imposeSanction` grants the `coalition-action` Existential CB when backed with two or more imposers.
+
 ## Status
 - **Implemented and tested** (`tests/diplomacy.test.js`, `tests/espionage.test.js`): Reputational Leverage and alliance bonus readout, CB classes and decay, ad hoc vs backed Sanctions and `stripsCB`, per-observer overreach, ratification with Veto holders and ForeignPolicy, treaty proposals (AI at once, player answers, identical pending rejected), war chain, denounce, axis hooks (MilitaryCap, TradeAccess/ResourceExportBan, DomainVeto, ForeignPolicy), recognition route with Guarantee and Formation, Facilitation Grant, Espionage thresholds, overt/covert propaganda, covert influence, detection tiers, false flag, counter-intelligence, Observation dial, determinism.
 - **Implemented 2026-11-15, suite reported green by the designer 2026-11-16**: `borderOpenness` and `ownerTradeFactor` (`tests/economics_zones.test.js`: values for none/embargo/partial bans, symmetry, registered as a derive, agreement with `tradeFactor` for every good in both directions).

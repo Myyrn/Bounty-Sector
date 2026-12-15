@@ -6,4 +6,5 @@ import { diplomacyOrders } from './diplomacyAgent.js'
 import { aiWarOrders } from './aiWar.js'
 import { aiPeaceOrders } from './aiPeace.js'
 import { aiAnswerOrders } from './aiAnswer.js'
-export const aiOrders = ctx => [...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+import { aiGovernOrders } from './aiGovern.js'
+export const aiOrders = ctx => [...aiGovernOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx)] : []), ...aiAnswerOrders(ctx)]

@@ -33,7 +33,7 @@ export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx
  *  Returns {pool: men} for the pools that deploy. */
 export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']
 export function generation(ctx, key) {
-  const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary
+  const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary * (1 - (c.defiance?.duty ?? 0))
   const lab = Object.fromEntries(pools.map(p => [p, Math.max(0, c.labour[p] ?? 0)])), free = Object.fromEntries(pools.map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
   const output = sum(Object.values(lab)), total = Math.floor(sum(Object.values(free)) * duty * inv), out = {}; if (!(output > 0) || !(total > 0)) return out
   const minShare = TK(ctx, 'war.contingent.minShare')

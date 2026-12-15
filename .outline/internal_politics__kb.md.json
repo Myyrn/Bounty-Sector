@@ -1,5 +1,5 @@
 {"file":"kb/internal_politics__kb.md","headings":[
-  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":735},
+  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":739},
   {"l":2,"t":"Data Structures","s":37,"e":611},
   {"l":3,"t":"Actor (base unit)","s":39,"e":68},
   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":69,"e":89},
@@ -30,7 +30,7 @@
   {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":491,"e":513},
   {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":514,"e":544},
   {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":545,"e":611},
-  {"l":2,"t":"Rules","s":612,"e":660},
-  {"l":2,"t":"Cross-references","s":661,"e":675},
-  {"l":2,"t":"Status","s":676,"e":735}
+  {"l":2,"t":"Rules","s":612,"e":664},
+  {"l":2,"t":"Cross-references","s":665,"e":679},
+  {"l":2,"t":"Status","s":680,"e":739}
 ]}

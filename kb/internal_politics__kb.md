@@ -658,6 +658,10 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
 - **Incentive** (also the Restructuring route): Ledger spent among those cells moves their Profile by amount / population, at most 0.1 per order, without Grievance.
 - **Awareness**: Printed Goods consumption adds up to 0.1, read from the luxury tier's satisfaction.
 
+**Further alpha forms (2026-12-14, numbers delegated; placeholders)**
+- **Strike / Duty-withholding**: a defiance commitment for a cell that owes a Levy or Requisition; the withheld share is not delivered and half of it idles the cell's labour.
+- **Standing Persuasion**: a Government dial spending a fixed Ledger amount each turn for a small, decaying rise in Opinion, on one Estate or everyone.
+
 ## Cross-references
 - **World Map** — Region (administrative Region, stored partition, 2026-11-09) is the geographic-clustering source for Actor-cell resolution; fracture/merger/reorganization triggers proportional stock-split and sum (Rule above); Nations' population data is the divisor. `urbanization_rate` is an awareness input (2026-11-01).
 - **Economics** — Skilled Labor pool/Duty vocabulary; Estate Labor Profile reads it as ground truth; land ownership is a per-cell Land Right (Economics, 2026-11-01); Local Jurisdiction enables estate-tariffs. Supplies the contribution valuation (Fairness), pre-cascade Requisition resolution, and the Culture/Print/Teaching pools propaganda draws on. Ledger inflows read Economics' Taxation, State tariffs and minting (2026-11-02).

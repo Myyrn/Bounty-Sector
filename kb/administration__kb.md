@@ -251,6 +251,11 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
 
 **Border policy — alpha form (2026-12-14)**: a Government dial in [0, 1] (`market` Veto) multiplying the openness of every border of the Country: trade pull and lending between zones across it.
 
+**Further alpha forms (2026-12-14)**
+- **Defectors and rebels**: when an unmet pool's labour defects, the share belonging to a rebel cell joins the rebel army; the rest goes home.
+- **AI Governments** (opt-in with AI politics): talk a debating faction round once, extend a debate whose vote is about to run out of time, declare Emergency Powers during a revolt and lift them after it.
+- **Pool split**: superseded by Control Allocation and the planning posture; no separate action.
+
 ## Cross-references
 - **Internal Politics** — owns all Actor-cell/Grievance/compliance/Prestige state; this module only produces (via Economics) and targets (via Control Allocation) the Control/Coordination/Observation that feeds `involuntary_compliance`. Defines Government upkeep, Requisition Duty and acting issue-scoped Factions (2026-11-01); this module executes (Control Allocation of Requisition scope; slate = Government attention). Question handling (`ignored | consulted | debated`), petition and Persuasion, the Council/Petition/Veto Rights and `queue_priority` are defined there; the Assembly Queue section above reads them (2026-11-10). **Escalation momentum** (the rise that an addressed Question does not get, the minor grievance modifier an expired debate leaves, the faction scope, 2026-11-19/22) is written in `internal_politics__kb.md` (Faction escalation state, Grouping / Faction computation, Question handling, Rules 38-40). The size measure of a Right as a concession is `entitlement_loss_size` (Entitlement loss, 2026-11-24).
 - **Economics** — Administrative Capability Envelope production (`combined_envelope`) is defined there; this module consumes its output, per Country and, for the assemblies, per Region.

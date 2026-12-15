@@ -3,7 +3,7 @@
 import { parseCellKey } from '../../kernel/ids.js'
 import { addOpinionMod } from './cellstate.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
-export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1 }
+export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1, 'persuade.standingPop': 10 }
 export const reformKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? REFORM_DEFAULTS[k]
 const cells = ctx => ctx.state.polity.cells
 const countryCells = (ctx, country) => Object.keys(cells(ctx)).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
@@ -17,6 +17,14 @@ export function shiftProfile(profile, pool, shift) {
   for (const p of Object.keys(profile)) profile[p] = p === pool ? next * total : profile[p] * scale
   if (!(pool in profile)) profile[pool] = next * total
   return next - have }
+
+/** Step 5: standing Persuasion spends its amount from the Ledger every turn for a small, decaying rise in Opinion on the chosen Estate's cells (all cells when none is named). */
+export function standingPersuasion(ctx) {
+  for (const [country, g] of Object.entries(ctx.state.admin?.governments ?? {})) { const s = g.standingPersuasion; if (!s) continue
+    const ks = countryCells(ctx, country).filter(k => !s.estate || parseCellKey(k).estate === s.estate), pop = sum(ks.map(k => cells(ctx)[k].population)), paid = Math.min(s.amount, Math.max(0, g.ledger ?? 0))
+    if (!(paid > 0 && pop > 0)) continue
+    g.ledger -= paid
+    const value = Math.min(0.1, paid * reformKey(ctx, 'persuade.standingPop') / pop); for (const k of ks) opinion(ctx, cells(ctx)[k], 'standing', value) } }
 
 export function registerReformActions(reg) {
   const govOf = (ctx, a) => (a.actor?.kind === 'government' ? ctx.state.admin.governments[a.actor.country] ?? null : null), no = r => ({ ok: false, reasons: [r] })
@@ -52,6 +60,9 @@ export function registerReformActions(reg) {
     g.ledger -= a.params.amount
     const shift = Math.min(reformKey(ctx, 'reform.maxShift'), a.params.amount / (pop * reformKey(ctx, 'reform.costPerHead')))
     for (const k of ks) { const c = cells(ctx)[k]; shiftProfile(c.laborProfile ??= {}, a.params.pool, shift); c.wealth += a.params.amount * c.population / pop } })   // the money is spent among them
+
+  add('setStandingPersuasion', 'dial', null, (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : a.params?.amount >= 0 ? { ok: true } : no('the amount must be 0 or more')),
+  (ctx, a) => { const g = govOf(ctx, a); if (a.params.amount > 0) g.standingPersuasion = { amount: a.params.amount, ...(a.params.estate ? { estate: a.params.estate } : {}) }; else delete g.standingPersuasion })
 
   add('setBorderPolicy', 'dial', 'market', (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : a.params?.openness >= 0 && a.params.openness <= 1 ? { ok: true } : no('openness must be in [0, 1]')),
   (ctx, a) => { govOf(ctx, a).borderPolicy = a.params.openness })

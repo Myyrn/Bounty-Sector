@@ -1,0 +1,377 @@
+diff --git a/.outline/administration__kb.md.json b/.outline/administration__kb.md.json
+index 1571edf..fa43d98 100644
+--- a/.outline/administration__kb.md.json
++++ b/.outline/administration__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/administration__kb.md","headings":[
+-  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":299},
++  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":304},
+   {"l":2,"t":"Data Structures","s":50,"e":231},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":52,"e":97},
+   {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":98,"e":106},
+@@ -8,7 +8,7 @@
+   {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":187,"e":202},
+   {"l":3,"t":"Emergency Powers (settled 2026-11-02)","s":203,"e":212},
+   {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":213,"e":231},
+-  {"l":2,"t":"Rules","s":232,"e":253},
+-  {"l":2,"t":"Cross-references","s":254,"e":263},
+-  {"l":2,"t":"Status","s":264,"e":299}
++  {"l":2,"t":"Rules","s":232,"e":258},
++  {"l":2,"t":"Cross-references","s":259,"e":268},
++  {"l":2,"t":"Status","s":269,"e":304}
+ ]}
+diff --git a/.outline/administration__spec.md.json b/.outline/administration__spec.md.json
+index 33b65e8..46c108e 100644
+--- a/.outline/administration__spec.md.json
++++ b/.outline/administration__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/administration__spec.md","headings":[
+-  {"l":1,"t":"Administration — Specification","s":1,"e":270},
++  {"l":1,"t":"Administration — Specification","s":1,"e":272},
+   {"l":2,"t":"Data Structures","s":5,"e":223},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":26,"e":38},
+   {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":39,"e":60},
+@@ -8,6 +8,6 @@
+   {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":173,"e":182},
+   {"l":3,"t":"Emergency Powers (settled 2026-11-02; in code 2026-11-28, tests written, not yet run)","s":183,"e":203},
+   {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":204,"e":223},
+-  {"l":2,"t":"Rules","s":224,"e":248},
+-  {"l":2,"t":"Status","s":249,"e":270}
++  {"l":2,"t":"Rules","s":224,"e":250},
++  {"l":2,"t":"Status","s":251,"e":272}
+ ]}
+diff --git a/.outline/internal_politics__kb.md.json b/.outline/internal_politics__kb.md.json
+index 074edf7..5216b19 100644
+--- a/.outline/internal_politics__kb.md.json
++++ b/.outline/internal_politics__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/internal_politics__kb.md","headings":[
+-  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":735},
++  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":739},
+   {"l":2,"t":"Data Structures","s":37,"e":611},
+   {"l":3,"t":"Actor (base unit)","s":39,"e":68},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":69,"e":89},
+@@ -30,7 +30,7 @@
+   {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":491,"e":513},
+   {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":514,"e":544},
+   {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":545,"e":611},
+-  {"l":2,"t":"Rules","s":612,"e":660},
+-  {"l":2,"t":"Cross-references","s":661,"e":675},
+-  {"l":2,"t":"Status","s":676,"e":735}
++  {"l":2,"t":"Rules","s":612,"e":664},
++  {"l":2,"t":"Cross-references","s":665,"e":679},
++  {"l":2,"t":"Status","s":680,"e":739}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 84ff207..39fe98d 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -154,3 +154,10 @@
+ - polity: grants, debt forgiveness, structural reform, funded incentive; Printed Goods raise awareness. administration: border policy dial. UI forms.
+ - tuning (**run `npm run build:data`**): `gift.opinion`, `forgive.opinion`, `reform.*`, `aware.print`.
+ - Tests: `tests/politics_reforms.test.js` (2, added to `npm test`). **Not run.**
++
++## 2026-12-14 (Internal Politics and Administration, slice 19)
++- designer: continue.
++- polity: strikes, standing Persuasion. economics: rebel defectors join the bloc army. ai: Governments use Persuasion, debate extension and Emergency Powers (opt-in).
++- pool split: not built, superseded by Control Allocation.
++- tuning (**run `npm run build:data`**): `persuade.standingPop`, `ai.persuade.*`, `ai.emergency.magnitude`.
++- Tests: `tests/politics_more.test.js` (4, added to `npm test`). **Not run.**
+diff --git a/kb/administration__kb.md b/kb/administration__kb.md
+index 708a315..fbc8119 100644
+--- a/kb/administration__kb.md
++++ b/kb/administration__kb.md
+@@ -251,6 +251,11 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
+ 
+ **Border policy — alpha form (2026-12-14)**: a Government dial in [0, 1] (`market` Veto) multiplying the openness of every border of the Country: trade pull and lending between zones across it.
+ 
++**Further alpha forms (2026-12-14)**
++- **Defectors and rebels**: when an unmet pool's labour defects, the share belonging to a rebel cell joins the rebel army; the rest goes home.
++- **AI Governments** (opt-in with AI politics): talk a debating faction round once, extend a debate whose vote is about to run out of time, declare Emergency Powers during a revolt and lift them after it.
++- **Pool split**: superseded by Control Allocation and the planning posture; no separate action.
++
+ ## Cross-references
+ - **Internal Politics** — owns all Actor-cell/Grievance/compliance/Prestige state; this module only produces (via Economics) and targets (via Control Allocation) the Control/Coordination/Observation that feeds `involuntary_compliance`. Defines Government upkeep, Requisition Duty and acting issue-scoped Factions (2026-11-01); this module executes (Control Allocation of Requisition scope; slate = Government attention). Question handling (`ignored | consulted | debated`), petition and Persuasion, the Council/Petition/Veto Rights and `queue_priority` are defined there; the Assembly Queue section above reads them (2026-11-10). **Escalation momentum** (the rise that an addressed Question does not get, the minor grievance modifier an expired debate leaves, the faction scope, 2026-11-19/22) is written in `internal_politics__kb.md` (Faction escalation state, Grouping / Faction computation, Question handling, Rules 38-40). The size measure of a Right as a concession is `entitlement_loss_size` (Entitlement loss, 2026-11-24).
+ - **Economics** — Administrative Capability Envelope production (`combined_envelope`) is defined there; this module consumes its output, per Country and, for the assemblies, per Region.
+diff --git a/kb/internal_politics__kb.md b/kb/internal_politics__kb.md
+index 394ae5d..db3eb30 100644
+--- a/kb/internal_politics__kb.md
++++ b/kb/internal_politics__kb.md
+@@ -658,6 +658,10 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
+ - **Incentive** (also the Restructuring route): Ledger spent among those cells moves their Profile by amount / population, at most 0.1 per order, without Grievance.
+ - **Awareness**: Printed Goods consumption adds up to 0.1, read from the luxury tier's satisfaction.
+ 
++**Further alpha forms (2026-12-14, numbers delegated; placeholders)**
++- **Strike / Duty-withholding**: a defiance commitment for a cell that owes a Levy or Requisition; the withheld share is not delivered and half of it idles the cell's labour.
++- **Standing Persuasion**: a Government dial spending a fixed Ledger amount each turn for a small, decaying rise in Opinion, on one Estate or everyone.
++
+ ## Cross-references
+ - **World Map** — Region (administrative Region, stored partition, 2026-11-09) is the geographic-clustering source for Actor-cell resolution; fracture/merger/reorganization triggers proportional stock-split and sum (Rule above); Nations' population data is the divisor. `urbanization_rate` is an awareness input (2026-11-01).
+ - **Economics** — Skilled Labor pool/Duty vocabulary; Estate Labor Profile reads it as ground truth; land ownership is a per-cell Land Right (Economics, 2026-11-01); Local Jurisdiction enables estate-tariffs. Supplies the contribution valuation (Fairness), pre-cascade Requisition resolution, and the Culture/Print/Teaching pools propaganda draws on. Ledger inflows read Economics' Taxation, State tariffs and minting (2026-11-02).
+diff --git a/package.json b/package.json
+index c7d6e0f..ac35e84 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index bd793f1..a4cac16 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -325,6 +325,10 @@
+ "reform.costPerHead": {"value": 1, "status": "placeholder"},
+ "reform.maxShift": {"value": 0.1, "status": "placeholder"},
+ "aware.print": {"value": 0.1, "status": "placeholder"},
++"persuade.standingPop": {"value": 10, "status": "placeholder"},
++"ai.persuade.amount": {"value": 0.05, "status": "placeholder"},
++"ai.persuade.reserve": {"value": 4, "status": "placeholder"},
++"ai.emergency.magnitude": {"value": 0.5, "status": "placeholder"},
+ "planning.waste": {"value": 0.02, "status": "placeholder"},
+ "credit.spread": {"value": 0.01, "status": "placeholder"},
+ "credit.spreadInfra": {"value": 4, "status": "placeholder"},
+diff --git a/spec/administration__spec.md b/spec/administration__spec.md
+index cd4ea0b..a068e66 100644
+--- a/spec/administration__spec.md
++++ b/spec/administration__spec.md
+@@ -246,6 +246,8 @@ Code: per-rule notes
+ 
+ - **2026-12-14** (`polity/reforms.js`, `tests/politics_reforms.test.js`): `grantWealth {cell|region, amount}`, `forgiveDebts {cell|region}`, `structuralReform {nation, estate?, pool, shift}`, `fundIncentive {nation, estate?, pool, amount}`, `setBorderPolicy {openness}` (`gov.borderPolicy`, read by `diplomacy/border.js`). Planning posture is in `economics/planning.js`.
+ 
++- **2026-12-14** (`tests/politics_more.test.js`): `dutyWithholding` (`polity/actions.js`; `c.defiance.duty` read by `poolLabour`, requisition and Mobilization), `setStandingPersuasion {amount, estate?}` (`polity/reforms.js` `standingPersuasion`, step 5), defectors of rebel cells join the bloc army (`economics/defection.js`), `ai/aiGovern.js` (`ruleset.aiPolity`).
++
+ ## Status
+ - **In code**: Control derives, Observation dial and `observationAt`/`detectionStrength`, `setControlAllocation`, `setObservationAllocation`, `placeRequisition`; **since 2026-11-17 step 6**: `coordinationSupply`, `questionPriority`, `step6` writing `gov.attention` and `gov.standing`, tuning key `queue.petitionMult`. `tests/espionage.test.js` covers the Observation dial and additive detection; `tests/administration.test.js` (2026-11-17, **green since 2026-11-18**) covers the slate: tier order, thresholds, routine overhead and shortfall, propaganda draw, priority within a tier, the one-turn lag through a real turn. No test asserts `controlGrant` directly (it is exercised through polity compliance and `tests/internal_conflict.test.js`).
+ - **Written 2026-11-19, green in the run of 2026-11-20** (`tests/slate_colonize.test.js`): the slate readout `derive.administration.slate`, `isListed`/`addressed`, the debate record `polity.debate` and the escalation freeze in `polity/step.js` `updateMomentum`; the slate has its first consumer (kb order 1 and 2).
+@@ -254,7 +256,7 @@ Code: per-rule notes
+ - **Written 2026-11-28/29, tests written and not yet run** (`tests/emergency.test.js` 5 tests, `tests/emergency_ui.test.js` 2 tests, both in `npm test`): Emergency Powers (`emergency.js`; supplies in `module.js`; `applyEmergencyCosts` in step 6 before the slate), the forms `declareEmergencyPowers` / `liftEmergencyPowers`, the Apparatus card and the `emergency` field of the `slate` query. **Risks to look at first**: `renew: true` on the commitment (the engine's commitment renewal/lapse path was not re-read: if renewal drops it after one turn, `tests/emergency_ui.test.js` fails on the `active` assertion after `endTurn`); `ctx.derive.polity.crisisSeverity` returning a number (the card prints `—` otherwise).
+ - **Written and green 2026-12-09** (`tests/ai_answer.test.js`, 3 tests; **(spec decision)**, awaiting OK): the slate's consumer 6, `ai/aiAnswer.js` (wired in `ai/index.js`), opt-in by `ruleset.aiPolity.enabled === true`. For each open debate of a non-player Country with no proposal, one ordinary `proposeAnswer` order: for a material need a `setTaxLaw` cutting both current rates by `ai.answer.cut` (0.25), scoped to the cell that raised the Question; other needs, and cases with nothing to cut, get no answer. Vote, gate and adoption are `decision.js`, unchanged.
+ - **Written 2026-12-12, no test**: leaderless defection of a deeply unmet pool (`economics/defection.js`), proportional above `defect.threshold`; awaiting OK.
+-- **Not in code**: standing Persuasion, defection to the rebels, audits, pool split action, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
++- **Not in code**: standing Persuasion, defection to the rebels, audits, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
+ - **(code-led)**: `controlSupply` override and martial-law subtraction; `coordinationSupply` override (same role; a Region assembly gets it split by population); Observation default spread by population with `obs.defaultSpread`; `setObservationAllocation` registered as an event; routine Questions have no slate threshold (kb), `slate.routine` unused; the debate lives in `polity.debate` (no stored Question object); **Emergency Powers is a commitment, not a `gov.emergency` field, and goes through the generic `entitlementLoss` and acceptance function (no `acceptanceOfEmergency` export)**.
+ - **(spec decision)**: group targets allocation-local; audit as an `observationCache` refresh; the slate details above (overhead first, then propaganda draw, cut routine by lowest priority, `gov.standing`, `questionPriority` = gap × Weight × Petition multiplier); tuning keys (placeholders; values in `tuning.defaults.json`, the three `emergency.*` keys included since 2026-11-30). **2026-11-19/22**: the status vocabulary of the readout (`slate | standing | debate | waiting | unaddressed`) and the handling vocabulary; the expiry modifier as a Fairness-type modifier; the extension as a share multiplying both supplies rather than a claim; routine Questions not queued and with the Region length; the petition refusal clock, the expiry multiplier, the comparable concession and `persuade` (cost formula, Opinion modifier) — **the Country's assembly and the whole Petition/Persuasion shape were confirmed 2026-11-24; the decision object and the concession shape of a Right were confirmed 2026-11-25**. **2026-11-25, awaiting OK (the kb lists them)**: the check before the queue, the adopted act gated again at execution, a proposal that stays when invalid or gated, routine Questions never voted, the `onAct` hook as the home of the Right-as-concession, `NOT_ANSWERS`. **2026-11-28, awaiting OK**: the Emergency Powers forms listed in that section (relative magnitude, `coordK`, `obsK`, one declaration per Country, cost on every cell, ungated).
+ - **Open (kb)**: existential Questions bypassing the cap; `g(Coordination)` shape; Weight × right-strength split; degradation curve beyond proportional; numbers pass (sizes of `s0`, the expiry modifier, `assembly.k`, the petition, persuasion and concession keys, and the three Emergency Powers keys among them); standing Persuasion.
+diff --git a/src/modules/ai/aiGovern.js b/src/modules/ai/aiGovern.js
+new file mode 100644
+index 0000000..89f1dc4
+--- /dev/null
++++ b/src/modules/ai/aiGovern.js
+@@ -0,0 +1,25 @@
++// ai/aiGovern.js — AI Governments' use of standing tools (kb administration): Persuasion, extending a debate, Emergency Powers. Opt-in `ruleset.aiPolity.enabled`. Numbers are placeholders.
++import { addressed, countryOf } from '../administration/step.js'
++import { EMERGENCY } from '../administration/emergency.js'
++export const AI_GOVERN_DEFAULTS = { 'ai.persuade.amount': 0.05, 'ai.persuade.reserve': 4, 'ai.emergency.magnitude': 0.5 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_GOVERN_DEFAULTS[k]
++export function aiGovernOrders(ctx) {
++  if (ctx.ruleset?.aiPolity?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, me = country => ({ kind: 'government', country })
++  const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
++  for (const q of ctx.derive.polity.questions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
++    const d = ctx.state.polity.debate?.[q.key], country = countryOf(ctx, q), co = ctx.state.countries[country]
++    if (!d || d.decided || d.expired || !co || co.isPlayer || !addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
++    if (d.proposal && turn - d.since >= (d.duration ?? Infinity) - 1) {                               // the vote is pending and time is short: keep it open
++      const extend = { id: `ai.${country}.extend.${q.key}.${turn}`, actor: me(country), type: 'extendDebates', params: { questionKey: q.key } }; if (valid(extend)) out.push(extend) }
++    else if (!d.proposal && !d.conceded) {                                                            // nothing to offer yet: talk the faction round once
++      const persuade = { id: `ai.${country}.persuade.${q.key}.${turn}`, actor: me(country), type: 'persuade', params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') } }
++      if (valid({ ...persuade, params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') * key(ctx, 'ai.persuade.reserve') } })) out.push(persuade) } }
++  const blocs = Object.values(ctx.state.war?.blocs ?? {}).filter(b => b.status === 'active')
++  for (const country of Object.keys(ctx.state.countries).sort()) { if (ctx.state.countries[country].isPlayer) continue
++    const revolt = blocs.some(b => (ctx.state.war.wars ?? []).some(w => w.active && ((w.a === country && w.b === b.id) || (w.b === country && w.a === b.id))))
++    const held = (ctx.state.commitments ?? []).find(c => c.type === EMERGENCY && c.actor.country === country)
++    const order = revolt && !held ? { id: `ai.${country}.emergency.${turn}`, actor: me(country), type: EMERGENCY, params: { magnitude: key(ctx, 'ai.emergency.magnitude') } }
++      : !revolt && held ? { id: `ai.${country}.emergencyEnd.${turn}`, actor: me(country), type: 'liftEmergencyPowers', params: {} } : null
++    if (order && valid(order)) out.push(order) }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index b359492..e2921a7 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -6,4 +6,5 @@ import { diplomacyOrders } from './diplomacyAgent.js'
+ import { aiWarOrders } from './aiWar.js'
+ import { aiPeaceOrders } from './aiPeace.js'
+ import { aiAnswerOrders } from './aiAnswer.js'
+-export const aiOrders = ctx => [...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiGovernOrders } from './aiGovern.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+diff --git a/src/modules/economics/defection.js b/src/modules/economics/defection.js
+index e31db90..e8e792e 100644
+--- a/src/modules/economics/defection.js
++++ b/src/modules/economics/defection.js
+@@ -13,4 +13,6 @@ export function stepDefection(ctx) {
+     const share = defectionShare(ctx, unmet); if (!(share > 0)) continue
+     for (const k of Object.keys(cells).sort()) { const c = cells[k], have = c.labourCommitted?.[pool] ?? 0
+       if (!(have > 0) || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
+-      c.labourCommitted[pool] = have * (1 - share) } } }
++      const bloc = c.flags?.rebel, army = bloc && ctx.ruleset?.pools?.[pool]?.combat && Object.values(ctx.state.war?.armies ?? {}).filter(a => a.owner === bloc).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
++      if (army) { const id = ctx.nextId('u'); ctx.state.war.units[id] = { id, army: army.id, pool, n: have * share, originCell: k, cohesion: 1, supply: 1 }; army.units.push(id) }   // rebels' own go over to them: the men stay committed
++      else c.labourCommitted[pool] = have * (1 - share) } } }
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index c55aba5..be86af9 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -4,7 +4,7 @@ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.m
+ const W = ctx => ctx.derive.worldmap
+ 
+ export const poolLabour = (ctx, key, pool) => {                    // production side of the dual-claim split
+-  const c = ctx.state.polity.cells[key]; return Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) }
++  const c = ctx.state.polity.cells[key]; return Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * (1 - 0.5 * (c.defiance?.duty ?? 0)) }      // a strike idles half the withheld share
+ export const labourAt = (ctx, p, pool) => {
+   const region = ctx.state.world.regionSnapshot.assignment[p]; if (!region) return 0
+   return sum(Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 5ca6bd8..da71c35 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -112,7 +112,7 @@ function requisition(ctx) {                                            // PRE-ca
+     for (const e of law) for (const k of sc.cellKeys()) {
+       if (!covers(e.scope, k, sc)) continue
+       const have = ctx.scratch.prod[k]?.[e.target.good] ?? 0, claimed = e.unit === 'fraction' ? e.amount * have : e.amount
+-      const inv = ctx.derive.polity.compliance(k).involuntary, delivered = Math.min(have, claimed * inv)
++      const inv = ctx.derive.polity.compliance(k).involuntary * (1 - (ctx.state.polity.cells[k].defiance?.duty ?? 0)), delivered = Math.min(have, claimed * inv)
+       if (ctx.scratch.prod[k]) ctx.scratch.prod[k][e.target.good] = have - delivered
+       const g = gov(ctx, country); g.inventory ??= {}; g.inventory[e.target.good] = (g.inventory[e.target.good] ?? 0) + delivered
+       ctx.polityQueue.requisitionHits.push({ cell: k, country, target: e.target.good, claimed, delivered, value: delivered * (ctx.ruleset.goods[e.target.good]?.baseValue ?? 1), essential: essentialness(ctx, e.target.good), shortfall: claimed - delivered })   // read by polity step 5 (readPolityQueue)
+diff --git a/src/modules/polity/actions.js b/src/modules/polity/actions.js
+index 7c1db34..5439d32 100644
+--- a/src/modules/polity/actions.js
++++ b/src/modules/polity/actions.js
+@@ -55,6 +55,11 @@ export function registerPolityActions(reg) {
+     utility: (ctx, key) => { const c = cellsMap(ctx)[key], inv = ctx.derive.polity.compliance(key).involuntary, anger = maxGrievance(c, ['subsistence', 'fairness'])
+       const r = tax(ctx, key), burden = clamp01((r.market * (c.salesValue ?? 0) + r.wealth * c.wealth) / scale(ctx, c)); return anger * (1 - inv) - ctx.T('defy.risk') * inv + 0.5 * burden },
+     validate: () => ({ ok: true }), apply: (ctx, a) => { const c = cellsMap(ctx)[a.actor.key]; c.defiance = { ...(c.defiance ?? {}), tax: clamp01((a.params.scale ?? 1) * (1 - ctx.derive.polity.compliance(a.actor.key).involuntary)) } } })
++  // Strike / Duty-withholding: the cell's Levy and Requisition are not delivered and half that share of its labour stays idle
++  reg.register({ id: 'dutyWithholding', module: 'polity', class: 'commitment', cellAvailability: 'defiance', minRung: 2, defaultVisibility: 'public', costs: () => [], axisLoads: { [EI]: -1 },
++    propose: (ctx, key) => (Number(ctx.derive.polity.duty(key, 'Levy', 0)) > 0 || Number(ctx.derive.polity.duty(key, 'Requisition', 0)) > 0 ? {} : null),
++    utility: (ctx, key) => { const inv = ctx.derive.polity.compliance(key).involuntary; return maxGrievance(cellsMap(ctx)[key], ['subsistence', 'fairness']) * (1 - inv) - ctx.T('defy.risk') * inv },
++    validate: () => ({ ok: true }), apply: (ctx, a) => { const c = cellsMap(ctx)[a.actor.key]; c.defiance = { ...(c.defiance ?? {}), duty: clamp01((a.params.scale ?? 1) * (1 - ctx.derive.polity.compliance(a.actor.key).involuntary)) } } })
+   reg.register({ id: 'hoard', module: 'polity', class: 'commitment', cellAvailability: 'permitted', minRung: 1, defaultVisibility: 'covert', costs: () => [], axisLoads: {},
+     propose: () => ({}), utility: (ctx, key) => (cellsMap(ctx)[key].grievance?.subsistence ?? 0) * 0.5 - 0.05,
+     validate: () => ({ ok: true }), apply: (ctx, a) => { cellsMap(ctx)[a.actor.key].hoardFrac = ctx.T('hoard.frac') * (a.params.scale ?? 1) } })
+diff --git a/src/modules/polity/reforms.js b/src/modules/polity/reforms.js
+index b44a8a4..decf90f 100644
+--- a/src/modules/polity/reforms.js
++++ b/src/modules/polity/reforms.js
+@@ -3,7 +3,7 @@
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { addOpinionMod } from './cellstate.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+-export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1 }
++export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1, 'persuade.standingPop': 10 }
+ export const reformKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? REFORM_DEFAULTS[k]
+ const cells = ctx => ctx.state.polity.cells
+ const countryCells = (ctx, country) => Object.keys(cells(ctx)).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
+@@ -18,6 +18,14 @@ export function shiftProfile(profile, pool, shift) {
+   if (!(pool in profile)) profile[pool] = next * total
+   return next - have }
+ 
++/** Step 5: standing Persuasion spends its amount from the Ledger every turn for a small, decaying rise in Opinion on the chosen Estate's cells (all cells when none is named). */
++export function standingPersuasion(ctx) {
++  for (const [country, g] of Object.entries(ctx.state.admin?.governments ?? {})) { const s = g.standingPersuasion; if (!s) continue
++    const ks = countryCells(ctx, country).filter(k => !s.estate || parseCellKey(k).estate === s.estate), pop = sum(ks.map(k => cells(ctx)[k].population)), paid = Math.min(s.amount, Math.max(0, g.ledger ?? 0))
++    if (!(paid > 0 && pop > 0)) continue
++    g.ledger -= paid
++    const value = Math.min(0.1, paid * reformKey(ctx, 'persuade.standingPop') / pop); for (const k of ks) opinion(ctx, cells(ctx)[k], 'standing', value) } }
++
+ export function registerReformActions(reg) {
+   const govOf = (ctx, a) => (a.actor?.kind === 'government' ? ctx.state.admin.governments[a.actor.country] ?? null : null), no = r => ({ ok: false, reasons: [r] })
+   const add = (id, cls, domain, validate, apply) => reg.register({ id, module: 'polity', class: cls, gateDomain: () => domain, defaultVisibility: 'public', costs: () => [], validate, apply })
+@@ -53,6 +61,9 @@ export function registerReformActions(reg) {
+     const shift = Math.min(reformKey(ctx, 'reform.maxShift'), a.params.amount / (pop * reformKey(ctx, 'reform.costPerHead')))
+     for (const k of ks) { const c = cells(ctx)[k]; shiftProfile(c.laborProfile ??= {}, a.params.pool, shift); c.wealth += a.params.amount * c.population / pop } })   // the money is spent among them
+ 
++  add('setStandingPersuasion', 'dial', null, (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : a.params?.amount >= 0 ? { ok: true } : no('the amount must be 0 or more')),
++  (ctx, a) => { const g = govOf(ctx, a); if (a.params.amount > 0) g.standingPersuasion = { amount: a.params.amount, ...(a.params.estate ? { estate: a.params.estate } : {}) }; else delete g.standingPersuasion })
++
+   add('setBorderPolicy', 'dial', 'market', (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : a.params?.openness >= 0 && a.params.openness <= 1 ? { ok: true } : no('openness must be in [0, 1]')),
+   (ctx, a) => { govOf(ctx, a).borderPolicy = a.params.openness })
+ }
+diff --git a/src/modules/polity/step.js b/src/modules/polity/step.js
+index 1e3e467..5b9eac8 100644
+--- a/src/modules/polity/step.js
++++ b/src/modules/polity/step.js
+@@ -1,4 +1,5 @@
+ // polity/step.js — step 5 (order matters): grievance, attribution, decay, Questions, momentum/rungs.
++import { standingPersuasion } from './reforms.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { tick, push, makeStack } from '../../kernel/modifiers.js'
+ import { stepRemainingPolity } from './remaining.js'
+@@ -88,6 +89,7 @@ export function step5(ctx) {
+   const P = ctx.state.polity; P.rung ??= {}
+   stepRemainingPolity(ctx)                                  // propaganda, Mobility, Demotion, divergence: before grievance/opinion read the new cells
+   for (const k of Object.keys(P.cells)) updateGrievance(ctx, k)
++  standingPersuasion(ctx)
+   readDecisionLog(ctx)
+   for (const c of Object.values(P.cells)) { for (const key of ['opinionGovMods', 'prestigeMods', 'fairnessMods']) { if (!c[key]) continue
+     const s = { baseline: 0, mods: c[key] }; tick(s, ctx); c[key] = s.mods } }
+diff --git a/src/modules/war/mobilization.js b/src/modules/war/mobilization.js
+index 7543ae7..959f42e 100644
+--- a/src/modules/war/mobilization.js
++++ b/src/modules/war/mobilization.js
+@@ -33,7 +33,7 @@ export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx
+  *  Returns {pool: men} for the pools that deploy. */
+ export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']
+ export function generation(ctx, key) {
+-  const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary
++  const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary * (1 - (c.defiance?.duty ?? 0))
+   const lab = Object.fromEntries(pools.map(p => [p, Math.max(0, c.labour[p] ?? 0)])), free = Object.fromEntries(pools.map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
+   const output = sum(Object.values(lab)), total = Math.floor(sum(Object.values(free)) * duty * inv), out = {}; if (!(output > 0) || !(total > 0)) return out
+   const minShare = TK(ctx, 'war.contingent.minShare')
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 089aa3c..294131e 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -91,6 +91,7 @@ export const FORMS = {
+   forgiveDebts: { group: 'Government', title: 'Forgive a Region\u2019s debts', fields: o => [sel('region', 'Region', o.regions)], build: v => (v.region ? { params: { region: v.region } } : { error: 'no Region' }) },
+   structuralReform: { group: 'Government', title: 'Impose a labour reform', fields: () => [{ name: 'nation', label: 'Nation id', type: 'text', default: '' }, { name: 'estate', label: 'Estate (blank: all)', type: 'text', default: '' }, { name: 'pool', label: 'Labour pool', type: 'text', default: 'Crafting/Industry' }, num('shift', 'Share of the profile to move (0 to 1)', 0.1)], build: v => (v.nation && v.pool ? { params: { nation: v.nation, pool: v.pool, shift: Number(v.shift), ...(v.estate ? { estate: v.estate } : {}) } } : { error: 'name a Nation and a pool' }) },
+   fundIncentive: { group: 'Government', title: 'Fund a labour incentive', fields: () => [{ name: 'nation', label: 'Nation id', type: 'text', default: '' }, { name: 'estate', label: 'Estate (blank: all)', type: 'text', default: '' }, { name: 'pool', label: 'Labour pool', type: 'text', default: 'Crafting/Industry' }, num('amount', 'Ledger to spend', 50)], build: v => (v.nation && v.pool ? { params: { nation: v.nation, pool: v.pool, amount: Number(v.amount), ...(v.estate ? { estate: v.estate } : {}) } } : { error: 'name a Nation and a pool' }) },
++  setStandingPersuasion: { group: 'Government', title: 'Standing Persuasion', fields: () => [num('amount', 'Ledger spent every turn (0 stops it)', 5, { min: 0 }), { name: 'estate', label: 'Estate (blank: everyone)', type: 'text', default: '' }], build: v => ({ params: { amount: Number(v.amount), ...(v.estate ? { estate: v.estate } : {}) } }) },
+   setBorderPolicy: { group: 'Government', title: 'Set the border policy', fields: () => [num('openness', 'Openness (0 closed, 1 open)', 1)], build: v => ({ params: { openness: Number(v.openness) } }) },
+   setTariff: { group: 'Government', title: 'Set the State tariff', fields: () => [num('rate', 'Rate on goods crossing the border (0 to 1)', 0)], build: v => ({ params: { rate: Number(v.rate) } }) },
+   buildWarehouse: { group: 'Government', title: 'Build warehouse capacity', fields: o => [{ name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }, num('amount', 'Capacity to add', 100)], build: v => (v.province ? { params: { province: v.province, amount: Number(v.amount) } } : { error: 'no province' }) },
+diff --git a/tests/politics_more.test.js b/tests/politics_more.test.js
+new file mode 100644
+index 0000000..95679fd
+--- /dev/null
++++ b/tests/politics_more.test.js
+@@ -0,0 +1,34 @@
++// Standing Persuasion, strikes, defectors joining rebels and AI Government tools. WRITTEN 2026-12-14, not run. Fake ctx.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { standingPersuasion } from '../src/modules/polity/reforms.js'
++import { poolLabour } from '../src/modules/economics/derive.js'
++import { stepDefection } from '../src/modules/economics/defection.js'
++import { aiGovernOrders } from '../src/modules/ai/aiGovern.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const K = 'n|peasants|r'
++const fake = () => ({ ruleset: { tuning: {}, pools: { Infantry: { combat: {} } } }, derive: { worldmap: { regionOwner: () => 'a' } }, nextId: p => `${p}9`,
++  state: { meta: { turn: 1 }, countries: { a: {} }, commitments: [], admin: { governments: { a: { ledger: 8, standingPersuasion: { amount: 5 }, poolUnmet: { Infantry: 1 } } } },
++    war: { armies: {}, units: {}, wars: [], blocs: {} }, polity: { cells: { [K]: { region: 'r', population: 100, labour: { Infantry: 40 }, labourCommitted: { Infantry: 20 } } } } } })
++
++test('standing Persuasion spends the Ledger each turn and lifts Opinion', () => {
++  const c = fake(); standingPersuasion(c); close(c.state.admin.governments.a.ledger, 3); close(c.state.polity.cells[K].opinionGovMods[0].value, 0.1)
++  standingPersuasion(c); close(c.state.admin.governments.a.ledger, 0, 'only what is there')
++})
++
++test('a strike idles half the withheld share of free labour', () => {
++  const c = fake(), cell = c.state.polity.cells[K]; close(poolLabour(c, K, 'Infantry'), 20); cell.defiance = { duty: 0.5 }; close(poolLabour(c, K, 'Infantry'), 15)
++})
++
++test('defecting troops of a rebel cell join the rebel army; others go home', () => {
++  const c = fake(); stepDefection(c); close(c.state.polity.cells[K].labourCommitted.Infantry, 0)
++  const d = fake(), cell = d.state.polity.cells[K]; cell.flags = { rebel: 'b' }; d.state.war.armies.x = { id: 'x', owner: 'b', units: [] }; stepDefection(d)
++  close(cell.labourCommitted.Infantry, 20); close(d.state.war.units.u9.n, 20); assert.deepEqual(d.state.war.armies.x.units, ['u9'])
++})
++
++test('AI Government: Emergency Powers under revolt, lifted afterwards; silent without the opt-in', () => {
++  const c = fake(); c.derive.polity = { questions: () => [] }; c.registry = { get: () => ({ validate: () => ({ ok: true }) }) }
++  c.state.war.blocs = { b: { id: 'b', status: 'active' } }; c.state.war.wars = [{ a: 'a', b: 'b', active: true }]
++  assert.deepEqual(aiGovernOrders(c), []); c.ruleset.aiPolity = { enabled: true }; assert.deepEqual(aiGovernOrders(c).map(o => o.type), ['declareEmergencyPowers'])
++  c.state.war.wars = []; c.state.commitments = [{ type: 'declareEmergencyPowers', actor: { country: 'a' } }]; assert.deepEqual(aiGovernOrders(c).map(o => o.type), ['liftEmergencyPowers'])
++})

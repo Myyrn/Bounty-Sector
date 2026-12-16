@@ -1,7 +1,9 @@
 // diplomacy/treaties.js — proposals, ratification (Administration skeleton under the hood), installation, axis hooks, war chain, recognition.
+import { ownerTradeFactor } from './border.js'
+import { goodwill, coalitionRejection } from './relations.js'
 import { stance, approves } from '../../kernel/stance.js'
 import { D, KINDS, ALLIANCE_TIERS, NON_AGGRESSION, treatiesOf, partiesOf, isCountry, countryIds, sum } from './common.js'
-import { reputation, addReputation, grantCB, grantsOver, axisGrants, applyOverreach, bestCBRank, externallyRecognised, activeCBs, treatyTier } from './readouts.js'
+import { reputation, addReputation, grantCB, grantsOver, axisGrants, applyOverreach, bestCBRank, externallyRecognised, activeCBs, treatyTier, greatPowerBacked } from './readouts.js'
 import { mergerTreatyValue, mergerCheck, executeMerger, lesserOf } from './merger.js'
 const W = ctx => ctx.state.war
 
@@ -10,12 +12,7 @@ export const militaryCap = (ctx, country) => Math.min(Infinity, ...grantsOver(ct
 export const titularForced = (ctx, country) => grantsOver(ctx, country, 'CultureLanguageSovereignty').map(g => g.grantee)                 // grantees who force the titular Nation; Countries reads it
 export const laborMigrationBanned = (ctx, a, b) => axisGrants(ctx).some(g => g.axis === 'LaborMigrationBan' && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a)))
 /** Trade edge factor for a good between two zone hubs: ResourceExportBan (single good) and TradeAccess embargo vs a third party drive throughput_cap to 0. */
-export function tradeFactor(ctx, za, zb, good) {
-  const a = ctx.state.world.provinces[za]?.owner, b = ctx.state.world.provinces[zb]?.owner; if (!a || !b || a === b) return 1
-  for (const g of axisGrants(ctx)) {
-    if (g.axis === 'ResourceExportBan' && g.terms.good === good && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a))) return 0
-    if (g.axis === 'TradeAccess' && g.terms.embargo && ((g.grantor === a && g.terms.embargo === b) || (g.grantor === b && g.terms.embargo === a))) return 0 }
-  return 1 }
+export function tradeFactor(ctx, za, zb, good) { const P = ctx.state.world.provinces; return ownerTradeFactor(ctx, P[za]?.owner, P[zb]?.owner, good) }          // the owner-level rule (border.js)
 /** Veto the grantee holds over named Rights/Duties domains of the grantor (DomainVeto axis; replaces Countries' government_form). Exercised by the grantee Government's stance. */
 export function foreignVetoes(ctx, a, domain) {
   const country = a.actor.country ?? ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[a.actor.key]?.region)
@@ -32,9 +29,11 @@ export function treatyValue(ctx, party, p) {
     case 'Dependency': return p.overlord === party ? T('treaty.axisGain') * n : T('treaty.depBenefit') - T('treaty.axisBurden') * n
     case 'Confederation': return T('treaty.conf') + enemy - T('treaty.axisBurden') * n * T('treaty.confAxisShare')
     case 'Cooperation': return T('treaty.coop') * Math.max(1, (p.cooperation ?? []).length)
+    case 'MilitaryAccess': return p.grantor === party ? enemy - (ctx.ruleset?.tuning?.['treaty.access.burden']?.value ?? 0.05) : (ctx.ruleset?.tuning?.['treaty.access.benefit']?.value ?? 0.2)
+    case 'Demand': return p.to === party ? -T('treaty.axisBurden') * Math.max(1, n) : T('treaty.axisGain') * Math.max(1, n)         // a Demand: the target grants the axes, the demander gains them
     case 'Merger': return mergerTreatyValue(ctx, party, p)                                                           // the senior gains with the strategic benefits; the lesser loses its state, pressed by Leverage (merger.js)
     default: return 0 } }
-const treatyStanceFns = (ctx, p) => ({ selfInterest: party => treatyValue(ctx, party, p), modifier: party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, p.from === party ? p.to : p.from) })
+const treatyStanceFns = (ctx, p) => ({ selfInterest: party => treatyValue(ctx, party, p) + goodwill(ctx, party, p.from === party ? p.to : p.from), modifier: party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, p.from === party ? p.to : p.from) })
 export function ratify(ctx, p) {
   if (p.kind === 'Merger') { const m = mergerCheck(ctx, p.senior, lesserOf(p)); if (!m.ok) return { ok: false, reason: `merger conditions no longer hold: ${m.reasons[0]}` } }      // checked again at ratification
   const parties = [p.from, p.to].filter(x => isCountry(ctx, x))
@@ -47,10 +46,18 @@ export function ratify(ctx, p) {
   const refusers = holders.filter(c => !approves(stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, 'ratifyTreaty')), ctx)); if (refusers.length) return { ok: false, reason: 'treaty Veto holders refused', holders: refusers }
   return { ok: true } }
 
+/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction has nothing to stop yet: no action builds fortresses. */
+function dismantleForts(ctx, t) {
+  for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
+    const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
+    for (const [key, e] of Object.entries(ctx.state.world.edges)) if (e.fortress && key.split('|').some(p => mine.has(p))) e.fortress = false } }
 export function installTreaty(ctx, spec) {
   const t = { id: ctx.nextId('tr'), status: 'active', since: ctx.state.meta.turn, axes: [], ...structuredClone(spec) }
   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
   if (t.kind !== 'Sanction' && t.kind !== 'Dependency') t.parties ??= [spec.from, spec.to]
+  if (t.kind === 'Demand') dismantleForts(ctx, t)
+  if (t.kind === 'Sanction') t.imposers ??= [t.from], t.target ??= t.to
+  if (t.kind === 'Sanction') t.backed ??= greatPowerBacked(ctx, t.imposers)
   D(ctx).treaties.push(t); if (t.kind === 'Alliance' && t.tier === 'Guarantee') joinGuaranteedWars(ctx, t)
   ctx.bump(); return t }
 
@@ -60,12 +67,12 @@ export function resolveProposals(ctx) {
     if (p.status !== 'pending') continue
     if (isCountry(ctx, p.to) && ctx.state.countries[p.to].isPlayer && !p.accepted) { if (ctx.state.meta.turn - p.turn < ctx.T('treaty.proposalTTL')) keep.push(p); continue }   // waits for the player's answer
     const r = ratify(ctx, p)
-    if (r.ok) { const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, stripsCB: p.stripsCB, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject }
+    if (r.ok) { const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, stripsCB: p.stripsCB, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, subject: p.subject, against: p.against }
       if (p.kind === 'Merger') executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })                           // not an enduring treaty: executes once and leaves a record (merger.js)
       else { if (p.kind === 'Alliance' && p.tier === 'Guarantee') spec.parties = [p.guarantor, p.guarantor === p.from ? p.to : p.from]
         if (p.amend) { const old = D(ctx).treaties.find(t => t.id === p.amend); if (old) old.status = 'replaced' }
         installTreaty(ctx, spec) } }
-    else { p.status = 'rejected'; p.reason = r.reason; ctx.state.diplomacy.rejected = [...(ctx.state.diplomacy.rejected ?? []).slice(-19), { id: p.id, turn: ctx.state.meta.turn, reason: r.reason }] } }
+    else { coalitionRejection(ctx, p); p.status = 'rejected'; p.reason = r.reason; ctx.state.diplomacy.rejected = [...(ctx.state.diplomacy.rejected ?? []).slice(-19), { id: p.id, turn: ctx.state.meta.turn, reason: r.reason }] } }
   D(ctx).proposals = keep }                                                                                           // ratified/rejected proposals leave the list (`diplomacy.rejected` keeps the last reasons)
 
 /** Breaking a treaty is a broken promise: Reputational Leverage with every other party (and observers close to them) plus an event-based CB held by the wronged party. */
@@ -117,7 +124,7 @@ export function onBlocEnded(ctx, blocId) {                                      
   for (const t of D(ctx).treaties) if (t.status === 'active' && partiesOf(t).includes(blocId)) t.status = 'ended' }                  // treaties still naming the bloc end with it (seceded blocs were re-keyed first)
 export function onFormation(ctx, blocId, countryId) {                                                                       // Formation by secession: the bloc's treaties, recognition and grants pass to the new Country
   const rk = (ctx.state.diplomacy.rekeyed ??= {}); rk[blocId] = countryId
-  for (const t of D(ctx).treaties) { for (const k of ['parties', 'imposers']) if (t[k]) t[k] = t[k].map(x => (x === blocId ? countryId : x)); for (const k of ['overlord', 'subject', 'target']) if (t[k] === blocId) t[k] = countryId }
+  for (const t of D(ctx).treaties) { for (const k of ['parties', 'imposers']) if (t[k]) t[k] = t[k].map(x => (x === blocId ? countryId : x)); for (const k of ['overlord', 'subject', 'target', 'against']) if (t[k] === blocId) t[k] = countryId }
   const R = D(ctx).recognition[blocId]; if (R) { D(ctx).recognition[countryId] = R; delete D(ctx).recognition[blocId] }
   for (const r of R?.recognizers ?? []) addReputation(ctx, r, countryId, ctx.T('recog.standing'), 'recognized-state')
   for (const g of D(ctx).grants) if (g.to === blocId) g.to = countryId }

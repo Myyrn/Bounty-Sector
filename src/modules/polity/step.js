@@ -1,4 +1,5 @@
 // polity/step.js — step 5 (order matters): grievance, attribution, decay, Questions, momentum/rungs.
+import { standingPersuasion } from './reforms.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { tick, push, makeStack } from '../../kernel/modifiers.js'
 import { stepRemainingPolity } from './remaining.js'
@@ -43,7 +44,7 @@ const countryOfParty = (ctx, key) => typeof key !== 'string' ? null : key.starts
 export function readPolityQueue(ctx) {
   const Q = ctx.polityQueue ?? {}, turn = ctx.state.meta.turn, P = ctx.state.polity.cells, decay = { kind: 'exp', rateKey: 'opinion.modDecay' }
   for (const h of Q.requisitionHits ?? []) { const c = P[h.cell]; if (!c || !(h.value > 0)) continue
-    const burden = h.value / Math.max(1e-9, (c.salesValueBase ?? 0) + h.value)
+    const burden = h.value * (h.essential ?? 1) / Math.max(1e-9, (c.salesValueBase ?? 0) + h.value)     // essential goods are felt more
     addOpinionMod(c, { id: `req.${turn}.${h.target}`, value: -ctx.T('req.opinionHit') * burden, decay: { ...decay }, turn, source: 'requisition' }) }
   for (const d of Q.defaults ?? []) { const c = P[d.creditor]; if (!c) continue
     const loss = d.principal / Math.max(1e-9, (c.wealth ?? 0) + d.principal)
@@ -88,6 +89,7 @@ export function step5(ctx) {
   const P = ctx.state.polity; P.rung ??= {}
   stepRemainingPolity(ctx)                                  // propaganda, Mobility, Demotion, divergence: before grievance/opinion read the new cells
   for (const k of Object.keys(P.cells)) updateGrievance(ctx, k)
+  standingPersuasion(ctx)
   readDecisionLog(ctx)
   for (const c of Object.values(P.cells)) { for (const key of ['opinionGovMods', 'prestigeMods', 'fairnessMods']) { if (!c[key]) continue
     const s = { baseline: 0, mods: c[key] }; tick(s, ctx); c[key] = s.mods } }

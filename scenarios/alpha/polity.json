@@ -528,7 +528,7 @@
    "population": 17813,
    "wealth": 8907,
    "labour": {
-    "Agriculture": 7125,
+    "Agriculture": 6769,
     "Mining": 713,
     "Woodcraft": 713,
     "Fishing": 178,
@@ -540,7 +540,8 @@
     "Culture": 89,
     "Shock Infantry": 356,
     "Pike Infantry": 178,
-    "Skirmishers": 178
+    "Skirmishers": 178,
+    "Reagent Gathering": 356
    }
   },
   "retlaytilanian|nobility|r1": {
@@ -642,7 +643,7 @@
    "population": 11671,
    "wealth": 5836,
    "labour": {
-    "Agriculture": 4668,
+    "Agriculture": 4435,
     "Mining": 467,
     "Woodcraft": 467,
     "Fishing": 117,
@@ -654,7 +655,8 @@
     "Culture": 58,
     "Shock Infantry": 233,
     "Pike Infantry": 117,
-    "Skirmishers": 117
+    "Skirmishers": 117,
+    "Reagent Gathering": 233
    }
   },
   "retlaytilanian|nobility|r3": {
@@ -699,7 +701,7 @@
    "population": 17986,
    "wealth": 8993,
    "labour": {
-    "Agriculture": 7194,
+    "Agriculture": 6834,
     "Mining": 719,
     "Woodcraft": 719,
     "Fishing": 180,
@@ -711,7 +713,8 @@
     "Culture": 90,
     "Shock Infantry": 360,
     "Pike Infantry": 180,
-    "Skirmishers": 180
+    "Skirmishers": 180,
+    "Reagent Gathering": 360
    }
   },
   "retlaytilanian|nobility|r4": {
@@ -1212,7 +1215,7 @@
    "population": 1532,
    "wealth": 766,
    "labour": {
-    "Agriculture": 613,
+    "Agriculture": 582,
     "Mining": 61,
     "Woodcraft": 61,
     "Fishing": 15,
@@ -1224,7 +1227,8 @@
     "Culture": 8,
     "Shock Infantry": 31,
     "Pike Infantry": 15,
-    "Skirmishers": 15
+    "Skirmishers": 15,
+    "Reagent Gathering": 31
    }
   },
   "family|nobility|r9": {
@@ -1269,7 +1273,7 @@
    "population": 25479,
    "wealth": 12740,
    "labour": {
-    "Agriculture": 10192,
+    "Agriculture": 9682,
     "Mining": 1019,
     "Woodcraft": 1019,
     "Fishing": 255,
@@ -1281,7 +1285,8 @@
     "Culture": 127,
     "Shock Infantry": 510,
     "Pike Infantry": 255,
-    "Skirmishers": 255
+    "Skirmishers": 255,
+    "Reagent Gathering": 510
    }
   },
   "venzs|nobility|r9": {
@@ -1668,7 +1673,7 @@
    "population": 4749,
    "wealth": 2375,
    "labour": {
-    "Agriculture": 1900,
+    "Agriculture": 1805,
     "Mining": 190,
     "Woodcraft": 190,
     "Fishing": 47,
@@ -1680,7 +1685,8 @@
     "Culture": 24,
     "Shock Infantry": 95,
     "Pike Infantry": 47,
-    "Skirmishers": 47
+    "Skirmishers": 47,
+    "Reagent Gathering": 95
    }
   },
   "gospels|nobility|r15": {
@@ -1896,7 +1902,7 @@
    "population": 76,
    "wealth": 38,
    "labour": {
-    "Agriculture": 30,
+    "Agriculture": 28,
     "Mining": 3,
     "Woodcraft": 3,
     "Fishing": 1,
@@ -1908,7 +1914,8 @@
     "Culture": 0,
     "Shock Infantry": 2,
     "Pike Infantry": 1,
-    "Skirmishers": 1
+    "Skirmishers": 1,
+    "Reagent Gathering": 2
    }
   },
   "gospels|nobility|r18": {
@@ -2067,7 +2074,7 @@
    "population": 12193,
    "wealth": 6097,
    "labour": {
-    "Agriculture": 4877,
+    "Agriculture": 4633,
     "Mining": 488,
     "Woodcraft": 488,
     "Fishing": 122,
@@ -2079,7 +2086,8 @@
     "Culture": 61,
     "Shock Infantry": 244,
     "Pike Infantry": 122,
-    "Skirmishers": 122
+    "Skirmishers": 122,
+    "Reagent Gathering": 244
    }
   },
   "yukan|burghers|r18": {
@@ -2202,7 +2210,7 @@
    "population": 27937,
    "wealth": 13969,
    "labour": {
-    "Agriculture": 11175,
+    "Agriculture": 10616,
     "Mining": 1117,
     "Woodcraft": 1117,
     "Fishing": 279,
@@ -2214,7 +2222,8 @@
     "Culture": 140,
     "Shock Infantry": 559,
     "Pike Infantry": 279,
-    "Skirmishers": 279
+    "Skirmishers": 279,
+    "Reagent Gathering": 559
    }
   },
   "yukan|burghers|r21": {
@@ -2292,7 +2301,7 @@
    "population": 17863,
    "wealth": 8932,
    "labour": {
-    "Agriculture": 7145,
+    "Agriculture": 6788,
     "Mining": 715,
     "Woodcraft": 715,
     "Fishing": 179,
@@ -2304,7 +2313,8 @@
     "Culture": 89,
     "Shock Infantry": 357,
     "Pike Infantry": 179,
-    "Skirmishers": 179
+    "Skirmishers": 179,
+    "Reagent Gathering": 357
    }
   },
   "yukan|burghers|r23": {

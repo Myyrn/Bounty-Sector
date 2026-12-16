@@ -1,0 +1,735 @@
+diff --git a/.outline/ai_war__kb.md.json b/.outline/ai_war__kb.md.json
+index 1f78e28..d0008b7 100644
+--- a/.outline/ai_war__kb.md.json
++++ b/.outline/ai_war__kb.md.json
+@@ -1,11 +1,11 @@
+ {"file":"kb/ai_war__kb.md","headings":[
+-  {"l":1,"t":"AI — War — Knowledge Base","s":1,"e":71},
++  {"l":1,"t":"AI — War — Knowledge Base","s":1,"e":72},
+   {"l":2,"t":"Data Structures","s":7,"e":39},
+   {"l":3,"t":"Principles","s":9,"e":13},
+   {"l":3,"t":"Inputs (read-only)","s":14,"e":20},
+   {"l":3,"t":"Reserved interface (post-alpha)","s":21,"e":25},
+   {"l":3,"t":"Peace Conference (confirmed 2026-12-13)","s":26,"e":39},
+-  {"l":2,"t":"Rules","s":40,"e":51},
+-  {"l":2,"t":"Cross-references","s":52,"e":57},
+-  {"l":2,"t":"Status","s":58,"e":71}
++  {"l":2,"t":"Rules","s":40,"e":52},
++  {"l":2,"t":"Cross-references","s":53,"e":58},
++  {"l":2,"t":"Status","s":59,"e":72}
+ ]}
+diff --git a/.outline/ai_war__spec.md.json b/.outline/ai_war__spec.md.json
+index f02a68a..eeaff27 100644
+--- a/.outline/ai_war__spec.md.json
++++ b/.outline/ai_war__spec.md.json
+@@ -1,10 +1,10 @@
+ {"file":"spec/ai_war__spec.md","headings":[
+-  {"l":1,"t":"AI — War — Specification","s":1,"e":73},
++  {"l":1,"t":"AI — War — Specification","s":1,"e":74},
+   {"l":2,"t":"Data Structures","s":5,"e":48},
+   {"l":3,"t":"Principles","s":7,"e":12},
+   {"l":3,"t":"Inputs (read-only)","s":13,"e":21},
+   {"l":3,"t":"Reserved interface (post-alpha)","s":22,"e":27},
+   {"l":3,"t":"Peace Conference (confirmed 2026-12-13)","s":28,"e":48},
+-  {"l":2,"t":"Rules","s":49,"e":61},
+-  {"l":2,"t":"Status","s":62,"e":73}
++  {"l":2,"t":"Rules","s":49,"e":62},
++  {"l":2,"t":"Status","s":63,"e":74}
+ ]}
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index e9abb57..30e08e0 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":413},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":415},
+   {"l":2,"t":"Data Structures","s":37,"e":327},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":77},
+   {"l":3,"t":"Reputational Leverage","s":78,"e":90},
+@@ -14,7 +14,7 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":228,"e":238},
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":239,"e":308},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":309,"e":327},
+-  {"l":2,"t":"Rules","s":328,"e":363},
+-  {"l":2,"t":"Cross-references","s":364,"e":376},
+-  {"l":2,"t":"Status","s":377,"e":413}
++  {"l":2,"t":"Rules","s":328,"e":365},
++  {"l":2,"t":"Cross-references","s":366,"e":378},
++  {"l":2,"t":"Status","s":379,"e":415}
+ ]}
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index 377b668..36cfa7d 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":297},
+-  {"l":2,"t":"Data Structures","s":26,"e":211},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":298},
++  {"l":2,"t":"Data Structures","s":26,"e":212},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":49,"e":64},
+@@ -15,8 +15,8 @@
+   {"l":3,"t":"Trade-Zone Network","s":172,"e":178},
+   {"l":3,"t":"Trade-Zone Edges","s":179,"e":185},
+   {"l":3,"t":"Estate-Tariffs","s":186,"e":192},
+-  {"l":3,"t":"Warehousing (per province)","s":193,"e":211},
+-  {"l":2,"t":"Rules","s":212,"e":239},
+-  {"l":2,"t":"Cross-references","s":240,"e":255},
+-  {"l":2,"t":"Status","s":256,"e":297}
++  {"l":3,"t":"Warehousing (per province)","s":193,"e":212},
++  {"l":2,"t":"Rules","s":213,"e":240},
++  {"l":2,"t":"Cross-references","s":241,"e":256},
++  {"l":2,"t":"Status","s":257,"e":298}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index 18a5f11..40319ba 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":327},
+-  {"l":2,"t":"Data Structures","s":5,"e":264},
++  {"l":1,"t":"Economics — Specification","s":1,"e":328},
++  {"l":2,"t":"Data Structures","s":5,"e":265},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+@@ -15,7 +15,7 @@
+   {"l":3,"t":"Trade-Zone Network","s":199,"e":217},
+   {"l":3,"t":"Trade-Zone Edges","s":218,"e":225},
+   {"l":3,"t":"Estate-Tariffs","s":226,"e":233},
+-  {"l":3,"t":"Warehousing (per province)","s":234,"e":264},
+-  {"l":2,"t":"Rules","s":265,"e":292},
+-  {"l":2,"t":"Status","s":293,"e":327}
++  {"l":3,"t":"Warehousing (per province)","s":234,"e":265},
++  {"l":2,"t":"Rules","s":266,"e":293},
++  {"l":2,"t":"Status","s":294,"e":328}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index ad0e366..74200b7 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":691},
+-  {"l":2,"t":"Data Structures","s":55,"e":571},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":693},
++  {"l":2,"t":"Data Structures","s":55,"e":572},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":74},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":75,"e":93},
+@@ -20,21 +20,21 @@
+   {"l":3,"t":"Fortress / Blockade Typing (derived)","s":354,"e":367},
+   {"l":3,"t":"Settlements","s":368,"e":375},
+   {"l":3,"t":"Siege State","s":376,"e":390},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":391,"e":403},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":404,"e":417},
+-  {"l":3,"t":"Army Tactics","s":418,"e":438},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":439,"e":451},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":452,"e":466},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":467,"e":476},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":477,"e":479},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":480,"e":492},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":493,"e":495},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":496,"e":498},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":499,"e":502},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":503,"e":522},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":523,"e":538},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":539,"e":571},
+-  {"l":2,"t":"Rules","s":572,"e":619},
+-  {"l":2,"t":"Cross-references","s":620,"e":631},
+-  {"l":2,"t":"Status","s":632,"e":691}
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":391,"e":404},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":405,"e":418},
++  {"l":3,"t":"Army Tactics","s":419,"e":439},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":440,"e":452},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":453,"e":467},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":468,"e":477},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":478,"e":480},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":481,"e":493},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":494,"e":496},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":497,"e":499},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":500,"e":503},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":504,"e":523},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":524,"e":539},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":540,"e":572},
++  {"l":2,"t":"Rules","s":573,"e":620},
++  {"l":2,"t":"Cross-references","s":621,"e":632},
++  {"l":2,"t":"Status","s":633,"e":693}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 9850933..2255caa 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":460},
++  {"l":1,"t":"War — Specification","s":1,"e":462},
+   {"l":2,"t":"Data Structures","s":5,"e":354},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+@@ -34,7 +34,7 @@
+   {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":308,"e":315},
+   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":316,"e":320},
+   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":321,"e":354},
+-  {"l":2,"t":"Rules","s":355,"e":412},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":404,"e":412},
+-  {"l":2,"t":"Status","s":413,"e":460}
++  {"l":2,"t":"Rules","s":355,"e":414},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":404,"e":414},
++  {"l":2,"t":"Status","s":415,"e":462}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 00143ce..49d4a3f 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -110,3 +110,10 @@
+ - fixed: `tests/war_tactics.test.js` (slice 8) used an EngineClient API that does not exist.
+ - tuning (**run `npm run build:data`**): new keys; `war.k.charge` 0.5 -> 0.1.
+ - Tests: `tests/war_gaps.test.js` (7, added to `npm test`). **Not run.**
++
++## 2026-12-13 (slice 12: garrison labour, stances, first other-module gaps)
++- designer: garrisons draw military labour from the population; other slice-11 choices OK; add the things mentioned.
++- war: garrisons commit Region Army labour while their Country is at war; Contingent stances with modifiers.
++- ai: sets stances from tactics. economics: warehouse spoilage. diplomacy: MilitaryCap breach casus belli. ui: form for `setTitularNations`.
++- tuning (**run `npm run build:data`**): `warehouse.slowShare`, `warehouse.spoilScale`.
++- Tests: `tests/war_gaps.test.js` updated. **Not run.**
+diff --git a/kb/ai_war__kb.md b/kb/ai_war__kb.md
+index 4ac3707..da3fbe4 100644
+--- a/kb/ai_war__kb.md
++++ b/kb/ai_war__kb.md
+@@ -48,6 +48,7 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+ 8. **Peace (confirmed 2026-12-13; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
+ 9. **Mobilization (confirmed 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not set `standing_share`; Demobilization is Rule 10.
+ 10. **Demobilization (confirmed 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
++11. **Stances (2026-12-13).** A non-player Country sets each detachment's stance from its tactic: Seek Battle → Aggressive, Garrison/Hold → Hold Formation, Shadow/Screen → Cautious, otherwise Balanced.
+ 
+ ## Cross-references
+ - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
+@@ -67,4 +68,4 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+   - Data Structures > Inputs (read-only) = 1
+   - Data Structures > Reserved interface (post-alpha) = 1
+   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
+-  - Rules = 4
++  - Rules = 5
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 372daf9..3ad5524 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -359,6 +359,8 @@ deniability cost.
+ 31. **(2026-12-03, confirmed with changes)** A Peace Conference is a session of a second kind opened ungated for an active war between two Countries (one per war): its terms are Cede and treaty terms (no Sanction, no Merger), each obligatory or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off (not opening, not editing), editing signs nobody off and clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms without the treaty Veto ratification (a Cede that no longer holds is struck), removes Occupation and ends the war (`war__kb.md`, Peace Conference). **(Proposed 2026-12-04)** an AI Country opens and fills a Peace Conference with the same acts (`ai_war__kb.md`); its sign-off stays this file's automatic step.
+ 32. **(2026-12-07, designer)** A Government's default on a debt owed to a creditor cell of another Country, automatic or voluntary, gives the creditor's Country a Rights-tier, event-based CB (Restitution) against the defaulting Country; a domestic creditor opens none, and no separate Reputational Leverage penalty is defined (`economics__kb.md`, Credit rev 3).
+ 
++**MilitaryCap breach (alpha, 2026-12-13)**: a Country fielding more men than its cap gives each neighbouring Country a Grievance casus belli, renewed only after it lapses.
++
+ **Military Access (2026-12-13)**: a treaty in which one party (the grantor) lets the other's army supply use its territory. Negotiated by proposal like other treaties; not a peace term.
+ 
+ ## Cross-references
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 6a6a563..583ccb1 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -197,6 +197,7 @@ warehouse(province) = { capacity, built_cost, upkeep_cost }
+ Tracked per province (not per zone). Built via Builders + Wealth. Overflow:
+ perishables spoil at a decay rate; non-perishables degrade slower, exposed
+ to theft/seizure during unrest.
++**Alpha numbers (2026-12-13)**: each turn a warehouse loses the good's decay rate if perishable, 0.2 of it otherwise; the numeraire keeps. Theft and seizure are not built.
+ 
+ ```
+ Placeholder pools (flag placeholder = true, replaceable at the numbers pass): Fishing, Reagent Gathering
+@@ -292,5 +293,5 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Trade-Zone Network = 4
+   - Data Structures > Trade-Zone Edges = 1
+   - Data Structures > Estate-Tariffs = 1
+-  - Data Structures > Warehousing (per province) = 1
++  - Data Structures > Warehousing (per province) = 2
+   - Rules = 3
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index e17036e..2d3ecae 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -225,7 +225,7 @@ per-Region `priority ∈ [0,1]` dial (0 = field units drawn first). Fields
+ as a full unit in Relief battles.
+ 
+ **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+-`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. It draws no counted labour (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
++`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. **Labour (designer, 2026-12-13)**: the garrison draws military labour from the population: free Army labour of the province's Region, committed like any other soldier. Only the provinces of a Country at war hold one; at peace or under occupation the men go home. First muster = capacity × min(1, 2 × priority); refills are skipped under siege and for shortfalls under 2%. Its dead leave the cells' population but add no war harm (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
+ 
+ ### Combat Envelope
+ ```
+@@ -398,7 +398,8 @@ cohesion: win → += Δwin; stalemate/loss → −= Δloss   // persistent, boun
+ ```
+ **Tactic Stances**: Balanced (no modifiers — the automatic default) · Hold Formation (↑screening/def, ↓atk) · Aggressive
+ (↑atk/charge, ↓screening/def) · Cautious (↑cohesion retention, ↓atk/charge)
+-· Flanking-focused (↑reinforcement, ↓screening). The stance is set
++· Flanking-focused (↑reinforcement, ↓screening).
++**Alpha numbers (2026-12-13)**: Hold Formation: attack 0.9, defence 1.15, screen 1.2. Aggressive: attack 1.15, defence 0.9, screen 0.85, charge 1.25. Cautious: attack 0.9, charge 0.8, cohesion loss 0.5. Flanking-focused: flank bonus 1.5, screen 0.85. The stance is set
+ **automatically per Contingent and is Balanced for now** (2026-11-11); AI — War will change stances for AI-controlled armies according to their tactics and strategic goals.
+ 
+ ### Battle Report (resolution trace — 2026-11-10)
+@@ -653,6 +654,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
+ - **2026-12-13 — confirmed by the designer**: the slice-10 decisions (supply allies, melee-only matchup).
+ - **2026-12-13 — alpha forms added** for tactics, screening/charge/Compel/Rearguard, fortress typing, Garrison, Sally/Relief/Assault, Technology Tier, Estate/Nation modifiers, Requisition, foraging, Warehousing and access; effects and numbers delegated by the designer.
++- **2026-12-13 — designer**: garrisons draw military labour from the population; the other slice-11 choices are confirmed. Stance numbers added.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Technology Tier = 2
+   - Data Structures > Army Roster = 1
+@@ -661,7 +663,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1
+   - Data Structures > Contingents and Army Composition (2026-11-10) = 1
+   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1
+-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2
++  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 3
+   - Data Structures > Combat Envelope = 2
+   - Data Structures > Traits & Interactions (sparse tags) = 1
+   - Data Structures > Estate / Nation Modifiers = 2
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 6ae5fef..b475ea3 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -303,6 +303,8 @@
+ "war.raid.men": {"value": 500, "status": "placeholder"},
+ "war.raid.supplyCut": {"value": 0.3, "status": "placeholder"},
+ "war.march.cohesion": {"value": 0.02, "status": "placeholder"},
++"warehouse.slowShare": {"value": 0.2, "status": "placeholder"},
++"warehouse.spoilScale": {"value": 1, "status": "placeholder"},
+ "war.garrison.men": {"value": 10, "status": "placeholder"},
+ "war.garrison.refill": {"value": 0.25, "status": "placeholder"},
+ "war.garrison.priority": {"value": 0.5, "status": "placeholder"},
+diff --git a/spec/ai_war__spec.md b/spec/ai_war__spec.md
+index 9c5047e..0a8b067 100644
+--- a/spec/ai_war__spec.md
++++ b/spec/ai_war__spec.md
+@@ -58,6 +58,7 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
+ 8. **Peace (2026-12-04, confirmed 2026-12-13).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else (the Peace Conference section above).
+ 9. **Mobilize** (2026-12-13). `mobilizeOrder`: at war, own armies exist, own men < `ai.war.mobilize.ratio` × men of the enemy Countries' armies; for each Region of own provinces bordering enemy-controlled ones (provinces sorted by id), the first valid `mobilize {scope: {kind: 'region', region}, at}`. `AI_WAR_DEFAULTS` holds the fallback ratio 1.
+ 10. **Demobilize** (2026-12-13, **(spec decision) confirmed 2026-12-13**). `demobilizeOrder`: owns armies, `atWar` with no Country or bloc, no hostile Campaign toward an existing Country, and `demobilize {scope: {kind: 'empire'}}` validates (there are levy units); then no mobilize, merge or tactic order that turn.
++11. **Stances** (2026-12-13). `stanceOrders`: one `setStance` per detachment whose units differ from `STANCE_FOR[wanted tactic]`.
+ 
+ ## Status
+ - **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` (2026-12-13, Rules 3, 5, 9). Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md` *(checked by reading `war/module.js` and the state accessors on 2026-12-04: they exist as used)*; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war). **2026-12-07**: `ai.peace.cooldown` is in `tuning.defaults.json` (run `npm run build:data`; `aiPeace.js` keeps `AI_PEACE_DEFAULTS` as a fallback).
+@@ -69,4 +70,4 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
+   - Data Structures > Inputs (read-only) = 1 / -
+   - Data Structures > Reserved interface (post-alpha) = 1 / -
+   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
+-  - Rules = 4 / 4
++  - Rules = 5 / 5
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index 33ec400..3721dca 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -165,7 +165,7 @@ grantsOver(ctx, grantor, axis) = axisGrants(ctx).filter(g => g.grantor === grant
+ | Axis | Engine hook (code) |
+ |---|---|
+ | CultureLanguageSovereignty | `titularForced(country)` = grantees that force titular status; read by Countries |
+-| MilitaryCap | `militaryCap(country)` = min `terms.maxMen`; `war.fieldUnits` validate rejects above it (tested); breach CB for neighbours: not in code |
++| MilitaryCap | `militaryCap(country)` = min `terms.maxMen`; `war.fieldUnits` validate rejects above it (tested); breach CB for neighbours: `capBreaches` in `diplomacy/module.js` (step 7) |
+ | ForeignPolicy | `ratify`: the party cannot ratify without the grantee's consent unless `reputation(grantee, party) ≥ veto.repMin` (tested); also the axis whose cession blocks a Merger (below) |
+ | TradeAccess | `tradeFactor(za, zb, good)` = 0 for `terms.embargo` against the named third Country (every good); also lowers `borderOpenness` to 0 |
+ | ResourceExportBan | `tradeFactor` = 0 for `terms.good` between grantor and grantee; Economics reads `derive.diplomacy.tradeFactor`; lowers `borderOpenness` by the share of goods banned |
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 6452b9e..e23e1a8 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -238,7 +238,8 @@ warehouse(p) = {capacity: number|null, stock: {good: qty}}          // capacity
+ zoneTake: draw pro rata from the zone's warehouses;  zoneAdd: into province warehouses by capacity headroom (finite capacity: overflow is lost); unlimited → first province
+ ```
+ - Markets are zone-pooled; `drawFromZone(ctx, province, good, qty)` (service `economics.draw`) serves War supply. Capacity is a province stock independent of zone membership.
+-- **Not in code**: per-turn spoilage (`decayRate` for perishables, slower for non-perishables, theft/seizure in unrest), Builders + Wealth construction, upkeep cost. Overflow is only lost at `zoneAdd`.
++- Spoilage: `spoilage(ctx)` at the end of `step3` (`warehouse.slowShare`, `warehouse.spoilScale`).
++- **Not in code**: theft/seizure in unrest, Builders + Wealth construction, upkeep cost. Overflow is only lost at `zoneAdd`.
+ - **Placeholder pools and extraction**:
+ ```js
+ extract(ctx, p, good):  wasteland → 0;  y(g) = resourceYield(g) × (province.resourceOverrides?.[g] ?? 1);  resourceYield = good === 'Timber' ? T('yield.timberPerForest') × forestation : T('yield.baseline') + (terrain.favor[good] ?? 0)
+@@ -300,7 +301,7 @@ Code: per-rule notes
+ - **Implemented, no direct test**: zone gravity/hubs inside one Country, price pass and capped flows, derived demand and water-filling processing, Land split, debt service with auto-default, Teaching, trade infrastructure decay, Government inventory accumulation.
+ - **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
+ - **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Confirmed 2026-12-12 (the formula and that the cells producing the output are the ones credited).
+-- **Not in code**: Ritual and Meteomancy contribution, Government buy, Estate-Tariffs and State tariffs (so tariffs do not lower border openness), Warehouse spoilage/theft/construction, planning posture, non-material channel delivery inside Economics, `currentFlow`, cross-zone lending, `setPoolSplit`, inventory consumption by upkeep, the essentialness weighting of the direct Requisition hit (polity), a Government Trade-infrastructure construction Event, the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness, a UI form for `defaultDebt`. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
++- **Not in code**: Ritual and Meteomancy contribution, Government buy, Estate-Tariffs and State tariffs (so tariffs do not lower border openness), Warehouse theft/construction, planning posture, non-material channel delivery inside Economics, `currentFlow`, cross-zone lending, `setPoolSplit`, inventory consumption by upkeep, the essentialness weighting of the direct Requisition hit (polity), a Government Trade-infrastructure construction Event, the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness, a UI form for `defaultDebt`. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
+ - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
+ - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
+ - **Confirmed 2026-11-15 (were spec decisions)**: `polityQueue` hand-offs (requisition hits carry `claimed`/`delivered`/`value`; defaults `{creditor, debtor, principal}`), `zone.openFloor`, the `borderOpenness` aggregate, no pull from unowned land or water across an owner boundary.
+@@ -322,5 +323,5 @@ Code: per-rule notes
+   - Data Structures > Trade-Zone Network = 4 / 4
+   - Data Structures > Trade-Zone Edges = 1 / -
+   - Data Structures > Estate-Tariffs = 1 / -
+-  - Data Structures > Warehousing (per province) = 1 / -
++  - Data Structures > Warehousing (per province) = 2 / 2
+   - Rules = 3 / -
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index b68e9b7..a02a099 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -66,7 +66,7 @@ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
+ - Armed-rung role unchanged (see Internal Armed Conflict). Open in kb: whether Siege Corps stays in the boost list.
+ 
+ ### Contingents and Army Composition (2026-11-10)
+-Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: per-unit stance table; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
++Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
+ ```js
+ // generation (mobilize)
+ poolShare(cell,p)    = cell.labour[p] / Σ_army cell.labour[q]      // (spec decision) labour generated, Retinue boost already inside
+@@ -230,7 +230,7 @@ clashes: attacker = the army that arrived this turn; loser retreats to `prev` or
+ ```
+ - **(code-led)** pairing is by unit size, not by detachment (the spread gate only removes detachments before pairing); no screening-strength contest, no sub-unit paired duels beyond the pair loop, no Rearguard effects, no gunpowder conditional, no per-round trace. Cohesion persists per unit, bounded [0,1], never reset.
+ - Target: detachment-aware pairing (Vanguard/Center/Rearguard roles), screening contest (mounted bypass vs forced reach engagement), `flankingBonus` from cascading reinforcement, Rearguard prevents encirclement and keeps routs orderly.
+-- **Tactic stances** (Balanced · Hold Formation · Aggressive · Cautious · Flanking-focused): stance is automatic per Contingent and Balanced in alpha; modifiers table in `ruleset.war.stances`.
++- **Tactic stances** (Balanced · Hold Formation · Aggressive · Cautious · Flanking-focused): stance is automatic per Contingent and Balanced in alpha; modifiers table `STANCES` in `war/tactics.js`.
+ 
+ ### Battle Report (resolution trace — 2026-11-10)
+ Code: `combat.js` (`fight` returns `rounds`, `battleReport`), `step.js` (`clashes`), `ctx.report.battles`, `ui/app.js` (`battleCard` in the turn report), `tests/war_supply_report.test.js`
+@@ -355,7 +355,7 @@ whitePeace (readout, derived, never stored) = no obligatory term and no accepted
+ ## Rules
+ Code: per-rule notes
+ 1. Roster = six pools (ruleset `kind: 'army'`) + Mage; variants are modifiers. Code: pools only; no Mage.
+-2. Units are origin-traced commitments (`unit.originCell`, `cell.labourCommitted`); garrisons are anonymous (not in code).
++2. Units are origin-traced commitments (`unit.originCell`, `cell.labourCommitted`); garrisons are anonymous in loss accounting and draw real labour.
+ 3. `hit()` deducts Killed from `cell.labour`, `labourCommitted`, `population` permanently.
+ 4. `chargeBonus`, `armorMitigation`, `armorSpeedPenalty` derived at resolution (target; absent from code).
+ 5. Envelope = base × Estate × terrain, then interactions; code today: base × terrain × cohesion × supply × tactic, interactions.
+@@ -402,6 +402,8 @@ Code: per-rule notes
+ 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede and treaty terms (no Sanction, no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
+ 
+ ### Gap closing (2026-12-13)
++- **Garrison labour** (`forts.js` `maintainGarrisons`, before `clashes`): `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`; commits and releases `cell.labourCommitted`; a province with no record reads as full strength.
++- **Stances**: `tactics.js` `STANCES` on `unit.stance`; dial `setStance {armyId, detachment, stance}`, valid only for non-player Countries.
+ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks in `war/modifiers.js` (`GAP_DEFAULTS`). Tests: `tests/war_gaps.test.js`.
+ - `war/tactics.js` `TACTICS` (`aggressive`/`defensive` = seek_battle/hold); read by `combat.js`, `positions.js` (`unitSpeed`), `step.js` (supply factor, cohesion, siege strength).
+ - `war/screening.js`: `screeningStrength`, `chargePlan` (reorders pairs in `fight`), `compel` → `battle|disengage|deflect` (`ctx.report.disengagements`). `combat.js`: rearguard pursuit and encirclement, `casualties` export.
+@@ -416,7 +418,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+ - **Written 2026-12-04, tests rewritten the same day and not run** (`tests/peace_conference.test.js`, 13 tests): the `war` Veto at sign-off (not at opening), editing signing nobody off, the AI's Veto-checked sign-off at step 7, the cession re-check at conclusion, the `whitePeace` readout and its display. **Risks to look at first**: the real `gate()` for an AI sign-off has never run (tests stand in `hooks.vetoed`); the peace `impact` (relief 0.2, cost 0.3 × ceded share) is a placeholder that no test runs against real Veto holders; `negotiation.js` now imports `gate` from the engine.
+ - **Written 2026-12-04 (later), tests written and not run, proposed** (`tests/enact_peace.test.js`, 3 tests, and `tests/ai_peace.test.js`, 10 tests; both added to `npm test` in `package.json`): `enactPeace` re-checks cessions and returns `{struck}` (`module.js` re-sent whole; the one-shot handler stores `lastProposal.struck`); `aiPeaceOrders` (`ai_war__spec.md`). **Risks to look at first**: `tests/war.test.js` runs the handler again (a one-shot cession without `from` is allowed through; one with a wrong `from` is now struck); `tests/ai_peace.test.js` and `tests/enact_peace.test.js` were missing from the `npm test` list until 2026-12-04 (the earlier changelog line that called `ai_peace` part of `npm test` was wrong at that time).
+ - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
+-- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Compel/Rearguard raids, Estate/Nation modifiers, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, the seven tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
++- **Not in code**: everything tagged (target): Mage pool, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+ - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
+ - **Decided 2026-11-12/13**: (1) `cell.warHarm` continues to exist as a cached derived value; War Exhaustion reads it (no kb change needed); (2) `armedRevolt` stays; (3) the kb's per-detachment tactic list is the target, the code's three army-wide tactics are a gap; (4) `actions__kb.md`/`actions__spec.md` no longer list `troopTraining`.
+ - **(spec decision, confirmed 2026-11-12)**: `state.war.standing`/`templates`/`showOfForce` locations; `unit.detachment` as the source of the derived `army.contingents`; `poolShare` from `cell.labour`; sorting algorithm details (deterministic order, `fill_ratio` by most-below-target pool, `take_share_of_remaining` in id order); template storage and `resortArmy` as an event; `setStandingShare` gate `retinue`; one army per Region per Mobilize; derived position geometry and troop-weighted merge; `depthTolerance` normaliser `war.speed.ref`; Reinforcement draws from free labour and raises `labourCommitted`; `army.pathSevered`.
+@@ -430,7 +432,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / 1
+   - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / 1
+   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / 1
+-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2 / 2
++  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 3 / 3
+   - Data Structures > Combat Envelope = 2 / 2
+   - Data Structures > Traits & Interactions (sparse tags) = 1 / -
+   - Data Structures > Estate / Nation Modifiers = 2 / 2
+diff --git a/src/modules/ai/aiWar.js b/src/modules/ai/aiWar.js
+index b7796bf..2b60e6b 100644
+--- a/src/modules/ai/aiWar.js
++++ b/src/modules/ai/aiWar.js
+@@ -44,6 +44,12 @@ function tacticOrders(ctx, cid, army, want) {
+   if (new Set(Object.values(want)).size === 1) return [{ ...base, id: `${id}.${turn}`, params: { armyId: army.id, tactic: want.center } }]
+   return differ.map(d => ({ ...base, id: `${id}.${d}.${turn}`, params: { armyId: army.id, detachment: d, tactic: want[d] } })) }
+ 
++const STANCE_FOR = { seek_battle: 'aggressive', aggressive: 'aggressive', hold: 'hold_formation', defensive: 'hold_formation', screen: 'cautious' }
++/** Each detachment's stance follows the tactic it is about to hold. */
++function stanceOrders(ctx, cid, army, want) {
++  return DETACHMENTS.flatMap(d => { const stance = STANCE_FOR[want[d]] ?? 'balanced', units = army.units.map(id => ctx.state.war.units[id]).filter(u => u && (u.detachment ?? 'center') === d)
++    return units.some(u => (u.stance ?? 'balanced') !== stance) ? [{ id: `ai.${cid}.stance.${army.id}.${d}.${ctx.state.meta.turn}`, actor: me(cid), type: 'setStance', params: { armyId: army.id, detachment: d, stance } }] : [] }) }
++
+ export function aiWarOrders(ctx) {
+   const out = [], W = ctx.state.war, turn = ctx.state.meta.turn, camps = ctx.state.ai?.diplomacy?.campaigns ?? {}, P = ctx.state.world.provinces
+   for (const [cid, c] of Object.entries(ctx.state.countries).sort(([x], [y]) => x.localeCompare(y))) {
+@@ -63,5 +69,5 @@ export function aiWarOrders(ctx) {
+     const merge = mergeOrder(ctx, cid, mine); if (merge) out.push(merge)                                  // 3. concentrate
+     const tactic = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'   // 4. tactic: the Rearguard holds while at war
+     const want = { vanguard: tactic, center: tactic, rearguard: enemies.length ? 'defensive' : tactic }
+-    for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want)) }
++    for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want), ...stanceOrders(ctx, cid, ar, want)) }
+   return out }
+diff --git a/src/modules/diplomacy/module.js b/src/modules/diplomacy/module.js
+index 37cd595..7080859 100644
+--- a/src/modules/diplomacy/module.js
++++ b/src/modules/diplomacy/module.js
+@@ -7,7 +7,16 @@ import { borderOpenness } from './border.js'
+ import { mergerReadout } from './merger.js'
+ import { resolveNegotiations, negotiationReadout, negotiationsOf } from './negotiation.js'
+ export { makeDiplomacyState }
+-export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
++/** A Country fielding more men than its MilitaryCap gives every neighbouring Country a Grievance casus belli (renewed only once the last one has lapsed). */
++export function capBreaches(ctx) {
++  const provinces = Object.entries(ctx.state.world.provinces)
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const cap = militaryCap(ctx, country); if (!Number.isFinite(cap)) continue
++    const men = Object.values(ctx.state.war.armies).filter(a => a.owner === country).reduce((s, a) => s + a.units.reduce((t, id) => t + (ctx.state.war.units[id]?.n ?? 0), 0), 0)
++    if (!(men > cap)) continue
++    const near = new Set(provinces.filter(([, p]) => p.owner === country).flatMap(([id]) => ctx.derive.worldmap.neighbors(id).map(n => ctx.state.world.provinces[n]?.owner)).filter(o => o && o !== country && ctx.state.countries[o]))
++    for (const o of [...near].sort()) if (!ctx.state.diplomacy.cbs.some(c => c.holder === o && c.target === country && c.reason === 'cap-breach')) grantCB(ctx, o, country, 'Grievance', 'cap-breach', ctx.T('cb.mag.sanction')) } }
++export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
+ export const diplomacyModule = { id: 'diplomacy', steps: { 7: step7 }, handlers: { 'diplomacy.warDeclared': warDeclared }, foreignVetoes,
+   derive: { observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
+     externallyRecognisedCB: (ctx, cb) => externallyRecognised(ctx, cb), treaties: ctx => ctx.state.diplomacy.treaties.filter(t => t.status === 'active'), proposals: ctx => ctx.state.diplomacy.proposals,
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 04e6d4d..0dee200 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -208,10 +208,15 @@ function ledgerUpdate(ctx, L0) {
+ import { stepTeaching } from './teaching.js'
+ import { stepNonMaterial } from './nonmaterial.js'
+ import { stepDefection } from './defection.js'
++/** Warehousing losses (kb): perishables spoil at the good's decay rate; the rest degrade at `warehouse.slowShare` of it. The numeraire keeps. */
++export function spoilage(ctx) {
++  const slow = ctx.ruleset.tuning?.['warehouse.slowShare']?.value ?? 0.2, scale = ctx.ruleset.tuning?.['warehouse.spoilScale']?.value ?? 1
++  for (const w of Object.values(ctx.state.economy.warehouses)) for (const g of Object.keys(w.stock)) { const good = ctx.ruleset.goods[g]; if (!good || good.numeraire) continue
++    w.stock[g] *= 1 - Math.min(1, scale * (good.decayRate ?? 0) * (good.perishable ? 1 : slow)) } }
+ export function step3(ctx) {
+   ctx.scratch = {}; ctx._grav = null
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx)
++  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); spoilage(ctx)
+   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index 7724498..51e3cde 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -9,7 +9,7 @@ import { armorParamOk, registerArmorActions } from './armor.js'
+ import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
+ import { registerFormationActions } from './formation.js'
+ import { registerSiegeActions } from './forts.js'
+-import { TACTIC_IDS } from './tactics.js'
++import { TACTIC_IDS, STANCES } from './tactics.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
+ const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
+@@ -21,6 +21,10 @@ export function registerWarActions(reg) {
+   registerTemplateActions(reg)
+   registerFormationActions(reg)
+   registerSiegeActions(reg)
++  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
++    validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
++    apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
++      for (const id of ar.units) { const u = ctx.state.war.units[id]; if ((u.detachment ?? 'center') === a.params.detachment) u.stance = a.params.stance } } })
+   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
+       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }
+diff --git a/src/modules/war/combat.js b/src/modules/war/combat.js
+index fda5146..6836fb7 100644
+--- a/src/modules/war/combat.js
++++ b/src/modules/war/combat.js
+@@ -1,7 +1,7 @@
+ // war/combat.js — battle: sub-units resolve pairwise through three sequential phases; state carries forward.
+ import { armorMitigation } from './armor.js'
+ import { engagedDetachments, detachmentOf, tacticOf, troopsIn } from './positions.js'
+-import { tacticStats } from './tactics.js'
++import { tacticStats, stanceStats } from './tactics.js'
+ import { estateMod, ammoMult, tk } from './modifiers.js'
+ import { chargePlan } from './screening.js'
+ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x)), sum = a => a.reduce((s, x) => s + x, 0)
+@@ -12,8 +12,8 @@ const terrainMod = (ctx, terrain, u) => ctx.ruleset.terrain[terrain]?.combat?.[u
+ const supplyMod = u => 0.5 + 0.5 * (u.supply ?? 1)
+ export function power(ctx, u, army, terrain, kind) {
+   const s = stat(ctx, u), base = kind === 'ranged' ? s.rangedAtk : s.meleeAtk
+-  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk * estateMod(ctx, u).atk * ammoMult(ctx, u) }
+-const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def * estateMod(ctx, u).def)
++  return base * u.n * terrainMod(ctx, terrain, u) * u.cohesion * supplyMod(u) * tacticMod(army, u).atk * stanceStats(u.stance).atk * estateMod(ctx, u).atk * ammoMult(ctx, u) }
++const defence = (ctx, u, army) => Math.max(0.1, stat(ctx, u).meleeDef * tacticMod(army, u).def * stanceStats(u.stance).def * estateMod(ctx, u).def)
+ function hit(ctx, u, dmg, army, log, src = null, kind = 'melee') {                                // casualties: Killed (permanent, from the origin cell) / Wounded (return after a delay)
+   const loss = Math.min(u.n, dmg * ctx.T('war.casualty.rate') / defence(ctx, u, army) * (1 - armorMitigation(ctx, u, src, kind))); if (loss <= 0) return 0
+   return casualties(ctx, u, loss, log) }
+@@ -36,26 +36,28 @@ export function fight(ctx, A, D, province) {
+   const la = line(A, 'A'), ld = line(D, 'D')
+   const pairs = Math.min(la.length, ld.length); if (!pairs) return { winner: la.length ? 'A' : 'D', score: {}, log, missed, rounds: [] }
+   let charging = chargePlan(ctx, A, la, D, ld); if (!charging.size && !la.some(u => tag(ctx, u) === 'mounted')) charging = chargePlan(ctx, D, ld, A, la)
+-  const charge = u => (charging.has(u.id) ? 1 + tk(ctx, 'war.k.charge') * stat(ctx, u).speed : 1)
++  const charge = u => (charging.has(u.id) ? 1 + tk(ctx, 'war.k.charge') * stat(ctx, u).speed * stanceStats(u.stance).charge : 1)
++  const flank = (base, u) => 1 + (base - 1) * stanceStats(u.stance).flank
+   const flankA = 1 + ctx.T('war.flank') * Math.min(1, (la.length - pairs) / pairs), flankD = 1 + ctx.T('war.flank') * Math.min(1, (ld.length - pairs) / pairs)
+   const inter = (x, y) => ctx.ruleset.war.interaction[tag(ctx, x)]?.[tag(ctx, y)] ?? 1
+-  const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: 'balanced', stance_B: 'balanced', matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
++  const main = us => Object.entries(us.reduce((m, u) => ({ ...m, [u.stance ?? 'balanced']: (m[u.stance ?? 'balanced'] ?? 0) + u.n }), {})).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'balanced'
++  const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: main(la), stance_B: main(ld), matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
+   const skirmish = round('skirmish', 'ranged exchange'), melee = round('melee', 'paired duels'), edge = { A: 0, B: 0 }
+   for (let i = 0; i < pairs; i++) {
+     const a = la[i], d = ld[i], ranged = u => tag(ctx, u) === 'ranged'
+     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
+     const harass = u => (ranged(u) ? 1 : ctx.ruleset.war.harassVsMelee)
+-    const sa = power(ctx, a, A, terrain, 'ranged') * flankA * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flankD * harass(a)
++    const sa = power(ctx, a, A, terrain, 'ranged') * flank(flankA, a) * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flank(flankD, d) * harass(a)
+     skirmish.casualties_B += hit(ctx, d, sa, D, log, a, 'ranged'); skirmish.casualties_A += hit(ctx, a, sd, A, log, d, 'ranged')
+     edge.A += (inter(a, d) - 1) * a.n; edge.B += (inter(d, a) - 1) * d.n
+     // 2. melee (charge/reach interaction table)
+-    const ma = power(ctx, a, A, terrain, 'melee') * flankA * inter(a, d) * charge(a), md = power(ctx, d, D, terrain, 'melee') * flankD * inter(d, a) * charge(d)
++    const ma = power(ctx, a, A, terrain, 'melee') * flank(flankA, a) * inter(a, d) * charge(a), md = power(ctx, d, D, terrain, 'melee') * flank(flankD, d) * inter(d, a) * charge(d)
+     melee.casualties_B += hit(ctx, d, ma, D, log, a, 'melee'); melee.casualties_A += hit(ctx, a, md, A, log, d, 'melee') }
+   melee.matchup_A = matchup(edge.A); melee.matchup_B = matchup(edge.B)
+   // 3. rout
+   const score = { A: sum(la.map(u => u.n * u.cohesion)), D: sum(ld.map(u => u.n * u.cohesion)) }, winner = score.A > score.D ? 'A' : 'D'
+   const [W, L, lw, ll] = winner === 'A' ? [A, D, la, ld] : [D, A, ld, la]
+-  for (const u of lw) u.cohesion = clamp(u.cohesion + ctx.T('war.cohesion.win'), 0, 1); for (const u of ll) u.cohesion = clamp(u.cohesion - ctx.T('war.cohesion.loss'), 0, 1)
++  for (const u of lw) u.cohesion = clamp(u.cohesion + ctx.T('war.cohesion.win'), 0, 1); for (const u of ll) u.cohesion = clamp(u.cohesion - ctx.T('war.cohesion.loss') * stanceStats(u.stance).cohesionLoss, 0, 1)
+   const agg = sum(ll.map(u => u.cohesion)) / (ll.length || 1)
+   const rout = round('rout', agg < ctx.T('war.rout.threshold') ? 'clean break, pursuit' : 'orderly withdrawal'), ran = winner === 'A' ? 'casualties_B' : 'casualties_A'
+   // Rearguard: a present one keeps the broken force in order; with none at all, a much larger winner encircles it
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index b6d4d27..073a60c 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -8,19 +8,49 @@ export const fortEdge = (ctx, a, b) => { const e = ctx.state.world.edges[edgeKey
+ /** 'hard' blocks movement until reduced; 'soft' only interdicts Supply. */
+ export const blockadeType = (ctx, a, b) => (HARD_EDGES.includes(ctx.state.world.edges[edgeKey(a, b)]?.type) || [a, b].some(p => P(ctx)[p].forestation >= ctx.T('war.forest.block')) ? 'hard' : 'soft')
+ 
+-// ---- Garrison: anonymous men per province, full until a siege wears it down ----
++// ---- Garrison: a recurring claim on the Army labour of the province's Region. Losses are not traced to war harm (anonymous), but the dead leave the cells. ----
++// `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`. Strength points = men / war.garrison.men. A province with no record yet reads as full (what it can muster).
++const sum = a => a.reduce((s, x) => s + x, 0)
++const scaleOf = ctx => tk(ctx, 'war.garrison.men')
+ export const garrisonCapacity = (ctx, p) => ctx.T('war.garrison.perPop') * P(ctx)[p].population
+-export const garrisonStrength = (ctx, p) => Math.min(W(ctx).garrisons?.[p] ?? Infinity, garrisonCapacity(ctx, p))
+-export const setGarrison = (ctx, p, n) => { (W(ctx).garrisons ??= {})[p] = Math.max(0, n) }
+-/** Refill per turn, outside a siege: refill x the Region's priority dial x capacity. */
+-export function refillGarrisons(ctx) {
+-  for (const [p, n] of Object.entries(W(ctx).garrisons ?? {})) { if (W(ctx).sieges[p]) continue
++export const garrisonStrength = (ctx, p) => { const g = W(ctx).garrisons?.[p]; return g ? Math.min(g.men / scaleOf(ctx), garrisonCapacity(ctx, p)) : garrisonCapacity(ctx, p) }
++const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot.assignment[p]; return Object.keys(ctx.state.polity.cells).filter(k => k.endsWith(`|${region}`)).sort() }
++/** Commits up to `men` free Army labour of the Region, in proportion to what each cell and pool has free. */
++function draw(ctx, p, g, men) {
++  const slots = []
++  for (const key of regionCells(ctx, p)) for (const [pool, n] of Object.entries(ctx.state.polity.cells[key].labour ?? {})) { if (!ctx.ruleset.pools[pool]?.combat) continue
++    const free = n - (ctx.state.polity.cells[key].labourCommitted?.[pool] ?? 0); if (free > 0) slots.push([key, pool, free]) }
++  const total = sum(slots.map(s => s[2])), take = Math.min(men, total); if (!(take > 0)) return
++  for (const [key, pool, free] of slots) { const n = take * free / total, c = ctx.state.polity.cells[key]; (c.labourCommitted ??= {})[pool] = (c.labourCommitted[pool] ?? 0) + n
++    const had = g.from.find(f => f[0] === key && f[1] === pool); if (had) had[2] += n; else g.from.push([key, pool, n]) }
++  g.men += take }
++/** Takes `men` out of the garrison, in proportion to its sources. `dead` of them also leave the population; the rest return to free labour. */
++function remove(ctx, g, men, dead = 0) {
++  const out = Math.min(men, g.men); if (!(out > 0)) return
++  const share = out / g.men, deadShare = Math.min(1, dead / out)
++  for (const f of g.from) { const [key, pool, n] = f, x = n * share, c = ctx.state.polity.cells[key]; f[2] = n - x; if (!c) continue
++    c.labourCommitted[pool] = Math.max(0, (c.labourCommitted[pool] ?? 0) - x)
++    const killed = x * deadShare; if (killed > 0) { c.labour[pool] = Math.max(0, (c.labour[pool] ?? 0) - killed); c.population = Math.max(0, c.population - killed) } }
++  g.men -= out }
++/** Battle or siege losses: the garrison falls to `strength` points. */
++export function setGarrison(ctx, p, strength) {
++  const g = ((W(ctx).garrisons ??= {})[p] ??= { men: garrisonCapacity(ctx, p) * scaleOf(ctx), from: [] })
++  const lost = g.men - Math.max(0, strength) * scaleOf(ctx); if (lost > 0) remove(ctx, g, lost, lost * (1 - ctx.T('war.wounded.share'))) }
++/** Each turn: the provinces of Countries at war hold a garrison. First muster = capacity x min(1, 2 x priority); later refills 0.25 x priority x capacity (none under siege).
++ *  Peace, occupation or a lost province sends the men home. `atWar(country)` is step.js's. */
++export function maintainGarrisons(ctx, atWar) {
++  const all = (W(ctx).garrisons ??= {})
++  for (const [p, prov] of Object.entries(P(ctx)).sort(([a], [b]) => (a < b ? -1 : 1))) {
++    const need = prov.owner && !W(ctx).occupations[p] && atWar(prov.owner)
++    if (!need) { if (all[p]) { remove(ctx, all[p], all[p].men); delete all[p] } continue }
+     const region = ctx.state.world.regionSnapshot.assignment[p], priority = W(ctx).garrisonPriority?.[region] ?? tk(ctx, 'war.garrison.priority')
+-    const next = n + tk(ctx, 'war.garrison.refill') * priority * garrisonCapacity(ctx, p)
+-    if (next >= garrisonCapacity(ctx, p)) delete W(ctx).garrisons[p]; else W(ctx).garrisons[p] = next } }
+-/** The garrison as a full unit for one battle: a temporary unit (no origin cell, so no cell harm). `done()` writes the survivors back. */
++    const cap = garrisonCapacity(ctx, p) * scaleOf(ctx)
++    if (!all[p]) { draw(ctx, p, all[p] = { men: 0, from: [] }, cap * Math.min(1, 2 * priority)); continue }
++    if (all[p].men > cap * 1.02) remove(ctx, all[p], all[p].men - cap)
++    else if (!W(ctx).sieges[p] && cap - all[p].men > 0.02 * cap) draw(ctx, p, all[p], Math.min(cap - all[p].men, tk(ctx, 'war.garrison.refill') * priority * cap)) } }   // a small shortfall is left alone, so population drift does not churn labour
++/** The garrison as a full unit for one battle: a temporary unit (no origin cell, so no war harm). `done()` books the losses. */
+ export function garrisonUnit(ctx, p, armyId) {
+-  const id = `garrison:${p}`, scale = tk(ctx, 'war.garrison.men'), n = garrisonStrength(ctx, p) * scale        // fighting men per point of garrison strength
++  const id = `garrison:${p}`, scale = scaleOf(ctx), n = garrisonStrength(ctx, p) * scale
+   W(ctx).units[id] = { id, army: armyId, pool: 'Shock Infantry', n, cohesion: 1, supply: 1, originCell: 'garrison', detachment: 'center' }
+   return { id, n, done: () => { setGarrison(ctx, p, W(ctx).units[id].n / scale); delete W(ctx).units[id] } } }
+ 
+diff --git a/src/modules/war/screening.js b/src/modules/war/screening.js
+index 3764b7f..f7bcc78 100644
+--- a/src/modules/war/screening.js
++++ b/src/modules/war/screening.js
+@@ -1,12 +1,12 @@
+ // war/screening.js — screening_strength and what it decides (kb: Screening, Evasion / Compel, Detachment roles): charge bypass, Compel, raids.
+ import { detachmentOf, tacticOf, armySpeed } from './positions.js'
+-import { tacticStats } from './tactics.js'
++import { tacticStats, stanceStats } from './tactics.js'
+ import { tk } from './modifiers.js'
+ const DISCIPLINE = { 'Shock Infantry': 1, 'Pike Infantry': 1.2, Skirmishers: 0.8, Cavalry: 1, Artillery: 0.6, 'Siege Corps': 0.7 }
+ const stat = (ctx, u) => ctx.ruleset.pools[u.pool].combat
+ const has = (ctx, u, t) => (stat(ctx, u).tags ?? []).includes(t)
+ /** Sum of men x discipline x reach_bonus x tactic modifier x cohesion. */
+-export const screeningStrength = (ctx, army, units) => units.reduce((s, u) => s + u.n * (stat(ctx, u).discipline ?? DISCIPLINE[u.pool] ?? 1) * (has(ctx, u, 'reach') ? tk(ctx, 'war.screen.reach') : 1) * tacticStats(tacticOf(army, detachmentOf(u))).screen * (u.cohesion ?? 1), 0)
++export const screeningStrength = (ctx, army, units) => units.reduce((s, u) => s + u.n * (stat(ctx, u).discipline ?? DISCIPLINE[u.pool] ?? 1) * (has(ctx, u, 'reach') ? tk(ctx, 'war.screen.reach') : 1) * tacticStats(tacticOf(army, detachmentOf(u))).screen * stanceStats(u.stance).screen * (u.cohesion ?? 1), 0)
+ export const detachmentUnits = (ctx, army, d) => army.units.map(id => ctx.state.war.units[id]).filter(u => u && u.n > 0 && detachmentOf(u) === d)
+ export const detachmentScreen = (ctx, army, d) => screeningStrength(ctx, army, detachmentUnits(ctx, army, d))
+ 
+diff --git a/src/modules/war/step.js b/src/modules/war/step.js
+index 18e8218..e9b0d83 100644
+--- a/src/modules/war/step.js
++++ b/src/modules/war/step.js
+@@ -1,6 +1,6 @@
+ // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
+ import { stepAllowed, findPath, bfsDistance } from './graph.js'
+-import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, refillGarrisons } from './forts.js'
++import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons } from './forts.js'
+ import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
+ import { compel, detachmentScreen } from './screening.js'
+ import { tacticStats } from './tactics.js'
+@@ -54,6 +54,7 @@ function supply(ctx) {
+     for (const u of units) { u.supply = clamp01(u.supply * statsOf(army, u).supply)
+       if (army.arrived && tacticOf(army, detachmentOf(u)) === 'forced_march') u.cohesion = clamp01(u.cohesion - tk(ctx, 'war.march.cohesion'))
+       if (u.supply < 0.5) u.cohesion = clamp01(u.cohesion - 0.02) } } }
++const garrisons = ctx => maintainGarrisons(ctx, country => W(ctx).wars.some(w => w.active && (w.a === country || w.b === country)))
+ /** `raid` tactic. In enemy land it destroys warehouse stock; a raiding Vanguard next to an enemy army cuts its supply if it beats that army's Rearguard screen. */
+ function raids(ctx) {
+   for (const army of Object.values(W(ctx).armies)) {
+@@ -140,4 +141,4 @@ function recover(ctx) {
+   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
+   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
+     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
+-export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); clashes(ctx); sieges(ctx); refillGarrisons(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
++export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); garrisons(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+diff --git a/src/modules/war/tactics.js b/src/modules/war/tactics.js
+index 6501bec..01516d6 100644
+--- a/src/modules/war/tactics.js
++++ b/src/modules/war/tactics.js
+@@ -6,3 +6,9 @@ export const TACTICS = { balanced: base, seek_battle: seek, raid: { ...base, def
+   siege: { ...base, atk: 0.9, def: 0.9, siege: 1.5 }, hold, screen: { ...base, atk: 0.7, def: 0.9, screen: 1.4 }, blockade: { ...base, atk: 0.9 }, aggressive: seek, defensive: hold }
+ export const TACTIC_IDS = Object.keys(TACTICS)
+ export const tacticStats = id => TACTICS[id] ?? base
++
++/** Tactic Stances (kb Rules > Battle Resolution). The player's Contingents are always balanced; AI-War sets stances. */
++const plain = { atk: 1, def: 1, screen: 1, charge: 1, flank: 1, cohesionLoss: 1 }
++export const STANCES = { balanced: plain, hold_formation: { ...plain, atk: 0.9, def: 1.15, screen: 1.2 }, aggressive: { ...plain, atk: 1.15, def: 0.9, screen: 0.85, charge: 1.25 },
++  cautious: { ...plain, atk: 0.9, charge: 0.8, cohesionLoss: 0.5 }, flanking: { ...plain, screen: 0.85, flank: 1.5 } }
++export const stanceStats = id => STANCES[id] ?? plain
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 70b7813..4eed7de 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -81,6 +81,7 @@ export const FORMS = {
+   fieldUnits: { group: 'War', title: 'Field an army', fields: o => [sel('originCell', 'Origin cell', o.myCells), sel('pool', 'Army pool', o.armyPools), num('n', 'Men', 20, { min: 1 }), { name: 'at', label: 'Muster at', type: 'text', default: o.selectedProvince ?? '' }],
+     build: v => ({ params: { originCell: v.originCell, composition: { [v.pool]: +v.n }, at: v.at || undefined } }) },
+   orderMove: { group: 'War', title: 'Order an army to move', fields: o => [sel('armyId', 'Army', o.armies), { name: 'to', label: 'To province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.armyId && v.to ? { params: { armyId: v.armyId, to: v.to } } : { error: 'army and destination required' }) },
++  setTitularNations: { group: 'Government', title: 'Declare the titular Nations', fields: () => [{ name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return nations.length ? { params: { nations } } : { error: 'name at least one Nation' } } },
+   setGarrisonPriority: { group: 'War', title: 'Set a Region\u2019s garrison priority', fields: o => [sel('region', 'Region', o.regions), num('value', 'Priority (0 = field units first, 1 = garrisons first)', 0.5)], build: v => (v.region ? { params: { region: v.region, value: Number(v.value) } } : { error: 'no Region' }) },
+   sally: { group: 'War', title: 'Sally from a besieged province', fields: o => [{ name: 'province', label: 'Besieged province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province ? { params: { province: v.province } } : { error: 'no province' }) },
+   assault: { group: 'War', title: 'Assault with Siege Corps', fields: o => [sel('armyId', 'Army', o.armies)], build: v => (v.armyId ? { params: { armyId: v.armyId } } : { error: 'no army' }) },
+diff --git a/tests/war_gaps.test.js b/tests/war_gaps.test.js
+index dbcf0b2..7754b59 100644
+--- a/tests/war_gaps.test.js
++++ b/tests/war_gaps.test.js
+@@ -5,7 +5,7 @@ import { TACTIC_IDS, tacticStats } from '../src/modules/war/tactics.js'
+ import { ammoMult, estateMod } from '../src/modules/war/modifiers.js'
+ import { compel, chargePlan } from '../src/modules/war/screening.js'
+ import { armySpeed } from '../src/modules/war/positions.js'
+-import { blockadeType, garrisonUnit, garrisonStrength, refillGarrisons } from '../src/modules/war/forts.js'
++import { blockadeType, garrisonUnit, garrisonStrength, maintainGarrisons } from '../src/modules/war/forts.js'
+ import { stepAllowed } from '../src/modules/war/graph.js'
+ import { acquireUpkeep } from '../src/modules/war/logistics.js'
+ const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
+@@ -42,10 +42,13 @@ test('fortress: river and forest forts block, open ones do not; a fort passes it
+   c.state.world.edges['a|b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
+ })
+ 
+-test('garrison: fights as a unit, keeps its losses, refills by the Region priority', () => {
+-  const c = fake(), g = garrisonUnit(c, 'a', 'g'); close(c.state.war.units[g.id].n, 20); c.state.war.units[g.id].n = 5; g.done()
++test('garrison: fights as a unit, keeps its losses, refills from the Region labour by priority', () => {
++  const c = fake(); c.state.polity.cells['k|r'] = { labour: { 'Shock Infantry': 1000 }, labourCommitted: {}, population: 2000 }
++  const g = garrisonUnit(c, 'a', 'g'); close(c.state.war.units[g.id].n, 20); c.state.war.units[g.id].n = 5; g.done()
+   close(garrisonStrength(c, 'a'), 0.5); assert.equal(c.state.war.units[g.id], undefined)
+-  c.state.war.garrisonPriority = { r: 1 }; refillGarrisons(c); close(garrisonStrength(c, 'a'), 1)
++  c.state.war.garrisonPriority = { r: 1 }; c.state.world.provinces.a.owner = 'x'; maintainGarrisons(c, () => true)
++  close(garrisonStrength(c, 'a'), 1, '5 men + 0.25 x 1 x 20'); close(c.state.polity.cells['k|r'].labourCommitted['Shock Infantry'], 5, 'only the refill is committed here')
++  maintainGarrisons(c, () => false); close(c.state.polity.cells['k|r'].labourCommitted['Shock Infantry'], 0, 'home at peace'); assert.equal(c.state.war.garrisons.a, undefined)
+ })
+ 
+ test('modifiers: Estate on the pool envelope; gunpowder degrades below cold steel without ammunition', () => {

@@ -1,3 +1,10 @@
+import { stepShowOfForce, showOfForce } from './showOfForce.js'
+import { upkeepMult } from './kinds.js'
+import { armyPosition } from './positions.js'
+import { stepStandingCost, standingBurden } from './standing.js'
+import { standingPetitions } from './mobilization.js'
+import { retinueBoost } from './retinue.js'
+import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
 import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
 import { stance, approves } from '../../kernel/stance.js'
 import { isBloc, martialCost, resolveInternalPeace, activeBlocs } from './internal.js'
@@ -14,7 +21,7 @@ export function warScore(ctx, side) {                                           
 export function peaceEvaluation(ctx, side, enemy, terms) {                                           // willingness to ACCEPT peace: weak/exhausted -> yes, strong + terms costly -> no; WarScore is only the modifier
   const own = sum(Object.values(W(ctx).armies).filter(a => a.owner === side).map(a => armyStrength(ctx, a))), foe = sum(Object.values(W(ctx).armies).filter(a => a.owner === enemy).map(a => armyStrength(ctx, a)))
   const myProvs = Object.values(ctx.state.world.provinces).filter(p => p.owner === side).length || 1, cede = (terms.cede ?? []).filter(c => c.from === side).length / myProvs, gain = (terms.cede ?? []).filter(c => c.to === side).length / myProvs
-  return stance(side, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + ctx.T('war.peace.exh') * countryExhaustion(ctx, side) - ctx.T('war.peace.cede') * cede + ctx.T('war.peace.cede') * gain - ctx.T('war.peace.treaty') * (terms.treaties ?? []).filter(t => (t.kind === 'Dependency' ? t.subject : t.target) === side).length,
+  return stance(side, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + ctx.T('war.peace.exh') * countryExhaustion(ctx, side) - ctx.T('war.peace.cede') * cede + ctx.T('war.peace.cede') * gain - ctx.T('war.peace.treaty') * (terms.treaties ?? []).filter(t => (t.kind === 'Dependency' ? t.subject : t.kind === 'Demand' ? t.to : t.kind === 'Sanction' ? t.target ?? t.to : t.target) === side).length,
     modifier: () => 1 + ctx.T('war.peace.scoreWeight') * Math.tanh(warScore(ctx, side) / 50) }) }
 /** A ratified peace: its treaty terms are installed, its cessions change the province owner (Regions re-derive at step 8), the Occupation of both sides is removed and the war ends.
  *  Shared by the one-shot `proposePeace` handler and by a concluded Peace Conference session (diplomacy/negotiation.js, via `services.war.enactPeace`).
@@ -37,6 +44,6 @@ const handlers = {
     const r = enactPeace(ctx, w, terms); if (r.struck.length) w.lastProposal.struck = r.struck } }
 /** military upkeep demand per supply-source province: [{province, good, qty}] — Economics adds it to zone demand and reserves it in the cascade */
 export function upkeepBySource(ctx) { const out = []
-  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n }) }
+  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
   return out }
-export const warModule = { id: 'war', steps: { 4: step4 }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b) }, services: { enactPeace } }
+export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }

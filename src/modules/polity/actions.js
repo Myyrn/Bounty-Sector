@@ -1,6 +1,7 @@
 // polity/actions.js — Government action types (with `impact` for gating/acceptance) and the first cell action types.
 import { scopeCtx } from '../administration/module.js'
 import { covers } from '../../kernel/scope.js'
+import { registerReformActions } from './reforms.js'
 import { parseCellKey } from '../../kernel/ids.js'
 const clamp01 = x => Math.min(1, Math.max(0, x))
 const cellsMap = ctx => ctx.state.polity.cells
@@ -11,6 +12,7 @@ const tax = (ctx, key) => ctx.derive.polity.duty(key, 'Taxation', { market: 0, w
 const EI = 'extraction_investment'
 
 export function registerPolityActions(reg) {
+  registerReformActions(reg)
   // ---------------- Government (and Country) actions
   // `axisShift(ctx, a)` (optional) = the act's realized direction on the Portrait axes, evaluated by the engine BEFORE apply and snapshotted on the Decision Log entry (`loads`);
   // `axisLoads` stays the static default (gating stance, older log entries). Tax rise / bigger requisition = Extraction (+1); tax cut / smaller or lifted requisition = Investment (-1). Sign everywhere: + = Pole A.
@@ -53,6 +55,11 @@ export function registerPolityActions(reg) {
     utility: (ctx, key) => { const c = cellsMap(ctx)[key], inv = ctx.derive.polity.compliance(key).involuntary, anger = maxGrievance(c, ['subsistence', 'fairness'])
       const r = tax(ctx, key), burden = clamp01((r.market * (c.salesValue ?? 0) + r.wealth * c.wealth) / scale(ctx, c)); return anger * (1 - inv) - ctx.T('defy.risk') * inv + 0.5 * burden },
     validate: () => ({ ok: true }), apply: (ctx, a) => { const c = cellsMap(ctx)[a.actor.key]; c.defiance = { ...(c.defiance ?? {}), tax: clamp01((a.params.scale ?? 1) * (1 - ctx.derive.polity.compliance(a.actor.key).involuntary)) } } })
+  // Strike / Duty-withholding: the cell's Levy and Requisition are not delivered and half that share of its labour stays idle
+  reg.register({ id: 'dutyWithholding', module: 'polity', class: 'commitment', cellAvailability: 'defiance', minRung: 2, defaultVisibility: 'public', costs: () => [], axisLoads: { [EI]: -1 },
+    propose: (ctx, key) => (Number(ctx.derive.polity.duty(key, 'Levy', 0)) > 0 || Number(ctx.derive.polity.duty(key, 'Requisition', 0)) > 0 ? {} : null),
+    utility: (ctx, key) => { const inv = ctx.derive.polity.compliance(key).involuntary; return maxGrievance(cellsMap(ctx)[key], ['subsistence', 'fairness']) * (1 - inv) - ctx.T('defy.risk') * inv },
+    validate: () => ({ ok: true }), apply: (ctx, a) => { const c = cellsMap(ctx)[a.actor.key]; c.defiance = { ...(c.defiance ?? {}), duty: clamp01((a.params.scale ?? 1) * (1 - ctx.derive.polity.compliance(a.actor.key).involuntary)) } } })
   reg.register({ id: 'hoard', module: 'polity', class: 'commitment', cellAvailability: 'permitted', minRung: 1, defaultVisibility: 'covert', costs: () => [], axisLoads: {},
     propose: () => ({}), utility: (ctx, key) => (cellsMap(ctx)[key].grievance?.subsistence ?? 0) * 0.5 - 0.05,
     validate: () => ({ ok: true }), apply: (ctx, a) => { cellsMap(ctx)[a.actor.key].hoardFrac = ctx.T('hoard.frac') * (a.params.scale ?? 1) } })

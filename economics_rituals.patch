@@ -1,0 +1,412 @@
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index 9b8bcd5..046bef9 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,22 +1,22 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":308},
+-  {"l":2,"t":"Data Structures","s":26,"e":216},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":318},
++  {"l":2,"t":"Data Structures","s":26,"e":226},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":49,"e":64},
+   {"l":3,"t":"Consumption Tiers","s":65,"e":87},
+   {"l":3,"t":"Non-Material Consumption Channel","s":88,"e":101},
+-  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":102,"e":115},
+-  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":116,"e":126},
+-  {"l":3,"t":"Money (settled 2026-11-02)","s":127,"e":142},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":143,"e":159},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":160,"e":169},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":170,"e":174},
+-  {"l":3,"t":"Trade-Zone Network","s":175,"e":181},
+-  {"l":3,"t":"Trade-Zone Edges","s":182,"e":188},
+-  {"l":3,"t":"Estate-Tariffs","s":189,"e":196},
+-  {"l":3,"t":"Warehousing (per province)","s":197,"e":216},
+-  {"l":2,"t":"Rules","s":217,"e":250},
+-  {"l":2,"t":"Cross-references","s":251,"e":266},
+-  {"l":2,"t":"Status","s":267,"e":308}
++  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":102,"e":124},
++  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":125,"e":135},
++  {"l":3,"t":"Money (settled 2026-11-02)","s":136,"e":151},
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":152,"e":168},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":169,"e":178},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":179,"e":183},
++  {"l":3,"t":"Trade-Zone Network","s":184,"e":190},
++  {"l":3,"t":"Trade-Zone Edges","s":191,"e":197},
++  {"l":3,"t":"Estate-Tariffs","s":198,"e":206},
++  {"l":3,"t":"Warehousing (per province)","s":207,"e":226},
++  {"l":2,"t":"Rules","s":227,"e":260},
++  {"l":2,"t":"Cross-references","s":261,"e":276},
++  {"l":2,"t":"Status","s":277,"e":318}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index a8c69ac..457dad2 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":330},
+-  {"l":2,"t":"Data Structures","s":5,"e":267},
++  {"l":1,"t":"Economics — Specification","s":1,"e":331},
++  {"l":2,"t":"Data Structures","s":5,"e":268},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+@@ -9,13 +9,13 @@
+   {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":86,"e":95},
+   {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":96,"e":104},
+   {"l":3,"t":"Money (settled 2026-11-02)","s":105,"e":118},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":119,"e":146},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":147,"e":158},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":159,"e":200},
+-  {"l":3,"t":"Trade-Zone Network","s":201,"e":219},
+-  {"l":3,"t":"Trade-Zone Edges","s":220,"e":227},
+-  {"l":3,"t":"Estate-Tariffs","s":228,"e":235},
+-  {"l":3,"t":"Warehousing (per province)","s":236,"e":267},
+-  {"l":2,"t":"Rules","s":268,"e":295},
+-  {"l":2,"t":"Status","s":296,"e":330}
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":119,"e":147},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":148,"e":159},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":160,"e":201},
++  {"l":3,"t":"Trade-Zone Network","s":202,"e":220},
++  {"l":3,"t":"Trade-Zone Edges","s":221,"e":228},
++  {"l":3,"t":"Estate-Tariffs","s":229,"e":236},
++  {"l":3,"t":"Warehousing (per province)","s":237,"e":268},
++  {"l":2,"t":"Rules","s":269,"e":296},
++  {"l":2,"t":"Status","s":297,"e":331}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 7dee1e5..ebeb275 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -134,3 +134,10 @@
+ - ui: standing purchase fields on the spending form; form for trade infrastructure.
+ - tuning (**run `npm run build:data`**): `infra.govCostPerLevel`, `infra.builderPerLevel`, `credit.ceilingMultiple`, `credit.ceilingFloor`.
+ - Tests: `tests/economics_treasury.test.js` (3, added to `npm test`). **Not run.**
++
++## 2026-12-14 (Economics, slice 16: Rituals and Estate-tariffs)
++- designer: Estate tariffs charge goods entering the zone where the holder rules; rituals for food shortage, unrest and war.
++- economics: three rituals with `performRitual`; Estate-tariff levy; reagent demand in zones with Meteomancers. UI form.
++- data gap: neither scenario has Reagent Gathering labour, so no Processed Reagents exist and rituals cannot yet be performed there.
++- tuning (**run `npm run build:data`**): `ritual.reagentStock`, `tariff.estate`.
++- Tests: `tests/economics_ritual.test.js` (3, added to `npm test`). **Not run.**
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 9113d1a..128eb2a 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -111,7 +111,16 @@ Questions, Culture/Clergy with the grievance their output relieves. For
+ landholding Estates the computation uses the Land layer (below).
+ - **Teaching (settled 2026-11-02)** has two outputs. *Retraining* is credited as the **marginal value the conversion adds**, as a flow while conversion happens (not a permanent credit; avoids double-counting with the receiving cell's own output). *Education/propaganda* directed at cells is valued like Culture (need relief delivered: Identity, Awareness).
+ - **Meteomancy/Theurgy (settled 2026-11-02, revised 2026-11-03)** is its own arcane pool (not Clergy) and **not a mana-like commodity**. Its rituals are preconditions for special actions (Actions: Ritual) that directly resolve, alleviate or change a crisis. Every **population-scale** ritual type gets a **manually authored relative price**, a multiple of the numeraire (a unit of Refined Precious Metals, the money metal) — relative, never absolute; **character-scale rituals are post-alpha**. The authored price is the ritual's value in numeraire units: contribution = authored price × rituals performed (× the general pool-scarcity factor applied to every pool). There is **no scarcity market and no live-crisis demand term**; a crisis is changed by the ritual's own authored effect. Reagent inputs are real goods, but their cost is not itself contribution.
+-- **Open**: the ritual catalogue (which rituals exist in alpha) and their effects; the prices themselves (numbers pass).
++- **Alpha catalogue (crises chosen by the designer 2026-12-14; effects and numbers placeholders)**: one per crisis.
++
++| Ritual | crisis | lasts | Meteomancy labour | Reagents | authored price | effect on completion |
++|---|---|---|---|---|---|---|
++| Calling the rains | food shortage | 2 turns | 20 | 4 | 30 | next harvest's Agriculture output in the Region ×1.25 |
++| Consecration | unrest | 1 | 15 | 3 | 20 | every Grievance in the Region ×0.7 |
++| War storm | battle / siege | 1 | 25 | 5 | 40 | in the Region: enemy armies cohesion −0.2, own +0.1, own sieges +10% of the capture threshold |
++
++  A Government performs one at a time per Region, pays the price and the reagents from the Ledger, and the labour is committed until completion. Cells performing rituals themselves is not built.
++- **Open**: more rituals (epidemic and others).
+ 
+ ### Land (ownership share — settled 2026-11-02)
+ Land ownership is a Right (Internal Politics checklist) expressed as a
+@@ -190,7 +199,8 @@ investment. Cross-Empire edges additionally gated by Diplomacy.
+ ```
+ shipment_value_realized = base_value − State_tariff(origin) − Σ estate_tariff(transit) − State_tariff(destination)
+ ```
+-**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers. Estate-tariffs are not built.
++**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers.
++**Estate-tariffs, alpha form (designer, 2026-12-14)**: cells holding Local Jurisdiction levy on goods **entering the zone where they rule**: 5% of the inbound value, paid from Wealth by the zone's other cells, shared by population. Throughput is unchanged.
+ Levied by any Actor/Estate-cell holding Local Jurisdiction over a transited
+ province. Affects extracted value only, never `throughput_cap`.
+ 
+@@ -302,6 +312,6 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
+   - Data Structures > Trade-Zone Network = 4
+   - Data Structures > Trade-Zone Edges = 1
+-  - Data Structures > Estate-Tariffs = 2
++  - Data Structures > Estate-Tariffs = 3
+   - Data Structures > Warehousing (per province) = 3
+   - Rules = 3
+diff --git a/package.json b/package.json
+index 3ab9339..1778ed2 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index ad13e09..51c3212 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -312,6 +312,8 @@
+ "infra.builderPerLevel": {"value": 1, "status": "placeholder"},
+ "credit.ceilingMultiple": {"value": 5, "status": "placeholder"},
+ "credit.ceilingFloor": {"value": 500, "status": "placeholder"},
++"ritual.reagentStock": {"value": 10, "status": "placeholder"},
++"tariff.estate": {"value": 0.05, "status": "placeholder"},
+ "planning.waste": {"value": 0.02, "status": "placeholder"},
+ "credit.spread": {"value": 0.01, "status": "placeholder"},
+ "credit.spreadInfra": {"value": 4, "status": "placeholder"},
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 3b3f4ba..a066286 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -138,6 +138,7 @@ creditClearing (one pass per zone, cells sorted by key):
+ ```
+ - Debt service comes after the cascade and taxation. **Default consequences (kb rev 2, implemented 2026-11-15)**: polity step 5 consumes `polityQueue.defaults` (`readPolityQueue`, `internal_politics__spec.md`, Credit default consequences): the creditor cell takes an Opinion-toward-Government hit and a Fairness grievance, each `coefficient × loss`, `loss = principal / (wealth + principal)`; the debtor takes no extra hit (its net-position effect works through the removed obligation and Demotion's `netPosition`). **Cross-Country remedy (kb rev 3, designer 2026-12-07; code 2026-12-07, not run)**: in the same function, when the creditor cell's Country differs from the debtor's (`gov:<country>` names it; a cell debtor resolves through its Region), the creditor's Country is granted a Rights-tier CB against the debtor's Country, reason `restitution`, magnitude `cb.mag.default` (1, placeholder, in the tuning file), through `services.diplomacy.grantCB`; event-based (decays with `cb.decay.Rights`), for the automatic default and the voluntary one alike; no separate reputation penalty; an absent Diplomacy service means no CB. Economics itself holds no CB code (`diplomacy__spec.md`, Casus Belli).
+ - **The voluntary Default (2026-12-04; ungated and CB confirmed by the designer 2026-12-07)**: `defaultDebt` runs at step 2 and `ctx.polityQueue` is one object of the turn's ctx, so its hits are read by polity step 5 of the same turn (`readPolityQueue` reads only `d.creditor`, `d.debtor` and `d.principal`: **re-read in `polity/step.js` on 2026-12-07**, so a `gov:` debtor id is handled); the removed records are not seen by this turn's `debtService`. **No Veto domain covers it** (settled 2026-12-07: ungated and public as coded). **(spec decisions, still to confirm)**: the whole principal is repudiated, the optional `creditor` narrows it to one cell's records; borrowing stays possible afterwards; repudiating again with nothing owed is rejected; no extra reputation or Decision-Log content beyond the public log entry.
++- **Rituals and Estate-tariffs** (2026-12-14, `ritual.js`, `tests/economics_ritual.test.js`): `performRitual {ritual, province}`; `state.economy.rituals` (resolved after the cascade in `step3`), `state.economy.harvest[region]` (read once by extraction); `ritualDemand` asks each zone with Meteomancers for `ritual.reagentStock` Processed Reagents; `collectEstateTariffs` on `ctx.scratch.flows` (rate `tariff.estate`); `ruleset.rituals.<id>` overrides the catalogue.
+ - **Government borrowing ceiling** (2026-12-14): `borrowRoom` caps the clearing demand; `gov.lastRevenue` is written by `ledgerUpdate`. Tests: `tests/economics_treasury.test.js`.
+ - **Cross-zone lending** (2026-12-13): `planning.js` `crossZoneLending` / `spreadOf`, called by `creditClearing` before matching (bisection on the rate gap).
+ - **Not in code**: interest accrual beyond `principal × rate` per turn, the Government's own Wealth/net-position (the Ledger is not a cell).
+@@ -241,7 +242,7 @@ zoneTake: draw pro rata from the zone's warehouses;  zoneAdd: into province ware
+ ```
+ - Markets are zone-pooled; `drawFromZone(ctx, province, good, qty)` (service `economics.draw`) serves War supply. Capacity is a province stock independent of zone membership.
+ - `economics/trade.js` (2026-12-13, `tests/economics_gaps.test.js`): `capacityOf` (`w.capacity ?? capPerPop × population + w.built`), `spoilage`, `warehouseUpkeep`, `collectTariffs` (after `taxation`, on `ctx.scratch.borderFlows`), actions `setTariff {rate}`, `buildWarehouse {province, amount}`, `governmentBuy {good, qty, province}`; `state.economy.tariffs[country]`.
+-- **Not in code**: Estate-tariffs, private warehouse construction. Overflow is only lost at `zoneAdd`.
++- **Not in code**: private warehouse construction, cell-performed rituals. Overflow is only lost at `zoneAdd`.
+ - **Placeholder pools and extraction**:
+ ```js
+ extract(ctx, p, good):  wasteland → 0;  y(g) = resourceYield(g) × (province.resourceOverrides?.[g] ?? 1);  resourceYield = good === 'Timber' ? T('yield.timberPerForest') × forestation : T('yield.baseline') + (terrain.favor[good] ?? 0)
+@@ -303,7 +304,7 @@ Code: per-rule notes
+ - **Implemented, no direct test**: zone gravity/hubs inside one Country, price pass and capped flows, derived demand and water-filling processing, Land split, debt service with auto-default, Teaching, trade infrastructure decay, Government inventory accumulation.
+ - **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
+ - **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Confirmed 2026-12-12 (the formula and that the cells producing the output are the ones credited).
+-- **Not in code**: Ritual and Meteomancy contribution, Estate-Tariffs, non-material channel delivery inside Economics, `currentFlow`, `setPoolSplit`, the essentialness weighting of the direct Requisition hit (polity), the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
++- **Not in code**: Ritual and Meteomancy contribution, non-material channel delivery inside Economics, `currentFlow`, `setPoolSplit`, the essentialness weighting of the direct Requisition hit (polity), the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
+ - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
+ - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
+ - **Confirmed 2026-11-15 (were spec decisions)**: `polityQueue` hand-offs (requisition hits carry `claimed`/`delivered`/`value`; defaults `{creditor, debtor, principal}`), `zone.openFloor`, the `borderOpenness` aggregate, no pull from unowned land or water across an owner boundary.
+@@ -324,6 +325,6 @@ Code: per-rule notes
+   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2 / 2
+   - Data Structures > Trade-Zone Network = 4 / 4
+   - Data Structures > Trade-Zone Edges = 1 / -
+-  - Data Structures > Estate-Tariffs = 2 / 2
++  - Data Structures > Estate-Tariffs = 3 / 3
+   - Data Structures > Warehousing (per province) = 3 / 3
+   - Rules = 3 / -
+diff --git a/src/modules/economics/actions.js b/src/modules/economics/actions.js
+index 6727591..0f22cf5 100644
+--- a/src/modules/economics/actions.js
++++ b/src/modules/economics/actions.js
+@@ -4,6 +4,7 @@ import { covers } from '../../kernel/scope.js'
+ import { registerTradeActions } from './trade.js'
+ import { registerPlanningActions } from './planning.js'
+ import { registerTreasuryActions } from './treasury.js'
++import { registerRitualActions } from './ritual.js'
+ import { scopeCtx } from '../administration/module.js'
+ import { addOpinionMod } from '../polity/cellstate.js'
+ import { opinionModDecay } from '../polity/transfer.js'
+@@ -61,6 +62,7 @@ export function registerEconomicsActions(reg) {
+   registerTradeActions(reg)
+   registerPlanningActions(reg)
+   registerTreasuryActions(reg)
++  registerRitualActions(reg)
+   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const p = a.params ?? {}, g = govOf(ctx, a)
+       if (!g) return no('a Government act')
+diff --git a/src/modules/economics/ritual.js b/src/modules/economics/ritual.js
+new file mode 100644
+index 0000000..0e4daff
+--- /dev/null
++++ b/src/modules/economics/ritual.js
+@@ -0,0 +1,76 @@
++// economics/ritual.js — the first Ritual catalogue (actions kb: Ritual; economics kb: Meteomancy/Theurgy valued at an authored price) and Estate-tariffs.
++// Catalogue: one ritual each for food shortage, unrest and war (designer, 2026-12-14). Effects, prices and thresholds are placeholders; `ruleset.rituals.<id>` overrides.
++import { parseCellKey } from '../../kernel/ids.js'
++import * as D from './derive.js'
++import { buyQuote } from './trade.js'
++const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
++export const POOL = 'Meteomancy/Theurgy', REAGENT = 'Processed Reagents'
++export const RITUALS = {
++  rain_calling: { name: 'Calling the rains (food)', duration: 2, labour: 20, reagents: 4, price: 30, harvest: 1.25 },
++  consecration: { name: 'Consecration (unrest)', duration: 1, labour: 15, reagents: 3, price: 20, grievance: 0.7 },
++  war_storm: { name: 'War storm (battle and siege)', duration: 1, labour: 25, reagents: 5, price: 40, enemyCohesion: 0.2, ownCohesion: 0.1, siege: 0.1 } }
++export const ritualOf = (ctx, id) => (RITUALS[id] ? { ...RITUALS[id], ...ctx.ruleset.rituals?.[id] } : null)
++export const ritualKey = (ctx, k, d) => ctx.ruleset?.tuning?.[k]?.value ?? d
++const regionOf = (ctx, p) => ctx.state.world.regionSnapshot.assignment[p]
++const regionCells = (ctx, region) => Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).sort()
++const free = c => Math.max(0, (c.labour?.[POOL] ?? 0) - (c.labourCommitted?.[POOL] ?? 0))
++const zoneReagents = (ctx, province) => sum((D.zones(ctx)[D.zoneOf(ctx, province)] ?? [province]).map(p => ctx.state.economy.warehouses[p]?.stock[REAGENT] ?? 0))
++function takeReagents(ctx, province, qty) { let left = qty
++  for (const p of D.zones(ctx)[D.zoneOf(ctx, province)] ?? [province]) { const s = ctx.state.economy.warehouses[p]?.stock; if (!s) continue
++    const n = Math.min(left, s[REAGENT] ?? 0); if (n > 0) { s[REAGENT] -= n; left -= n } } }
++/** Zones with Meteomancers want a small stock of reagents, so the chain that makes them has a demand. */
++export function ritualDemand(ctx) {
++  const zones = new Set(Object.entries(ctx.state.polity.cells).filter(([, c]) => (c.labour?.[POOL] ?? 0) > 0).map(([k]) => D.cellZone(ctx, k)))
++  for (const z of zones) { const m = (ctx.scratch.mil[z] ??= {}); m[REAGENT] = Math.max(m[REAGENT] ?? 0, ritualKey(ctx, 'ritual.reagentStock', 10)) } }
++/** Agriculture multiplier a completed rain ritual leaves for the next harvest. */
++export const harvestBonus = (ctx, region, pool) => (pool === 'Agriculture' ? ctx.state.economy.harvest?.[region] ?? 1 : 1)
++
++/** Step 3, after the cascade: finished rituals pay the performers their authored price (their contribution) and take effect. */
++export function resolveRituals(ctx) {
++  const e = ctx.state.economy, keep = []
++  for (const r of e.rituals ?? []) { if (ctx.state.meta.turn < r.done) { keep.push(r); continue }
++    const def = ritualOf(ctx, r.ritual), total = sum(r.from.map(f => f[1]))
++    for (const [key, n] of r.from) { const c = ctx.state.polity.cells[key]; if (!c) continue
++      c.labourCommitted[POOL] = Math.max(0, (c.labourCommitted[POOL] ?? 0) - n); const pay = r.paid * n / total; c.wealth += pay; c.salesValue = (c.salesValue ?? 0) + pay; c.salesValueBase = (c.salesValueBase ?? 0) + pay }
++    applyEffect(ctx, r, def)
++  }
++  e.rituals = keep }
++function applyEffect(ctx, r, def) {
++  const region = regionOf(ctx, r.province)
++  if (def.harvest) (ctx.state.economy.harvest ??= {})[region] = def.harvest
++  if (def.grievance !== undefined) for (const k of regionCells(ctx, region)) { const g = ctx.state.polity.cells[k].grievance; for (const ch of Object.keys(g ?? {})) g[ch] *= def.grievance }
++  if (def.siege === undefined) return
++  const W = ctx.state.war, enemy = o => W.wars.some(w => w.active && ((w.a === r.country && w.b === o) || (w.b === r.country && w.a === o)))
++  for (const army of Object.values(W.armies)) { if (regionOf(ctx, army.position) !== region) continue
++    const change = army.owner === r.country ? def.ownCohesion : enemy(army.owner) ? -def.enemyCohesion : 0
++    if (change) for (const id of army.units) { const u = W.units[id]; u.cohesion = clamp01(u.cohesion + change) } }
++  for (const [p, s] of Object.entries(W.sieges)) if (s.besieger === r.country && regionOf(ctx, p) === region) s.progress += def.siege * ctx.T('war.siege.capture') }
++
++export function registerRitualActions(reg) {
++  reg.register({ id: 'performRitual', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => { const g = a.actor?.kind === 'government' ? ctx.state.admin.governments[a.actor.country] : null, { ritual, province } = a.params ?? {}, no = x => ({ ok: false, reasons: [x] })
++      if (!g) return no('a Government act'); const def = ritualOf(ctx, ritual); if (!def) return no('unknown ritual')
++      if (ctx.state.world.provinces[province]?.owner !== a.actor.country) return no('the province must belong to the Country')
++      const region = regionOf(ctx, province); if ((ctx.state.economy.rituals ?? []).some(r => regionOf(ctx, r.province) === region)) return no('a ritual is already under way in the Region')
++      if (sum(regionCells(ctx, region).map(k => free(ctx.state.polity.cells[k]))) < def.labour) return no(`needs ${def.labour} free ${POOL} labour in the Region`)
++      if (zoneReagents(ctx, province) < def.reagents) return no(`needs ${def.reagents} ${REAGENT} in the trade zone`)
++      return (g.ledger ?? 0) >= def.price + def.reagents * buyQuote(ctx, province, REAGENT).price ? { ok: true } : no('not enough in the Ledger') },
++    apply: (ctx, a) => { const g = ctx.state.admin.governments[a.actor.country], { ritual, province } = a.params, def = ritualOf(ctx, ritual), keys = regionCells(ctx, regionOf(ctx, province))
++      const total = sum(keys.map(k => free(ctx.state.polity.cells[k]))), from = []
++      if (total < def.labour || zoneReagents(ctx, province) < def.reagents) return                     // spent by an earlier order of the same resolution
++      for (const k of keys) { const c = ctx.state.polity.cells[k], n = def.labour * free(c) / total; if (n > 0) { from.push([k, n]); (c.labourCommitted ??= {})[POOL] = (c.labourCommitted[POOL] ?? 0) + n } }
++      const cost = def.reagents * buyQuote(ctx, province, REAGENT).price, sellers = keys.map(k => ctx.state.polity.cells[k]), pop = sum(sellers.map(c => c.population)) || 1
++      takeReagents(ctx, province, def.reagents); g.ledger -= def.price + cost; for (const c of sellers) c.wealth += cost * c.population / pop
++      ;(ctx.state.economy.rituals ??= []).push({ ritual, province, country: a.actor.country, from, paid: def.price, done: ctx.state.meta.turn + def.duration - 1 }) } })
++}
++
++// ---- Estate-tariffs: the holders of Local Jurisdiction in a zone levy on goods entering it (designer, 2026-12-14). Extracted value only, never throughput.
++export function collectEstateTariffs(ctx) {
++  const rate = ritualKey(ctx, 'tariff.estate', 0.05); if (!(rate > 0) || !ctx.scratch.flows?.length) return
++  const byZone = {}; for (const f of ctx.scratch.flows) byZone[f.to] = (byZone[f.to] ?? 0) + f.value
++  const inZone = {}; for (const k of Object.keys(ctx.state.polity.cells).sort()) (inZone[D.cellZone(ctx, k)] ??= []).push(k)
++  for (const [zone, value] of Object.entries(byZone)) {
++    const keys = inZone[zone] ?? [], holders = keys.filter(k => ctx.derive.polity.right(k, 'LocalJurisdiction') === true), payers = keys.filter(k => !holders.includes(k)); if (!holders.length || !payers.length) continue
++    const cells = ks => ks.map(k => ctx.state.polity.cells[k]), pp = sum(cells(payers).map(c => c.population)), hp = sum(cells(holders).map(c => c.population)); if (!(pp > 0 && hp > 0)) continue
++    let got = 0; for (const c of cells(payers)) { const x = Math.min(c.wealth, rate * value * c.population / pp); c.wealth -= x; got += x }
++    for (const c of cells(holders)) c.wealth += got * c.population / hp } }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 247dec7..919c6a2 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -5,6 +5,7 @@ import { resolveAllocation } from '../../kernel/allocation.js'
+ import { scopeCtx } from '../administration/module.js'
+ import * as D from './derive.js'
+ import { blendWeights, planEfficiency, crossZoneLending } from './planning.js'
++import { ritualDemand, harvestBonus, resolveRituals, collectEstateTariffs } from './ritual.js'
+ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
+ import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
+ import { poolUnmetFrom } from './upkeep.js'
+@@ -33,6 +34,7 @@ function production(ctx) {
+   const credit = (key, g, q) => { if (q > 0) { prod[key] ??= {}; prod[key][g] = (prod[key][g] ?? 0) + q } }
+   ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}
+   ctx.scratch.mil = {}; for (const r of ctx.derive.war?.upkeepBySource?.() ?? []) { const z = D.zoneOf(ctx, r.province); ((ctx.scratch.mil[z] ??= {})[r.good] = (ctx.scratch.mil[z][r.good] ?? 0) + r.qty) }   // military demand (War state, via derive)
++  ritualDemand(ctx)
+   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
+   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
+   const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
+@@ -50,8 +52,8 @@ function production(ctx) {
+   for (const [g, def] of Object.entries(ctx.ruleset.goods)) {
+     if (def.tier !== 'raw') continue
+     for (const p of Object.keys(ctx.state.world.provinces)) {
+-      const out = D.extract(ctx, p, g); if (out <= 0) continue
+-      const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool
++      const base = D.extract(ctx, p, g); if (base <= 0) continue
++      const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool, out = base * harvestBonus(ctx, region, pool)
+       const ks = Object.keys(cells(ctx)).filter(k => parseCellKey(k).region === region)
+       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
+       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
+@@ -92,7 +94,7 @@ function production(ctx) {
+       })
+     }
+   }
+-  ctx.scratch.prod = prod
++  ctx.scratch.prod = prod; delete ctx.state.economy.harvest                  // a rain ritual serves one harvest
+ }
+ function landSplit(ctx) {                                              // holders take their share of a province's output first (Σ shares ≤ 1)
+   const land = ctx.state.economy.land ?? {}
+@@ -128,12 +130,13 @@ function pricePass(ctx) {
+   const base = g => ctx.ruleset.goods[g].baseValue
+   const pre = (z, g) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl
+   const ownerOf = z => ctx.state.world.provinces[zs[z][0]]?.owner ?? null
+-  ctx.scratch.borderFlows = []
++  ctx.scratch.borderFlows = []; ctx.scratch.flows = []
+   for (const [a, b] of D.zoneEdges(ctx)) for (const g of goods) {       // cross-zone flows: one pass, capped by throughput
+     const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a], origin = ownerOf(lo), destination = ownerOf(hi), border = origin !== destination
+     const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - tariffOf(ctx, origin)) * (1 - tariffOf(ctx, destination)) : 1)
+     if (pre(hi, g) > pre(lo, g) * (1 + ctx.T('flow.friction'))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
+       if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q
++        ctx.scratch.flows.push({ to: hi, value: q * pre(lo, g) })
+         if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, value: q * pre(lo, g) }) } } }
+   ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
+   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
+@@ -225,7 +228,7 @@ import { stepDefection } from './defection.js'
+ export function step3(ctx) {
+   ctx.scratch = {}; ctx._grav = null
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
++  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 83b8b70..32bd9be 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -86,6 +86,7 @@ export const FORMS = {
+   orderMove: { group: 'War', title: 'Order an army to move', fields: o => [sel('armyId', 'Army', o.armies), { name: 'to', label: 'To province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.armyId && v.to ? { params: { armyId: v.armyId, to: v.to } } : { error: 'army and destination required' }) },
+   setPlanningPosture: { group: 'Government', title: 'Set the planning posture', fields: () => [num('posture', 'Central planning (0 = market, 1 = fully planned)', 0)], build: v => ({ params: { posture: Number(v.posture) } }) },
+   constructTradeInfra: { group: 'Government', title: 'Build trade infrastructure', fields: o => [{ name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }, num('levels', 'Levels to add', 5)], build: v => (v.province ? { params: { province: v.province, levels: Number(v.levels) } } : { error: 'no province' }) },
++  performRitual: { group: 'Government', title: 'Perform a Ritual', fields: o => [sel('ritual', 'Ritual', ['rain_calling', 'consecration', 'war_storm']), { name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province ? { params: { ritual: v.ritual, province: v.province } } : { error: 'no province' }) },
+   setTariff: { group: 'Government', title: 'Set the State tariff', fields: () => [num('rate', 'Rate on goods crossing the border (0 to 1)', 0)], build: v => ({ params: { rate: Number(v.rate) } }) },
+   buildWarehouse: { group: 'Government', title: 'Build warehouse capacity', fields: o => [{ name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }, num('amount', 'Capacity to add', 100)], build: v => (v.province ? { params: { province: v.province, amount: Number(v.amount) } } : { error: 'no province' }) },
+   governmentBuy: { group: 'Government', title: 'Buy goods for the inventory', fields: o => [{ name: 'good', label: 'Good', type: 'text', default: 'Grain' }, num('qty', 'Quantity', 10), { name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province && v.good ? { params: { good: v.good, qty: Number(v.qty), province: v.province } } : { error: 'name a good and a province' }) },
+diff --git a/tests/economics_ritual.test.js b/tests/economics_ritual.test.js
+new file mode 100644
+index 0000000..611797f
+--- /dev/null
++++ b/tests/economics_ritual.test.js
+@@ -0,0 +1,31 @@
++// Rituals and Estate-tariffs (economics/ritual.js). WRITTEN 2026-12-14, not run. Fake ctx.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { registerRitualActions, resolveRituals, collectEstateTariffs, harvestBonus } from '../src/modules/economics/ritual.js'
++const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
++const fake = () => ({ ruleset: { tuning: {}, goods: { 'Processed Reagents': { baseValue: 2 } } }, T: () => 100,
++  derive: { worldmap: { neighbors: () => [], regionProvinces: () => ['p'], presence: () => 1 }, economics: { zoneOf: () => 'p', priceLevel: () => 1 }, polity: { right: k => k.startsWith('n|nobility') } },
++  state: { meta: { turn: 1 }, economy: { warehouses: { p: { stock: { 'Processed Reagents': 10 } } }, tradeInfra: {}, lastOutput: {} }, world: { provinces: { p: { owner: 'a', population: 100 } }, regionSnapshot: { assignment: { p: 'r' } } },
++    admin: { governments: { a: { ledger: 100 } } }, war: { wars: [], armies: {}, units: {}, sieges: {} },
++    polity: { cells: { 'n|peasants|r': { population: 90, wealth: 100, labour: { 'Meteomancy/Theurgy': 40 }, labourCommitted: {}, grievance: { fairness: 0.5 } }, 'n|nobility|r': { population: 10, wealth: 0, labour: {}, labourCommitted: {} } } } } })
++const order = ritual => ({ actor: { kind: 'government', country: 'a' }, params: { ritual, province: 'p' } })
++const types = {}; registerRitualActions({ register: t => { types[t.id] = t } })
++
++test('a ritual needs labour, reagents and Ledger; on completion it pays the performers and takes effect', () => {
++  const c = fake(), act = types.performRitual; assert.ok(act.validate(c, order('consecration')).ok); assert.ok(!act.validate(c, order('flood')).ok)
++  act.apply(c, order('consecration'))
++  const cell = c.state.polity.cells['n|peasants|r']; close(cell.labourCommitted['Meteomancy/Theurgy'], 15); close(c.state.economy.warehouses.p.stock['Processed Reagents'], 7)
++  assert.ok(!act.validate(c, order('consecration')).ok, 'one at a time in a Region')
++  resolveRituals(c); close(cell.labourCommitted['Meteomancy/Theurgy'], 0); close(cell.grievance.fairness, 0.35); close(cell.salesValue, 20); assert.equal(c.state.economy.rituals.length, 0)
++})
++
++test('rain calling lasts two turns and raises only Agriculture', () => {
++  const c = fake(); types.performRitual.apply(c, order('rain_calling'))
++  resolveRituals(c); assert.equal(c.state.economy.rituals.length, 1); c.state.meta.turn = 2; resolveRituals(c)
++  close(harvestBonus(c, 'r', 'Agriculture'), 1.25); close(harvestBonus(c, 'r', 'Mining'), 1)
++})
++
++test('Estate-tariff: goods entering a zone pay its Local Jurisdiction holders', () => {
++  const c = fake(); c.scratch = { flows: [{ to: 'p', value: 200 }] }
++  collectEstateTariffs(c); const w = k => c.state.polity.cells[k].wealth; close(w('n|peasants|r') + w('n|nobility|r'), 100, 'only moved, never created')
++})

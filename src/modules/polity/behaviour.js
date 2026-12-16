@@ -15,7 +15,8 @@ export function crisisSeverity(ctx, addresses, country) {            // read fro
 export function acceptance(ctx, key, a, cost) {
   const country = countryOf(ctx, key), addr = a.params?.addresses ?? [], c = cells(ctx)[key]
   const costs = Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
-  const burdenShare = clamp01(0.5 * cost / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
+  const burden = (ctx.ruleset.tuning?.['war.standing.burden']?.value ?? 0) * (ctx.derive.war?.standingBurden?.(key) ?? 0)      // uncompensated standing-army cost borne by this cell (war/standing.js; 0 while off)
+  const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
 export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto (privileges, not a parameter)

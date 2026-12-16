@@ -1,0 +1,425 @@
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index daf06bf..e9abb57 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":411},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":413},
+   {"l":2,"t":"Data Structures","s":37,"e":327},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":77},
+   {"l":3,"t":"Reputational Leverage","s":78,"e":90},
+@@ -14,7 +14,7 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":228,"e":238},
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":239,"e":308},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":309,"e":327},
+-  {"l":2,"t":"Rules","s":328,"e":361},
+-  {"l":2,"t":"Cross-references","s":362,"e":374},
+-  {"l":2,"t":"Status","s":375,"e":411}
++  {"l":2,"t":"Rules","s":328,"e":363},
++  {"l":2,"t":"Cross-references","s":364,"e":376},
++  {"l":2,"t":"Status","s":377,"e":413}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 1dfc18f..ad0e366 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,40 +1,40 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":647},
+-  {"l":2,"t":"Data Structures","s":55,"e":529},
+-  {"l":3,"t":"Technology Tier","s":57,"e":65},
+-  {"l":3,"t":"Army Roster","s":66,"e":71},
+-  {"l":3,"t":"Fielded Unit (Standing Commitment)","s":72,"e":90},
+-  {"l":3,"t":"Levy, Standing Army and Mobilization (2026-11-10)","s":91,"e":110},
+-  {"l":3,"t":"Retinue Right and military contribution (2026-11-10)","s":111,"e":118},
+-  {"l":3,"t":"Contingents and Army Composition (2026-11-10)","s":119,"e":200},
+-  {"l":3,"t":"Reinforcement (proposed — 2026-11-11)","s":201,"e":215},
+-  {"l":3,"t":"Garrison (Recurring Claim — distinct from field units)","s":216,"e":223},
+-  {"l":3,"t":"Combat Envelope","s":224,"e":231},
+-  {"l":3,"t":"Traits & Interactions (sparse tags)","s":232,"e":242},
+-  {"l":3,"t":"Estate / Nation Modifiers","s":243,"e":252},
+-  {"l":3,"t":"Armor","s":253,"e":261},
+-  {"l":3,"t":"Terrain Combat Modifier","s":262,"e":271},
+-  {"l":3,"t":"Army Position & Maneuver","s":272,"e":309},
+-  {"l":3,"t":"Evasion / Compel","s":310,"e":314},
+-  {"l":3,"t":"Supply","s":315,"e":329},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":330,"e":340},
+-  {"l":3,"t":"Settlements","s":341,"e":348},
+-  {"l":3,"t":"Siege State","s":349,"e":360},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":361,"e":373},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":374,"e":387},
+-  {"l":3,"t":"Army Tactics","s":388,"e":396},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":397,"e":409},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":410,"e":424},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":425,"e":434},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":435,"e":437},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":438,"e":450},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":451,"e":453},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":454,"e":456},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":457,"e":460},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":461,"e":480},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":481,"e":496},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":497,"e":529},
+-  {"l":2,"t":"Rules","s":530,"e":577},
+-  {"l":2,"t":"Cross-references","s":578,"e":589},
+-  {"l":2,"t":"Status","s":590,"e":647}
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":691},
++  {"l":2,"t":"Data Structures","s":55,"e":571},
++  {"l":3,"t":"Technology Tier","s":57,"e":68},
++  {"l":3,"t":"Army Roster","s":69,"e":74},
++  {"l":3,"t":"Fielded Unit (Standing Commitment)","s":75,"e":93},
++  {"l":3,"t":"Levy, Standing Army and Mobilization (2026-11-10)","s":94,"e":113},
++  {"l":3,"t":"Retinue Right and military contribution (2026-11-10)","s":114,"e":121},
++  {"l":3,"t":"Contingents and Army Composition (2026-11-10)","s":122,"e":203},
++  {"l":3,"t":"Reinforcement (proposed — 2026-11-11)","s":204,"e":218},
++  {"l":3,"t":"Garrison (Recurring Claim — distinct from field units)","s":219,"e":229},
++  {"l":3,"t":"Combat Envelope","s":230,"e":240},
++  {"l":3,"t":"Traits & Interactions (sparse tags)","s":241,"e":251},
++  {"l":3,"t":"Estate / Nation Modifiers","s":252,"e":264},
++  {"l":3,"t":"Armor","s":265,"e":273},
++  {"l":3,"t":"Terrain Combat Modifier","s":274,"e":283},
++  {"l":3,"t":"Army Position & Maneuver","s":284,"e":321},
++  {"l":3,"t":"Evasion / Compel","s":322,"e":332},
++  {"l":3,"t":"Supply","s":333,"e":353},
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":354,"e":367},
++  {"l":3,"t":"Settlements","s":368,"e":375},
++  {"l":3,"t":"Siege State","s":376,"e":390},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":391,"e":403},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":404,"e":417},
++  {"l":3,"t":"Army Tactics","s":418,"e":438},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":439,"e":451},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":452,"e":466},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":467,"e":476},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":477,"e":479},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":480,"e":492},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":493,"e":495},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":496,"e":498},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":499,"e":502},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":503,"e":522},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":523,"e":538},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":539,"e":571},
++  {"l":2,"t":"Rules","s":572,"e":619},
++  {"l":2,"t":"Cross-references","s":620,"e":631},
++  {"l":2,"t":"Status","s":632,"e":691}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 0bfd469..9850933 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":451},
++  {"l":1,"t":"War — Specification","s":1,"e":460},
+   {"l":2,"t":"Data Structures","s":5,"e":354},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+@@ -34,6 +34,7 @@
+   {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":308,"e":315},
+   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":316,"e":320},
+   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":321,"e":354},
+-  {"l":2,"t":"Rules","s":355,"e":403},
+-  {"l":2,"t":"Status","s":404,"e":451}
++  {"l":2,"t":"Rules","s":355,"e":412},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":404,"e":412},
++  {"l":2,"t":"Status","s":413,"e":460}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 450c1cd..00143ce 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -102,3 +102,11 @@
+ - war: supply follows kb: occupation interdicts, besieged provinces are no source, allied territory counts, Mountain edge rule.
+ - war + engine + ui: Battle Report (`ctx.report.battles`, a card per battle in the turn report).
+ - Tests: `tests/war_supply_report.test.js` (4, added to `npm test`), one more in `tests/ai_war.test.js`. **Not run.**
++
++## 2026-12-13 (War, slice 11: remaining kb/spec/code gaps)
++- designer: confirmed slice-10 decisions; delegated effects and numbers for the listed gaps.
++- war: seven tactics; screening, charge bypass, Compel, Rearguard; fortress typing and reduction; stored Garrison, Sally, Relief, Assault; Technology Tier, Estate and Nation modifiers; Requisition override, Vanguard foraging, Warehousing preference.
++- diplomacy: `MilitaryAccess` treaty. UI: three new orders, tactic and treaty options, disengagement lines.
++- fixed: `tests/war_tactics.test.js` (slice 8) used an EngineClient API that does not exist.
++- tuning (**run `npm run build:data`**): new keys; `war.k.charge` 0.5 -> 0.1.
++- Tests: `tests/war_gaps.test.js` (7, added to `npm test`). **Not run.**
+diff --git a/kb/ai_war__kb.md b/kb/ai_war__kb.md
+index 95ce3d9..4ac3707 100644
+--- a/kb/ai_war__kb.md
++++ b/kb/ai_war__kb.md
+@@ -47,7 +47,7 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+ 7. **War declaration** belongs to AI-Diplomacy (Strike Campaign: Declare War with goals proportionate to the CB). AI-War only reacts to a war that exists.
+ 8. **Peace (confirmed 2026-12-13; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
+ 9. **Mobilization (confirmed 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not set `standing_share`; Demobilization is Rule 10.
+-10. **Demobilization (proposed — 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
++10. **Demobilization (confirmed 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
+ 
+ ## Cross-references
+ - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
+@@ -58,7 +58,7 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+ ## Status
+ - **Settled (designer input, 2026-11-11)**: AI-War is minimal in alpha; border deployment, Declare War and default army handling are its hooks; stance changes for AI armies are its future job (Balanced for now). **Settled (designer instruction, 2026-12-04)**: the AI opens and proposes in a Peace Conference.
+ - **Confirmed by the designer (2026-12-13)**: every item that was awaiting OK: Rules 1, 3, 5, 8, 9, the hostile Campaign types, the Peace Conference section.
+-- **Proposed (awaiting OK)**: Rule 10 (Demobilization).
++- **Proposed (awaiting OK)**: nothing.
+ - **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; standing forces (`standing_share`); split heuristics; fog of war (post-alpha).
+ - **2026-12-13 (Rules rev 3, confirmed)**: Rearguard tactic (Rule 3), merging (Rule 5, replaces "no merge in alpha"), Mobilization (Rule 9).
+ - **Not yet done**: `ui__kb.md` hooks, numbers pass, `.outline/`. Spec: `spec/ai_war__spec.md`. Code: `src/modules/ai/aiWar.js` (opt-in), `src/modules/ai/aiPeace.js` (2026-12-04, opt-in with it).
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index d698362..372daf9 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -359,6 +359,8 @@ deniability cost.
+ 31. **(2026-12-03, confirmed with changes)** A Peace Conference is a session of a second kind opened ungated for an active war between two Countries (one per war): its terms are Cede and treaty terms (no Sanction, no Merger), each obligatory or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off (not opening, not editing), editing signs nobody off and clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms without the treaty Veto ratification (a Cede that no longer holds is struck), removes Occupation and ends the war (`war__kb.md`, Peace Conference). **(Proposed 2026-12-04)** an AI Country opens and fills a Peace Conference with the same acts (`ai_war__kb.md`); its sign-off stays this file's automatic step.
+ 32. **(2026-12-07, designer)** A Government's default on a debt owed to a creditor cell of another Country, automatic or voluntary, gives the creditor's Country a Rights-tier, event-based CB (Restitution) against the defaulting Country; a domestic creditor opens none, and no separate Reputational Leverage penalty is defined (`economics__kb.md`, Credit rev 3).
+ 
++**Military Access (2026-12-13)**: a treaty in which one party (the grantor) lets the other's army supply use its territory. Negotiated by proposal like other treaties; not a peace term.
++
+ ## Cross-references
+ - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
+ - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index e48b0dd..e17036e 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -63,6 +63,9 @@ effectiveness bonus to infantry/cavalry/artillery **conditional on live
+ ammunition Supply**; cut off, effectiveness degrades toward/below
+ cold-steel baseline rather than losing a flat bonus.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++The tier is set per Country (`technologyTier`, default cold steel). At gunpowder tier infantry, Cavalry and Artillery draw 0.005 Gunpowder per man: attack ×1.5 fully supplied, ×0.9 with none; supplied ranged units penetrate 60% of armor; the armor speed penalty is ×1.25.
++
+ ### Army Roster
+ Six Army Skilled Labor pools (Economics' 19-pool list):
+ `Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Artillery, Siege Corps`
+@@ -221,6 +224,9 @@ No `origin_cell` — anonymous draw; losses never trace to a cell's war-harm acc
+ per-Region `priority ∈ [0,1]` dial (0 = field units drawn first). Fields
+ as a full unit in Relief battles.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. It draws no counted labour (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
++
+ ### Combat Envelope
+ ```
+ base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
+@@ -229,6 +235,9 @@ base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
+ `charge_bonus = k × speed(unit)` — derived at resolution, never stored.
+ `armor_mitigation`/`armor_speed_penalty` — see Armor.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++`charge_bonus = war.k.charge (0.1) × speed`, applied to a mounted sub-unit's melee only when it bypasses the screen (Evasion / Compel).
++
+ ### Traits & Interactions (sparse tags)
+ ```
+ unit_traits(pool): Cavalry{mounted}, Pike Infantry{reach},
+@@ -250,6 +259,9 @@ No new pools for heavy/light variants (recostuming principle) — e.g.
+ Nobility Cavalry: def+/atk+/speed−/upkeep+; Peasantry Cavalry: speed+/
+ upkeep−/pursuit bonus.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++Nobility: every pool defence ×1.1, upkeep ×1.1; Cavalry attack and defence ×1.15, speed ×0.9, upkeep ×1.3. Peasantry Cavalry: speed ×1.15, upkeep ×0.85, pursuit ×1.3. A Nation's `materialModifier {effectiveness, speedPenalty}` scales Armor mitigation and Armor speed penalty (default 1).
++
+ ### Armor
+ ```
+ armor_invested ∈ [0,100%]   // player-set dial, at fielding/refit
+@@ -312,6 +324,12 @@ division of the army, not a tactical battle line:
+ 2. Compel — Vanguard vs. Vanguard via `screening_strength`: defender wins → clean disengage; attacker too weak → deflected; attacker wins → battle at current depths.
+ 3. Rearguard raids — cheaper, separate Supply-interdiction action. A Vanguard that raids the supply routes instead of trying to intercept the army meets the defender's **Rearguard**, which can intercept it via the same `screening_strength` contest (see Detachment roles).
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++`screening_strength = Σ men × discipline × reach_bonus (1.5 for reach) × tactic screen × cohesion`; discipline: Shock 1, Pike 1.2, Skirmishers 0.8, Cavalry 1, Artillery 0.6, Siege Corps 0.7.
++- **Charge contest (melee)**: mounted screening against the enemy's foot screen. Winning pairs the mounted unit with a ranged unit and grants the charge bonus; losing pairs it with a reach unit.
++- **Compel**: runs only when the defender's Vanguard is on Shadow/Screen. A slower attacker lets the defender disengage; attacker/defender screening ≥ 1 gives battle, below 0.5 the attacker is deflected, between them the defender disengages. A cornered army fights. A Relief battle cannot be evaded.
++- **Rearguard**: a present one halves pursuit; an army with none, beaten by at least twice its men, is encircled and takes extra casualties.
++
+ ### Supply
+ ```
+ supply(unit) = f(path_distance_to_nearest_valid_source, terrain/edge
+@@ -327,6 +345,12 @@ territory, bypassing home-source pathing. Interdiction: enemy occupation
+ of a transit province breaks the edge for pathing that turn; besieging the
+ source cuts it entirely. An unbroken path also gates Reinforcement (proposed, above).
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++- **Warehousing**: the nearest source holding one turn of every need is used first; with none, the nearest friendly source.
++- **Access**: a `MilitaryAccess` treaty lets the grantee's supply use the grantor's territory.
++- **Requisition**: while at war, the source Region's Requisition Duties take upkeep straight from stock before the market, with the usual Opinion hit.
++- **Foraging**: a Vanguard in enemy or occupied land feeds from that Region's stock, needing no supply path; the cells take two Opinion hits (direct and structural) on the Requisition scale.
++
+ ### Fortress / Blockade Typing (derived)
+ ```
+ blockade_type(fortress) = hard-capable if edge ∈ {mountain_pass, river_crossing}
+@@ -338,6 +362,9 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
+ River hard-block applies only to the specific crossing edge. Province
+ Fortress fixed at `depth = 0.5` regardless of entry side.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
++
+ ### Settlements
+ ```
+ settlement(province) = { name }   // only field stored
+@@ -358,6 +385,9 @@ forces a normal field Compel. Relief: friendly army skips detection,
+ triggers immediate Compel; garrison may sally as a full unit. Assault:
+ besieger spends Siege Corps for an immediate capture attempt scaled by progress.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++A defender with no friendly neighbouring province free of enemies is cut off: its defence is halved. **Assault**: an order to a besieging army with Siege Corps; adds up to half the capture threshold at once, scaled by engine strength against defence, and costs 25% of the Siege Corps.
++
+ ### Battle Resolution (sequential, state carries forward)
+ 1. **Skirmish** — ranged vs. ranged (full-effect); ranged vs. melee-tagged (harassment, reduced). Carries into Melee.
+ 2. **Melee** — screening contest (`screening_strength = discipline × reach_bonus × tactic_modifier`) determines whether mounted sub-units bypass to fragile ranged units (`charge_bonus` applies) or get forced into reach engagement; paired duels resolve independently per sub-unit; cascading reinforcement applies `flanking_bonus`. A present Rearguard prevents encirclement (2026-11-10, numbers open).
+@@ -394,6 +424,18 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
+ **Scope (settled 2026-11-10)**: a tactic is set **per detachment**, not per army.
+ **Alpha form (confirmed 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
+ 
++**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
++| Tactic | attack | defence | other effect |
++|---|---|---|---|
++| Seek Battle | 1.15 | 0.9 | |
++| Raid | 1 | 0.9 | in enemy land destroys up to 10% of the province warehouse stock per turn (full at 500 men); a raiding Vanguard next to an enemy army cuts its supply 30% if it beats that army's Rearguard screen |
++| Forced March | 0.9 | 0.9 | speed ×1.5, supply ×0.85, cohesion −0.02 per marching turn, screen ×0.8 |
++| Siege | 0.9 | 0.9 | siege strength ×1.5; reduces hard Fortress edges in front of the army |
++| Garrison/Hold | 0.9 | 1.15 | screen ×1.1 |
++| Shadow/Screen | 0.7 | 0.9 | screen ×1.4; the only tactic on which a Vanguard tries to evade |
++| Blockade | 0.9 | 1 | lets supply pass a soft Fortress at ×3 its garrison |
++`balanced` is the default (no modifier).
++
+ ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
+ A faction's armed rung (armed retinue / revolt) resolves here, on the same
+ combat, Supply, Siege and Occupation machinery.
+@@ -609,29 +651,31 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
+ - **2026-12-13 — confirmed by the designer**: the alpha reroute turn and per-detachment tactics.
+ - **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
++- **2026-12-13 — confirmed by the designer**: the slice-10 decisions (supply allies, melee-only matchup).
++- **2026-12-13 — alpha forms added** for tactics, screening/charge/Compel/Rearguard, fortress typing, Garrison, Sally/Relief/Assault, Technology Tier, Estate/Nation modifiers, Requisition, foraging, Warehousing and access; effects and numbers delegated by the designer.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+-  - Data Structures > Technology Tier = 1
++  - Data Structures > Technology Tier = 2
+   - Data Structures > Army Roster = 1
+   - Data Structures > Fielded Unit (Standing Commitment) = 1
+   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1
+   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1
+   - Data Structures > Contingents and Army Composition (2026-11-10) = 1
+   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1
+-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1
+-  - Data Structures > Combat Envelope = 1
++  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2
++  - Data Structures > Combat Envelope = 2
+   - Data Structures > Traits & Interactions (sparse tags) = 1
+-  - Data Structures > Estate / Nation Modifiers = 1
++  - Data Structures > Estate / Nation Modifiers = 2
+   - Data Structures > Armor = 1
+   - Data Structures > Terrain Combat Modifier = 1
+   - Data Structures > Army Position & Maneuver = 3
+-  - Data Structures > Evasion / Compel = 1
+-  - Data Structures > Supply = 1
+-  - Data Structures > Fortress / Blockade Typing (derived) = 1
++  - Data Structures > Evasion / Compel = 2
++  - Data Structures > Supply = 2
++  - Data Structures > Fortress / Blockade Typing (derived) = 2
+   - Data Structures > Settlements = 1
+-  - Data Structures > Siege State = 1
++  - Data Structures > Siege State = 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
+-  - Data Structures > Army Tactics = 2
++  - Data Structures > Army Tactics = 3
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
+   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1
+diff --git a/spec/ai_war__spec.md b/spec/ai_war__spec.md
+index e37fbd1..9c5047e 100644
+--- a/spec/ai_war__spec.md
++++ b/spec/ai_war__spec.md
+@@ -57,7 +57,7 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
+ 7. **War declaration.** Owned by AI-Diplomacy (Strike Campaign → Declare War, goals proportionate to the CB; see `ai_diplomacy__spec.md`). AI-War emits no `declareWar`.
+ 8. **Peace (2026-12-04, confirmed 2026-12-13).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else (the Peace Conference section above).
+ 9. **Mobilize** (2026-12-13). `mobilizeOrder`: at war, own armies exist, own men < `ai.war.mobilize.ratio` × men of the enemy Countries' armies; for each Region of own provinces bordering enemy-controlled ones (provinces sorted by id), the first valid `mobilize {scope: {kind: 'region', region}, at}`. `AI_WAR_DEFAULTS` holds the fallback ratio 1.
+-10. **Demobilize** (2026-12-13, **(spec decision) awaiting OK**). `demobilizeOrder`: owns armies, `atWar` with no Country or bloc, no hostile Campaign toward an existing Country, and `demobilize {scope: {kind: 'empire'}}` validates (there are levy units); then no mobilize, merge or tactic order that turn.
++10. **Demobilize** (2026-12-13, **(spec decision) confirmed 2026-12-13**). `demobilizeOrder`: owns armies, `atWar` with no Country or bloc, no hostile Campaign toward an existing Country, and `demobilize {scope: {kind: 'empire'}}` validates (there are levy units); then no mobilize, merge or tactic order that turn.
+ 
+ ## Status
+ - **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` (2026-12-13, Rules 3, 5, 9). Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md` *(checked by reading `war/module.js` and the state accessors on 2026-12-04: they exist as used)*; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war). **2026-12-07**: `ai.peace.cooldown` is in `tuning.defaults.json` (run `npm run build:data`; `aiPeace.js` keeps `AI_PEACE_DEFAULTS` as a fallback).
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index a4267de..b68e9b7 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -66,7 +66,7 @@ retinue(cell) = clamp01(Number(ctx.derive.polity.right(key,'Retinue') ?? 0))
+ - Armed-rung role unchanged (see Internal Armed Conflict). Open in kb: whether Siege Corps stays in the boost list.
+ 
+ ### Contingents and Army Composition (2026-11-10)
+-Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: the seven kb tactics; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
++Code: sorting templates in `src/modules/war/templates.js` (`getTemplate`, `templateProblems`, `saveTemplate`/`deleteTemplate`, `autoSort`, `resortArmy`; 2026-12-12, `tests/war_templates.test.js`): `unit.detachment` and `unit.stance` ('balanced') are set, `templateId` is a parameter of `mobilize` (default `Default`), `fieldUnits` (optional) and `resortArmy`; the Default template ships in code and `ruleset.war.sortingTemplates.Default` wins when present. Since 2026-12-12 (later slice): the generation rule is in `war/mobilization.js` `generation` (`levyOwed` is the same function; `tests/war_generation.test.js`; `war.contingent.minShare` 0.10, status authored; exempt Artillery, Siege Corps and Meteomancy/Theurgy); positions and depths in `war/positions.js`, Reassign/Merge/Split in `war/formation.js` (`tests/war_formation.test.js`): `reassignContingent {armyId, unitId, to}` (dial), `mergeArmies {from, into}` and `splitArmy {armyId, unitIds}` (commitments), `derive.war.armyPosition(armyId)`. **(spec decisions) awaiting OK**: an army entering a province gets `entrySide` (the side facing where it came from), `routeSide` and the default depths `war.depth.vanguard/center/rearguard` (0.7 / 0.5 / 0.3); a new army reads entrySide 0 and the same defaults; `position(d)` = E × (1 − 2·depth) in hex units, Euclidean distance (same side: twice the depth difference); tolerance `war.tol.base` (0.3) × S / `war.speed.ref` (1); `armySpeed` = the slowest Center/Rearguard unit (Vanguard exempt) is used only for the Merge test, movement still uses the slowest unit; a detachment held by only one of the two armies is skipped in the Merge test; the merged army keeps B's entry side and takes the troop-weighted average position per detachment. **Not built**: per-unit stance table; `fight()` reads detachments only through the spread gate (Army Position & Maneuver); templates have no UI or Decision-Log-free CRUD action (the functions exist). Earlier: `fieldUnits` takes an explicit composition
+ ```js
+ // generation (mobilize)
+ poolShare(cell,p)    = cell.labour[p] / Σ_army cell.labour[q]      // (spec decision) labour generated, Retinue boost already inside
+@@ -193,7 +193,7 @@ need[good] = Σ upkeep[good] × u.n;  got = min over goods of draw(src, good, qt
+ u.supply = clamp01(base × got);  u.cohesion −= 0.02 when u.supply < 0.5
+ army.src = nearest source province       // read back by Economics next turn as military demand (upkeepBySource)
+ ```
+-- Since 2026-12-13 (`supplyNetwork` in `step.js`, `tests/war_supply_report.test.js`): path and source = provinces the owner occupies, or own/allied provinces that the owner of the province controls and nobody outside the alliance occupies; a province besieged by an enemy is not a source; edges obey the Mountain rule (`edgePassable`). `allied` = `treatyTier` in Confederation, Defensive, Coalition, StandingOffensive **(spec decision) awaiting OK**. Not built: Warehousing-sufficiency check, access-granted territory (Diplomacy has no such grant).
++- Since 2026-12-13 (`supplyNetwork` in `step.js`, `tests/war_supply_report.test.js`): path and source = provinces the owner occupies, or own/allied provinces that the owner of the province controls and nobody outside the alliance occupies; a province besieged by an enemy is not a source; edges obey the Mountain rule (`edgePassable`). `allied` = `treatyTier` in Confederation, Defensive, Coalition, StandingOffensive **(spec decision) confirmed 2026-12-13**. Not built: Warehousing-sufficiency check, access-granted territory (Diplomacy has no such grant).
+ - Wartime Requisition override and Vanguard local requisition (two Opinion hits toward the occupier): Economics/polity; not in code. Alpha naval: sea lanes carry transport and supply only (Naval scope).
+ - Target: `army.pathSevered` set here (feeds Reinforcement); `standing` units' upkeep payer (Mobilization).
+ 
+@@ -238,7 +238,7 @@ Code: `combat.js` (`fight` returns `rounds`, `battleReport`), `step.js` (`clashe
+ BattleReport = { battle: {province, turn, sides}, rounds: [{step, actions, stance_A, stance_B, matchup_A, matchup_B, casualties_A, casualties_B}], total_casualties_A, total_casualties_B }
+ matchup(x, y) = inter(x,y) ≥ 1+ε ? 'good_counter' : inter(x,y) ≤ 1−ε ? 'bad_counter' : 'neutral'       // derived at resolution from stances + sparse interactions; never stored on a unit
+ ```
+-- `fight()` returns `rounds` (one per skirmish exchange, melee round and rout step); `step4` appends the report to `ctx.report.battles` (TurnReport) once per battle; the UI shows one card per battle of the player in the turn report (the Message Feed is not built). Side A = attacker, B = defender; `winner: 'A'|'B'`. Stance is 'balanced'; matchup comes from the troop-weighted interaction multipliers of the melee pairs, other rounds are neutral **(spec decision) awaiting OK**. Writes nothing to War Score. Visibility: own side exact; enemy side follows the stamp (exact in alpha, `estimated` with fog-of-war).
++- `fight()` returns `rounds` (one per skirmish exchange, melee round and rout step); `step4` appends the report to `ctx.report.battles` (TurnReport) once per battle; the UI shows one card per battle of the player in the turn report (the Message Feed is not built). Side A = attacker, B = defender; `winner: 'A'|'B'`. Stance is 'balanced'; matchup comes from the troop-weighted interaction multipliers of the melee pairs, other rounds are neutral **(spec decision) confirmed 2026-12-13**. Writes nothing to War Score. Visibility: own side exact; enemy side follows the stamp (exact in alpha, `estimated` with fog-of-war).
+ 
+ ### Army Tactics
+ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`tacticOf`), `tests/war_tactics.test.js`
+@@ -401,6 +401,15 @@ Code: per-rule notes
+ 45. (proposed) Reinforcement while supply is unbroken (target).
+ 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede and treaty terms (no Sanction, no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
+ 
++### Gap closing (2026-12-13)
++Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks in `war/modifiers.js` (`GAP_DEFAULTS`). Tests: `tests/war_gaps.test.js`.
++- `war/tactics.js` `TACTICS` (`aggressive`/`defensive` = seek_battle/hold); read by `combat.js`, `positions.js` (`unitSpeed`), `step.js` (supply factor, cohesion, siege strength).
++- `war/screening.js`: `screeningStrength`, `chargePlan` (reorders pairs in `fight`), `compel` → `battle|disengage|deflect` (`ctx.report.disengagements`). `combat.js`: rearguard pursuit and encirclement, `casualties` export.
++- `war/forts.js`: `blockadeType`, `supplyInterdicted`, `war.garrisons[province]` (absent = full), `war.garrisonPriority[region]`, orders `setGarrisonPriority {region, value}`, `sally {province}`, `assault {armyId}`. Edge fields `reduced`, `progress`, `owner`.
++- `war/logistics.js` `acquireUpkeep`: foraging, Requisition override, market draw, `u.ammo`. `step.js`: `raids`, `sallies`, `reduceForts`, `refillGarrisons`.
++- `war/modifiers.js`: `estateMod`, `nationMaterial` (`state.nations.material`), `tierOf` (`countries.<id>.technologyTier`), `ammoMult`.
++- Diplomacy: treaty kind `MilitaryAccess {grantor}`; AI value for the grantor is shared enemies − `treaty.access.burden`, so it rarely grants in peace.
++
+ ## Status
+ - **Implemented and tested** (`tests/war.test.js`, `tests/internal_conflict.test.js`): land graph (Mountain interior, passes), `declareWar` timing, `fieldUnits` (commit labour, consume goods, reject with reasons), pairwise battle with casualties from origin cells and logged score, siege → occupation → peace with Region re-derivation, peace accepted/refused by capability (uses the exhaustion readout), deterministic 25-turn runs, AI Government on the same API; internal armed conflict end to end (Retinue scalar, bloc as war side, rebel supply, suppression with martial law, concession by terms and by calm, secession, peace-granted secession).
+ - **Written 2026-12-02, tests written the same day and not run** (`tests/peace_conference.test.js`, 9 tests then): `enactPeace` extracted from the `war.peaceResolve` handler (`module.js`; the handler now calls it), `derive.war.peaceEvaluation` and `services.war.enactPeace` exported, the Peace Conference session in `diplomacy/negotiation.js`, its forms and card (`ui__spec.md`). **Risks to look at first**: `tests/war.test.js` peace tests exercise the refactored handler; `ctx.services.war` is assumed bound to ctx like `ctx.services.diplomacy` and `ctx.derive.war.peaceEvaluation` like the other derives (the fake ctx binds them by hand); the stubbed `peaceEvaluation` in the tests says nothing about its real values for Cede and Dependency terms in a session.
+@@ -414,28 +423,28 @@ Code: per-rule notes
+ - **(spec decision, confirmed by the designer 2026-12-03 with the kb's rev 3)**: `openPeaceConference` as the action (separate from `openNegotiation`); the session fields `kind`, `war`, `optIn`; Cede as `{province, recipient}` with the province owned by the other party; a white peace allowed on an empty table and named **White Peace**; satisfaction on obligatory terms only; the AI's per-term test (`peaceEvaluation` of obligatory + that term approves); no treaty Veto ratification of peace terms; **the `war` Veto gating the sign-off, not the opening**; editing signing nobody off; a conference closing without a mark when its war ends. **Built on the designer's order, to be confirmed**: the cession re-check at conclusion. **(spec decision, 2026-12-04, to confirm)**: the placeholder Veto impact weights; the other side's optional terms counting only when named; the war ending when every cession was struck; the re-check living in `enactPeace` (both paths) and `lastProposal.struck`; the step-2 guard of the open actions; the AI's behaviour (`ai_war__spec.md`).
+ - **Open**: all numbers (numbers pass): `war.retinue.k`, `war.standing.upkeepMult`, `war.tol.base`, `war.speed.ref`, `war.reinforce.rate`, `war.reinforce.goods`, `war.show.k`, `war.show.decay` (replaces `war.training.*`), Rearguard duty numbers, Rout ordering, `neg.peace.relief`, `neg.peace.cede`, `ai.peace.cooldown` (placeholders, in the tuning file since 2026-12-07); `war.contingent.minShare = 0.10` is settled. kb opens: Siege Corps in the Retinue boost; pricing of resistance to a `standing_share` order; empty detachments after whole-Contingent overflow; Mobilize army grouping; the Peace Conference's concessions on the session, Merger or Sanction as a peace term, the AI in a treaty session, the Veto impact weights of a cession.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+-  - Data Structures > Technology Tier = 1 / -
++  - Data Structures > Technology Tier = 2 / 2
+   - Data Structures > Army Roster = 1 / -
+   - Data Structures > Fielded Unit (Standing Commitment) = 1 / -
+   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / 1
+   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / 1
+   - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / 1
+   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / 1
+-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1 / -
+-  - Data Structures > Combat Envelope = 1 / -
++  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 2 / 2
++  - Data Structures > Combat Envelope = 2 / 2
+   - Data Structures > Traits & Interactions (sparse tags) = 1 / -
+-  - Data Structures > Estate / Nation Modifiers = 1 / -
++  - Data Structures > Estate / Nation Modifiers = 2 / 2
+   - Data Structures > Armor = 1 / 1
+   - Data Structures > Terrain Combat Modifier = 1 / -
+   - Data Structures > Army Position & Maneuver = 3 / 3
+-  - Data Structures > Evasion / Compel = 1 / -
+-  - Data Structures > Supply = 1 / -
+-  - Data Structures > Fortress / Blockade Typing (derived) = 1 / -
++  - Data Structures > Evasion / Compel = 2 / 2
++  - Data Structures > Supply = 2 / 2
++  - Data Structures > Fortress / Blockade Typing (derived) = 2 / 2
+   - Data Structures > Settlements = 1 / -
+-  - Data Structures > Siege State = 1 / 1
++  - Data Structures > Siege State = 2 / 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / -
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
+-  - Data Structures > Army Tactics = 2 / -
++  - Data Structures > Army Tactics = 3 / 3
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / -

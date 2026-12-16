@@ -3,11 +3,13 @@ export const TIERS = ['Grievance', 'Rights', 'Sovereignty', 'Existential']
 export const rank = t => TIERS.indexOf(t) + 1                                   // 0 = no CB at all
 export const ALLIANCE_TIERS = ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']
 export const NON_AGGRESSION = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']      // mutual non-aggression (Confederation members too)
-export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Merger']      // Merger (2026-11-29): executes once, leaves a record with status 'executed' (merger.js)
+export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Merger', 'MilitaryAccess', 'Demand']      // MilitaryAccess (2026-12-13): `grantor` lets the other party's supply pass through; Merger (2026-11-29): executes once, leaves a record with status 'executed' (merger.js)
 export const D = ctx => ctx.state.diplomacy
 export const countryIds = ctx => Object.keys(ctx.state.countries)
 export const treatiesOf = ctx => D(ctx).treaties.filter(t => t.status === 'active')
 export const pairKey = (observer, subject) => `${observer}>${subject}`
+/** A coalition action is an action by a member of a Coalition treaty that falls under its goal (`against`). */
+export const inCoalitionAgainst = (ctx, actor, target) => treatiesOf(ctx).some(t => t.kind === 'Alliance' && t.tier === 'Coalition' && t.against === target && t.parties.includes(actor))
 export const partiesOf = t => (t.kind === 'Sanction' ? [...t.imposers, t.target] : t.kind === 'Dependency' ? [t.overlord, t.subject] : t.parties)
 export const isCountry = (ctx, id) => !!ctx.state.countries[id]
 export const sum = a => a.reduce((s, x) => s + x, 0)

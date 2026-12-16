@@ -82,7 +82,7 @@ export const readouts = {
     const D = ctx.state.diplomacy; return { active: D.treaties.filter(t => t.status === 'active' && JSON.stringify(t).includes(`"${country}"`)).map(t => structuredClone(t)), proposals: D.proposals.map(p => ({ ...p, incoming: p.to === country, outgoing: p.from === country })).filter(p => p.incoming || p.outgoing),
       rejected: (D.rejected ?? []).slice(-5), axes: Object.entries(ctx.ruleset.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), grants: D.grants.filter(g => g.grantor === country || g.to === country) } },
   military(client, ctx, { country }) {
-    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, stance: a.stance,
+    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
       men: Math.round(sum(a.units.map(u => W.units[u].n))), cohesion: r2(sum(a.units.map(u => W.units[u].cohesion)) / (a.units.length || 1)), supply: r2(sum(a.units.map(u => W.units[u].supply)) / (a.units.length || 1)),
       composition: Object.fromEntries(a.units.map(u => [W.units[u].pool, Math.round(W.units[u].n)])) }))
     return { armies, mine: armies.filter(a => a.owner === country), wars: W.wars.filter(w => [w.a, w.b].includes(country) || w.chained).map(w => ({ ...structuredClone(w) })), blocs: Object.values(W.blocs ?? {}).map(b => ({ ...structuredClone(b), recognisers: ctx.state.diplomacy.recognition[b.id]?.recognizers ?? [] })),

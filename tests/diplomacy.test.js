@@ -66,6 +66,7 @@ test('CBs: state-based while the fact holds (occupation, no timer); structural d
   assert.ok(!activeCBs(x(), 'vantiria', 'kerinia').some(b => b.reason === 'occupied-territory'))
   const kp = Object.keys(c.state.world.provinces).find(q => c.state.world.provinces[q].owner === 'kerinia'); D(c).claims.push({ holder: 'vantiria', target: 'kerinia', province: kp })
   assert.ok(activeCBs(x(), 'vantiria', 'kerinia').some(b => b.reason === 'claim' && b.class === 'structural'))
+  ;((c.state.polity.portrait ??= {}).vantiria ??= {}).ruthlessness_restraint = { baseline: 1, mods: [] }
   for (let i = 0; i < 3; i++) W(c).wars.push({ id: `wm${i}`, a: 'vantiria', b: `z${i}`, active: false, ended: 1 }); assert.ok(activeCBs(x(), 'vantiria', 'anyone').some(b => b.reason === 'militaristic-disposition'), 'a standing CB against ANY target')
   grantCB(x(), 'kerinia', 'vantiria', 'Grievance', 'insult'); grantCB(x(), 'kerinia', 'vantiria', 'Sovereignty', 'veto-break')
   for (let i = 0; i < 30; i++) { c.state.meta.turn++; decayStacks(x()) }

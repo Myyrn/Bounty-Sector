@@ -63,6 +63,9 @@ effectiveness bonus to infantry/cavalry/artillery **conditional on live
 ammunition Supply**; cut off, effectiveness degrades toward/below
 cold-steel baseline rather than losing a flat bonus.
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+The tier is set per Country (`technologyTier`, default cold steel). At gunpowder tier infantry, Cavalry and Artillery draw 0.005 Gunpowder per man: attack ×1.5 fully supplied, ×0.9 with none; supplied ranged units penetrate 60% of armor; the armor speed penalty is ×1.25.
+
 ### Army Roster
 Six Army Skilled Labor pools (Economics' 19-pool list):
 `Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Artillery, Siege Corps`
@@ -221,6 +224,9 @@ No `origin_cell` — anonymous draw; losses never trace to a cell's war-harm acc
 per-Region `priority ∈ [0,1]` dial (0 = field units drawn first). Fields
 as a full unit in Relief battles.
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`max_capacity = war.garrison.perPop × population` strength points; one point fights as 10 men. It refills by 0.25 × priority × capacity per turn outside a siege (priority dial per Region, default 0.5) and wears down while the besieger is winning. **Labour (designer, 2026-12-13)**: the garrison draws military labour from the population: free Army labour of the province's Region, committed like any other soldier. Only the provinces of a Country at war hold one; at peace or under occupation the men go home. First muster = capacity × min(1, 2 × priority); refills are skipped under siege and for shortfalls under 2%. Its dead leave the cells' population but add no war harm (anonymous). It fights as a full unit in **Sally** (an order by the province owner) and **Relief** (a friendly army reaching the besieged province).
+
 ### Combat Envelope
 ```
 base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
@@ -228,6 +234,9 @@ base_envelope(pool) = { melee_atk, melee_def, ranged_atk, ranged_def,
 ```
 `charge_bonus = k × speed(unit)` — derived at resolution, never stored.
 `armor_mitigation`/`armor_speed_penalty` — see Armor.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`charge_bonus = war.k.charge (0.1) × speed`, applied to a mounted sub-unit's melee only when it bypasses the screen (Evasion / Compel).
 
 ### Traits & Interactions (sparse tags)
 ```
@@ -249,6 +258,9 @@ nation_material_modifier(nation) = { effectiveness_mult, speed_penalty_mult }   
 No new pools for heavy/light variants (recostuming principle) — e.g.
 Nobility Cavalry: def+/atk+/speed−/upkeep+; Peasantry Cavalry: speed+/
 upkeep−/pursuit bonus.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+Nobility: every pool defence ×1.1, upkeep ×1.1; Cavalry attack and defence ×1.15, speed ×0.9, upkeep ×1.3. Peasantry Cavalry: speed ×1.15, upkeep ×0.85, pursuit ×1.3. A Nation's `materialModifier {effectiveness, speedPenalty}` scales Armor mitigation and Armor speed penalty (default 1).
 
 ### Armor
 ```
@@ -285,6 +297,17 @@ concealment. Stacking uncapped, self-limited by Supply competition.
 Formation cohesion gate: `spread = max(depths)−min(depths)`; over
 threshold, closest pair fights first, remainder delayed/misses.
 
+**Depth dynamics (confirmed 2026-12-13)**, applied once per turn after movement, to the detachments that hold troops:
+```
+marched:  vanguard  += lead × max(0, speed(Vanguard) / army_speed − 1)       // a quicker Vanguard runs ahead
+          rearguard −= lag  × (1 − infrastructure_level / 100)               // the column strings out on poor roads
+halted:   every depth moves back toward its default by at most `regroup`
+```
+Entering a province keeps the formation's depths. Center does not drift. `lead`, `lag`, `regroup`: numbers pass.
+**Spread gate, alpha form (confirmed 2026-12-13)**: `spread` counts only the detachments that hold troops. Over `spread_max`, the closest pair by depth fights (tie: more troops) and the third **misses the whole battle** (no damage dealt or taken, no part in the Rout step). With only two detachments held, the one with more troops fights alone (tie: Center, then Vanguard).
+
+**Reroute, alpha form (confirmed 2026-12-13)**: an order counts as a reroute only when it changes the **next province** of an army already under way (including halting it and redirecting it in the same turn). Extending or shortening the same road is free; a stationary army sets out at once.
+
 **Detachment roles (designer, 2026-11-10)** — the three detachments are a **strategic**
 division of the army, not a tactical battle line:
 - **Vanguard** — scouts for the enemy (detection), harasses it, tries to engage it and hold it until the main forces arrive, screens and intercepts (the Vanguard-vs-Vanguard contest, Evasion / Compel), and forages from the ground (local requisition). It risks being caught by the enemy's main force and eliminated before help arrives.
@@ -301,6 +324,12 @@ division of the army, not a tactical battle line:
 2. Compel — Vanguard vs. Vanguard via `screening_strength`: defender wins → clean disengage; attacker too weak → deflected; attacker wins → battle at current depths.
 3. Rearguard raids — cheaper, separate Supply-interdiction action. A Vanguard that raids the supply routes instead of trying to intercept the army meets the defender's **Rearguard**, which can intercept it via the same `screening_strength` contest (see Detachment roles).
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+`screening_strength = Σ men × discipline × reach_bonus (1.5 for reach) × tactic screen × cohesion`; discipline: Shock 1, Pike 1.2, Skirmishers 0.8, Cavalry 1, Artillery 0.6, Siege Corps 0.7.
+- **Charge contest (melee)**: mounted screening against the enemy's foot screen. Winning pairs the mounted unit with a ranged unit and grants the charge bonus; losing pairs it with a reach unit.
+- **Compel**: runs only when the defender's Vanguard is on Shadow/Screen. A slower attacker lets the defender disengage; attacker/defender screening ≥ 1 gives battle, below 0.5 the attacker is deflected, between them the defender disengages. A cornered army fights. A Relief battle cannot be evaded.
+- **Rearguard**: a present one halves pursuit; an army with none, beaten by at least twice its men, is encircled and takes extra casualties.
+
 ### Supply
 ```
 supply(unit) = f(path_distance_to_nearest_valid_source, terrain/edge
@@ -316,6 +345,12 @@ territory, bypassing home-source pathing. Interdiction: enemy occupation
 of a transit province breaks the edge for pathing that turn; besieging the
 source cuts it entirely. An unbroken path also gates Reinforcement (proposed, above).
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+- **Warehousing**: the nearest source holding one turn of every need is used first; with none, the nearest friendly source.
+- **Access**: a `MilitaryAccess` treaty lets the grantee's supply use the grantor's territory.
+- **Requisition**: while at war, the source Region's Requisition Duties take upkeep straight from stock before the market, with the usual Opinion hit.
+- **Foraging**: a Vanguard in enemy or occupied land feeds from that Region's stock, needing no supply path; the cells take two Opinion hits (direct and structural) on the Requisition scale.
+
 ### Fortress / Blockade Typing (derived)
 ```
 blockade_type(fortress) = hard-capable if edge ∈ {mountain_pass, river_crossing}
@@ -326,6 +361,9 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
 ```
 River hard-block applies only to the specific crossing edge. Province
 Fortress fixed at `depth = 0.5` regardless of entry side.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
 
 ### Settlements
 ```
@@ -347,6 +385,9 @@ forces a normal field Compel. Relief: friendly army skips detection,
 triggers immediate Compel; garrison may sally as a full unit. Assault:
 besieger spends Siege Corps for an immediate capture attempt scaled by progress.
 
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+A defender with no friendly neighbouring province free of enemies is cut off: its defence is halved. **Assault**: an order to a besieging army with Siege Corps; adds up to half the capture threshold at once, scaled by engine strength against defence, and costs 25% of the Siege Corps.
+
 ### Battle Resolution (sequential, state carries forward)
 1. **Skirmish** — ranged vs. ranged (full-effect); ranged vs. melee-tagged (harassment, reduced). Carries into Melee.
 2. **Melee** — screening contest (`screening_strength = discipline × reach_bonus × tactic_modifier`) determines whether mounted sub-units bypass to fragile ranged units (`charge_bonus` applies) or get forced into reach engagement; paired duels resolve independently per sub-unit; cascading reinforcement applies `flanking_bonus`. A present Rearguard prevents encirclement (2026-11-10, numbers open).
@@ -357,7 +398,8 @@ cohesion: win → += Δwin; stalemate/loss → −= Δloss   // persistent, boun
 ```
 **Tactic Stances**: Balanced (no modifiers — the automatic default) · Hold Formation (↑screening/def, ↓atk) · Aggressive
 (↑atk/charge, ↓screening/def) · Cautious (↑cohesion retention, ↓atk/charge)
-· Flanking-focused (↑reinforcement, ↓screening). The stance is set
+· Flanking-focused (↑reinforcement, ↓screening).
+**Alpha numbers (2026-12-13)**: Hold Formation: attack 0.9, defence 1.15, screen 1.2. Aggressive: attack 1.15, defence 0.9, screen 0.85, charge 1.25. Cautious: attack 0.9, charge 0.8, cohesion loss 0.5. Flanking-focused: flank bonus 1.5, screen 0.85. The stance is set
 **automatically per Contingent and is Balanced for now** (2026-11-11); AI — War will change stances for AI-controlled armies according to their tactics and strategic goals.
 
 ### Battle Report (resolution trace — 2026-11-10)
@@ -381,6 +423,19 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 `garrison_strength × 3` against a soft-type target.
 **Class (settled 2026-11-02)**: Army Tactics are **dials** — free to change, with consequences coming only from the resulting state.
 **Scope (settled 2026-11-10)**: a tactic is set **per detachment**, not per army.
+**Alpha form (confirmed 2026-12-13)**: the three placeholder tactics (balanced, aggressive, defensive) per detachment; a Contingent fights under its detachment's tactic, and an army-wide order resets all three. The seven-tactic list above is not built.
+
+**Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+| Tactic | attack | defence | other effect |
+|---|---|---|---|
+| Seek Battle | 1.15 | 0.9 | |
+| Raid | 1 | 0.9 | in enemy land destroys up to 10% of the province warehouse stock per turn (full at 500 men); a raiding Vanguard next to an enemy army cuts its supply 30% if it beats that army's Rearguard screen |
+| Forced March | 0.9 | 0.9 | speed ×1.5, supply ×0.85, cohesion −0.02 per marching turn, screen ×0.8 |
+| Siege | 0.9 | 0.9 | siege strength ×1.5; reduces hard Fortress edges in front of the army |
+| Garrison/Hold | 0.9 | 1.15 | screen ×1.1 |
+| Shadow/Screen | 0.7 | 0.9 | screen ×1.4; the only tactic on which a Vanguard tries to evade |
+| Blockade | 0.9 | 1 | lets supply pass a soft Fortress at ×3 its garrison |
+`balanced` is the default (no modifier).
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
@@ -505,7 +560,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 
 **Alpha shape on the Negotiation Session (2026-12-01; confirmed 2026-12-03 with the changes marked)**
 - **A Peace Conference is a Negotiation Session opened for an active war** between two Countries (one conference per war). **Opening it is not gated** (changed 2026-12-03): either party to the war may open one, since opening only sets a table and decides nothing; the `war` Veto gates the sign-off instead (below). The session's rules are Diplomacy's (table, sign-off, no fixed term, withdrawal from scratch, the mark, the meter). The one-shot **Propose Peace** stays as a shortcut: a single proposal judged at once by the recipient's `peace_evaluation`, gated by the `war` Veto when it is proposed (its proposing is its sign-off); **the cession re-check below also applies to it (proposed 2026-12-04)**.
-- **A different mechanic from a negotiation in peace (2026-12-03).** The two kinds share the session engine (table, withdrawal, mark, meter) and differ in what is on the table and how it ends: a treaty session holds treaty terms (alliance links, Dependency, Confederation, Cooperation, Merger), is scored by the mean treaty stance, concludes through ordinary treaty ratification (treaty Veto holders, ForeignPolicy consent) and leaves the countries at peace as before; a Peace Conference holds peace terms (Cede and treaty terms, no Merger), each obligatory or optional, is scored by `peace_evaluation`, concludes through the `war` Veto at sign-off and ends the war. See `diplomacy__kb.md`, Negotiation Session.
+- **A different mechanic from a negotiation in peace (2026-12-03).** The two kinds share the session engine (table, withdrawal, mark, meter) and differ in what is on the table and how it ends: a treaty session holds treaty terms (alliance links, Dependency, Confederation, Cooperation, Merger), is scored by the mean treaty stance, concludes through ordinary treaty ratification (treaty Veto holders, ForeignPolicy consent) and leaves the countries at peace as before; a Peace Conference holds peace terms (Cede, treaty terms, Demand and Sanction; no Merger), each obligatory or optional, is scored by `peace_evaluation`, concludes through the `war` Veto at sign-off and ends the war. See `diplomacy__kb.md`, Negotiation Session.
 - **Terms on the table** are peace terms: **Cede** a province (to one of the two Countries; it must belong to the other) and the **treaty terms** Dependency, Alliance, Confederation, Cooperation (a Sanction or Embargo is a unilateral act and never a term; a Merger is not a peace term in alpha). Each term carries a **class**, obligatory (the default) or optional.
 - **Satisfaction of a side in a Peace Conference is its `peace_evaluation` of the obligatory terms on the table** (both stacks: a side's own demands count for it). The walk-out threshold and the automatic sign-off of an AI side are Diplomacy's (the approval level, lowered by a gap for the walk-out). A strong side therefore does not sign off on terms that cost it more than its capability assessment allows, and a defeated side may accept what a stronger side demands — the "unless defeat is ultimate" rule needs no extra mechanism.
 - **Optional terms are accepted or refused one by one by their recipient.** An AI recipient accepts an optional term when its `peace_evaluation` of the obligatory terms plus that term still approves; a player recipient chooses which optional terms to accept when signing off (none named = all). Editing the table clears every acceptance.
@@ -513,7 +568,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **White Peace (2026-12-03, designer).** A conference that concludes with no obligatory term and no accepted optional term is a **White Peace**: the war ends, no province changes owner, no treaty is made, and the Occupation of both sides is removed so that control of occupied provinces returns to their owners. It can be signed on an empty table. The UI names it **White Peace** with this explanation (`ui__kb.md`); it is never shown as a lack of terms. `white_peace` is a derived readout, never stored.
 - **Conclusion.** When both sides have signed off, every obligatory term and every accepted optional term is installed (cessions change the province owner, treaty terms become treaties), the **Occupation of the two sides is removed and the war ends**. The session then closes. Peace terms are not put to the treaty Veto holders again (the `war` Veto at sign-off took their place). **Cession re-check (2026-12-03, built on the designer's order):** at conclusion a Cede term whose province no longer belongs to the ceding side is struck with its reason and the other terms are installed, as a failed term is in a treaty session. **(Proposed 2026-12-04)** the same check is made wherever a cession is carried out, so the one-shot Propose Peace carries out a cession only if the province still belongs to the ceding side too.
 - If the war ends otherwise (the other one-shot path, annexation), the open conference closes without a mark.
-- **Not in the alpha shape**: internal conflicts (a rebel bloc is not a Country; they stay on the one-shot Rights/Duties path), concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
+- **Not in the alpha shape**: internal conflicts (a rebel bloc is not a Country; they stay on the one-shot Rights/Duties path), concessions in the Rights/Duties vocabulary, a Merger as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
 
 ## Rules
 1. Army roster = six pools + Meteomancy/Theurgy-drawn Mages; variants are Estate/culture/tech modifiers, never new pools.
@@ -561,7 +616,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 43. Stance is set automatically per Contingent and is Balanced for now; AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
 44. Vanguard, Center and Rearguard are strategic roles (scouting/screening/foraging; fighting and sieges; supply-line protection); the Rearguard intercepts Vanguard raids on supply routes (same `screening_strength` contest as Compel), prevents encirclement and keeps broken main forces in order, and can be scattered and caught away from the main body under the same spread gate as the Vanguard (2026-11-10, revised 2026-11-11).
 45. **(proposed)** Reinforcement: while a Contingent's supply path is unbroken, it regains lost strength up to `mustered_count` each turn at the cost of its origin cell's Army pool, staying in the same detachment (2026-11-11).
-46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede and treaty terms (no Sanction, no Merger), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts keep the one-shot path. **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
+46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts keep the one-shot path. **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
 
 ## Cross-references
 - **Economics** — Army pool/envelope ground truth; Heavy Industry goods consumed at fielding; Warehousing backs Supply and equipment purchase.
@@ -591,29 +646,38 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-01 — Peace Conference on the Negotiation Session, alpha shape written down (Peace Conference rev 2, Rule 46)**: one conference per active war between two Countries; terms Cede and treaty terms (no Sanction or Merger), each obligatory (default) or optional; satisfaction = `peace_evaluation` of the obligatory terms on the table (both stacks); optional terms accepted one by one by their recipient (an AI by its evaluation with that term added, a player by naming them when signing off); conclusion installs the accepted terms, removes Occupation and ends the war; internal conflicts keep the one-shot path; the one-shot Propose Peace remains.
 - **2026-12-03 — Peace Conference alpha shape, designer-confirmed with changes (Peace Conference rev 3, Rule 46)**: **confirmed as proposed**: peace terms, satisfaction on obligatory terms, optional terms accepted one by one, the one-shot path, the forms and the Negotiations card, the docs and tests. **Changed by the designer**: the `war` Veto gates **signing off** the peace deal, not opening a conference (editing is not gated and no longer signs the editor off); a **White Peace** is displayed in the UI as "White Peace" with an explanation, never as a lack of terms. **Answered**: the peace terms are a different mechanic from negotiation during peace (same session engine; Peace Conference Data Structures above and `diplomacy__kb.md`). **Built on the designer's order, to be confirmed**: a re-check at conclusion that a ceded province still belongs to the ceding side (a Cede that fails is struck, the rest installed). **Open**: concessions in the Rights/Duties vocabulary on the session; a Merger or Sanction as a peace term; bloc-pair scoping; AI Countries in a **treaty** session (a Peace Conference's AI side is `ai_war__kb.md`); the exact Veto impact weights for a cession (placeholders: relief 0.2 for ending the war, cost 0.3 × the ceded share of the Region's provinces).
 - **2026-12-04 — proposed (Peace Conference rev 4, Rule 46)**: the cession re-check also guards the one-shot Propose Peace (a cession is carried out only if the province still belongs to the ceding side, on either path; struck cessions are reported, the rest goes through); the AI opens and fills a Peace Conference with the player's own acts (the designer's instruction of 2026-12-04; the rules are in `ai_war__kb.md`, proposed).
+- **2026-12-12 — confirmed by the designer**: Show of Force (efficiency = troop-weighted supply), the control and siege readouts, the Occupation garrison (per province, `war.occ.control`), `standing_share`/Mobilize/Demobilize, Reinforcement and their alpha decisions. (the Armor, Retinue boost, sorting-template, standing-cost and petition decisions confirmed too). **Built, awaiting OK (proposed; no kb rule change)**: the generation rule `pool_share` / `contingent_min_share`; Reassign, Merge and Split with derived positions and depth tolerance (depths start at default values on entering a province and do not advance yet; no spread gate); Armor (dial, mitigation, speed penalty, `refitArmor`); the Retinue contribution boost (through Teaching's target profile); sorting templates with `autoSort`, `templateId` and `resortArmy` (no Merge/Split/Reassign, no depths); the standing cost paid by origin cells with the `standingSubsidy` item and the burden term in acceptance; the cell-petition route for `standing_share` (without the Question). Alpha forms are in `spec/war__spec.md`.
+- **2026-12-13 — proposed (Army Position & Maneuver rev 2)**: depth dynamics (march stretches, halt regroups) and the alpha form of the spread gate. The earlier line saying depths do not advance and there is no spread gate is superseded.
+- **2026-12-13 — confirmed by the designer**: the generation rule, Reassign/Merge/Split decisions, depth dynamics and the alpha spread gate. Their earlier awaiting-OK wording is superseded.
+- **2026-12-13 — proposed (Army Position & Maneuver rev 3, Army Tactics rev 2)**: the alpha form of the reroute turn and of per-detachment tactics.
+- **2026-12-13 — confirmed by the designer**: the alpha reroute turn and per-detachment tactics.
+- **2026-12-13 — proposed (no kb rule change)**: alpha reading of `allied` territory for Supply = Confederation, Defensive, Coalition or StandingOffensive (not Guarantee or BenevolentNeutrality).
+- **2026-12-13 — confirmed by the designer**: the slice-10 decisions (supply allies, melee-only matchup).
+- **2026-12-13 — alpha forms added** for tactics, screening/charge/Compel/Rearguard, fortress typing, Garrison, Sally/Relief/Assault, Technology Tier, Estate/Nation modifiers, Requisition, foraging, Warehousing and access; effects and numbers delegated by the designer.
+- **2026-12-13 — designer**: garrisons draw military labour from the population; the other slice-11 choices are confirmed. Stance numbers added.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
-  - Data Structures > Technology Tier = 1
+  - Data Structures > Technology Tier = 2
   - Data Structures > Army Roster = 1
   - Data Structures > Fielded Unit (Standing Commitment) = 1
   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1
   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1
   - Data Structures > Contingents and Army Composition (2026-11-10) = 1
   - Data Structures > Reinforcement (proposed — 2026-11-11) = 1
-  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1
-  - Data Structures > Combat Envelope = 1
+  - Data Structures > Garrison (Recurring Claim — distinct from field units) = 3
+  - Data Structures > Combat Envelope = 2
   - Data Structures > Traits & Interactions (sparse tags) = 1
-  - Data Structures > Estate / Nation Modifiers = 1
+  - Data Structures > Estate / Nation Modifiers = 2
   - Data Structures > Armor = 1
   - Data Structures > Terrain Combat Modifier = 1
-  - Data Structures > Army Position & Maneuver = 1
-  - Data Structures > Evasion / Compel = 1
-  - Data Structures > Supply = 1
-  - Data Structures > Fortress / Blockade Typing (derived) = 1
+  - Data Structures > Army Position & Maneuver = 3
+  - Data Structures > Evasion / Compel = 2
+  - Data Structures > Supply = 2
+  - Data Structures > Fortress / Blockade Typing (derived) = 2
   - Data Structures > Settlements = 1
-  - Data Structures > Siege State = 1
+  - Data Structures > Siege State = 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
-  - Data Structures > Army Tactics = 1
+  - Data Structures > Army Tactics = 3
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1
@@ -624,5 +688,5 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 4
-  - Rules = 4
+  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 5
+  - Rules = 5

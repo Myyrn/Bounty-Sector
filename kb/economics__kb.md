@@ -82,6 +82,7 @@ through normal channels. Taxation is unchanged (post-cascade). Because it bypass
 goods and labour as an ordinary market participant (Ledger Wealth, tariffs,
 throughput, prices) and competes with cells under the usual rules.
 
+**Alpha form (2026-12-13)**: an Event buying a quantity of a good from the zone's warehouses into the Government inventory at the last derived price; the Ledger pays the zone's cells by population. **Spending-dial form (2026-12-14)**: a dial item `buy:<good>` spends its grant every turn on the capital zone's market; what finds no seller returns to the Ledger.
 **Government as seller / grantor (2026-11-09)**: the Government may (i) **sell** goods from its inventory (requisitioned or bought) into a zone market at the derived price — proceeds to the Ledger, price pressure through scarcity — or (ii) **grant** goods in kind to a cell, scope filter or Nation (a benefit: pain-alleviating if it relieves a need, joy-giving otherwise; no Ledger flow). Both are Event Drafts (goods, quantity, province/zone, target).
 
 ### Non-Material Consumption Channel
@@ -110,7 +111,17 @@ Questions, Culture/Clergy with the grievance their output relieves. For
 landholding Estates the computation uses the Land layer (below).
 - **Teaching (settled 2026-11-02)** has two outputs. *Retraining* is credited as the **marginal value the conversion adds**, as a flow while conversion happens (not a permanent credit; avoids double-counting with the receiving cell's own output). *Education/propaganda* directed at cells is valued like Culture (need relief delivered: Identity, Awareness).
 - **Meteomancy/Theurgy (settled 2026-11-02, revised 2026-11-03)** is its own arcane pool (not Clergy) and **not a mana-like commodity**. Its rituals are preconditions for special actions (Actions: Ritual) that directly resolve, alleviate or change a crisis. Every **population-scale** ritual type gets a **manually authored relative price**, a multiple of the numeraire (a unit of Refined Precious Metals, the money metal) — relative, never absolute; **character-scale rituals are post-alpha**. The authored price is the ritual's value in numeraire units: contribution = authored price × rituals performed (× the general pool-scarcity factor applied to every pool). There is **no scarcity market and no live-crisis demand term**; a crisis is changed by the ritual's own authored effect. Reagent inputs are real goods, but their cost is not itself contribution.
-- **Open**: the ritual catalogue (which rituals exist in alpha) and their effects; the prices themselves (numbers pass).
+- **Alpha catalogue (crises chosen by the designer 2026-12-14; effects and numbers placeholders)**: one per crisis.
+
+| Ritual | crisis | lasts | Meteomancy labour | Reagents | authored price | effect on completion |
+|---|---|---|---|---|---|---|
+| Calling the rains | food shortage | 2 turns | 20 | 4 | 30 | next harvest's Agriculture output in the Region ×1.25 |
+| Consecration | unrest | 1 | 15 | 3 | 20 | every Grievance in the Region ×0.7 |
+| War storm | battle / siege | 1 | 25 | 5 | 40 | in the Region: enemy armies cohesion −0.2, own +0.1, own sieges +10% of the capture threshold |
+
+  A Government performs one at a time per Region, pays the price and the reagents from the Ledger, and the labour is committed until completion. A cell holding enough Meteomancers performs Calling the rains or Consecration for its own sharpest grievance (above 0.2), paying only the reagents; the authored price counts as its contribution.
+  **Reagents (designer, 2026-12-14)**: the alpha world seeds Reagent Gathering as 5% of the peasants' field labour in Regions with Jungle.
+- **Open**: more rituals (epidemic and others).
 
 ### Land (ownership share — settled 2026-11-02)
 Land ownership is a Right (Internal Politics checklist) expressed as a
@@ -138,6 +149,7 @@ price_level = f(coined_money_supply / cleared_transaction_volume)
 - **Loans stay nominal** (face value): debasement erodes creditors' real claims (see Credit).
 - Debasement is a causal action (public or covert in the Decision Log); discontent follows awareness × causal visibility (Internal Politics).
 - Open: recoinage cost; how fast an issuer's fineness record shifts (numbers pass).
+- **Alpha forms (2026-12-14)**: a cell holding the `Minting` Right buys metal on its zone market and coins it at fineness 0.9. Valuation between issuers by fineness enters lending between zones: a lender asks a spread wider by 0.2 × the shortfall of the borrower's coin against its own.
 
 ### Credit (obligation records — settled shape 2026-11-02)
 ```
@@ -153,6 +165,8 @@ net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
 - **Creditor's Opinion/Grievance (settled 2026-11-15)**: a default hits the creditor cell twice — an Opinion-toward-Government hit and a Fairness grievance — each sized by the creditor's loss share, principal ÷ (Wealth + principal). The debtor takes no extra Opinion hit (its cost is the net-position fall above). The sizing and the hits' decay are Internal Politics' (`internal_politics__kb.md`, Requisition Duty and credit defaults).
 - **Voluntary Default (settled 2026-12-04 and confirmed in full 2026-12-07, designer; the Event's details are Economics' spec)**: besides the automatic default after the arrears limit, the Government may **repudiate its own obligations** by the Event `defaultDebt`, all of them or only those owed to a named creditor cell. The effect is the same as an automatic default: the principal and its arrears are removed, the creditor cells take the same Opinion and Fairness hits in the same turn, the debtor's net position rises by the debt removed and borrowing stays possible. **No Veto domain covers it** (settled): it is the Government's own decision, ungated, and its cost is its consequences. **A foreign creditor** (a creditor cell of another Country) gains a **Rights-tier CB** against the defaulting Country, the **Restitution** consequence named under Cross-Country default above; no other consequence (no separate Reputational Leverage penalty) is defined. The CB is **event-based** (a decaying modifier, since the debt record is gone and no grounding fact remains, Diplomacy's persistence classes) and the **automatic default creates it too** (both confirmed 2026-12-07); Diplomacy owns the CB (`diplomacy__kb.md`, Casus Belli rev 2, Rule 32).
 - **Loans stay nominal**: debasement hurts creditors (Money).
+
+**Lending between zones — alpha form (2026-12-13, numbers delegated; placeholders)**: before matching, lending supply moves along a zone edge to the dearer zone until the rate gap equals the spread. `spread = 0.01 × (1 + 4 × (1 − weaker hub infrastructure / 100)) / border openness`; a closed border lends nothing. The loan is recorded in the borrower's zone rate, the creditor stays where it is.
 
 ### Prices (settled shape 2026-11-02)
 ```
@@ -187,6 +201,8 @@ investment. Cross-Empire edges additionally gated by Diplomacy.
 ```
 shipment_value_realized = base_value − State_tariff(origin) − Σ estate_tariff(transit) − State_tariff(destination)
 ```
+**Alpha form (2026-12-13)**: State tariffs only, one rate per Country in [0, 1] (a dial, `taxLaw` Veto). On goods crossing its border between zones the rate cuts throughput and the zone hub pull; the origin zone's sellers and the destination zone's people pay it from Wealth into the two Ledgers.
+**Estate-tariffs, alpha form (designer, 2026-12-14)**: cells holding Local Jurisdiction levy on goods **entering the zone where they rule**: 5% of the inbound value, paid from Wealth by the zone's other cells, shared by population. Throughput is unchanged.
 Levied by any Actor/Estate-cell holding Local Jurisdiction over a transited
 province. Affects extracted value only, never `throughput_cap`.
 
@@ -197,6 +213,7 @@ warehouse(province) = { capacity, built_cost, upkeep_cost }
 Tracked per province (not per zone). Built via Builders + Wealth. Overflow:
 perishables spoil at a decay rate; non-perishables degrade slower, exposed
 to theft/seizure during unrest.
+**Alpha form (2026-12-13, numbers delegated to Claude; placeholders)**: capacity = 2 units per inhabitant plus what was built (a scenario `capacity` wins). Only the stock above capacity spoils: perishables at the good's decay rate, the rest at 0.2 of it; the numeraire keeps. Unrest (the Region's share of people rebelling or refusing) strips up to 10% of non-perishables per turn. The Government builds capacity for 0.5 Ledger per unit, needing 1 free Builder in the Region per 20 units (an immediate check, the Builder is not tied up), and pays 0.02 per built unit per turn; unpaid capacity is lost.
 
 ```
 Placeholder pools (flag placeholder = true, replaceable at the numbers pass): Fishing, Reagent Gathering
@@ -236,6 +253,17 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 24. **Calibration target (numbers pass)**: starting numbers must make aggregate labour in food-relevant pools only slightly above what subsistence needs require, so the disposable surplus is a thin margin — medieval societies spend almost all agricultural output on subsistence. A demo run that piles up grain nobody can use fails the target. Spoilage (Warehousing) is the natural sink for excess perishables. No number is changed here (2026-11-09).
 25. **(2026-12-04, designer; confirmed 2026-12-07)** The Government's voluntary Default (`defaultDebt`) has no Veto domain and is ungated; it removes the Government's obligations (all, or those owed to a named creditor) with the same creditor hits as an automatic default, and a foreign creditor's Country gains a Rights-tier CB (Restitution), event-based, for the automatic default too. No other consequence is defined.
 
+**Planning posture — alpha form (2026-12-13)**: a standing Government dial in [0, 1]. In processing, each pool's labour weights blend the market's value weights with the plan's (priority × quantity needed; subsistence and military chains 3, comfort 1, luxury 0.3, or priorities the Government names). Output per run falls by up to 2% at full planning. A zone follows its hub owner's posture. Extraction is not planned.
+
+**Government treasury — alpha forms (2026-12-14, numbers delegated; placeholders)**
+- **Upkeep in kind**: inventory goods of the subsistence and comfort tiers are consumed at the last price up to the mandatory upkeep floors, before the spending dial resolves; what they cover stays in the Ledger.
+- **Trade infrastructure by the Government**: an Event, 10 Ledger per level, 1 free Builder in the Region per level (not tied up), up to 100.
+- **Borrowing ceiling**: outstanding Government principal may not exceed the larger of 500 and 5 × last turn's tax revenue.
+
+**Further alpha forms (2026-12-14, placeholders)**
+- **Private granaries**: a rich cell adds warehouse capacity where a province is at least 80% full; private capacity wears down by the upkeep rate.
+- **Essentialness of a Requisition**: the direct Opinion hit weighs the good by its tier: subsistence 1.5, comfort 1, luxury 0.6, others 1.
+- **Flow friction**: the base friction, up to doubled by poor trade infrastructure at the weaker hub. What moved on each zone edge this turn is recorded.
 
 ## Cross-references
 - **Internal Politics** — Estate economic profiles use this file's vocabulary; unmet consumption feeds Grievance; Local Jurisdiction enables estate-tariffs.
@@ -286,11 +314,11 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1
-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 3
+  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4
   - Data Structures > Prices (settled shape 2026-11-02) = 1
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4
   - Data Structures > Trade-Zone Edges = 1
-  - Data Structures > Estate-Tariffs = 1
-  - Data Structures > Warehousing (per province) = 1
+  - Data Structures > Estate-Tariffs = 3
+  - Data Structures > Warehousing (per province) = 3
   - Rules = 3

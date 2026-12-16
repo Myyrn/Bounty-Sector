@@ -32,7 +32,7 @@ test('the table: the editor signs off, an edit clears the other side, only the o
   assert.equal(act(ctx, 'putTerm', 'A', { id: n.id, term: coop }).ok, true); assert.deepEqual(n.accepted, { a: true, b: false })
   assert.equal(act(ctx, 'acceptTerms', 'B', { id: n.id }).ok, true); assert.deepEqual(n.accepted, { a: true, b: true })
   const t = n.terms.a[0]; assert.equal(act(ctx, 'removeTerm', 'B', { id: n.id, termId: t.id }).ok, false, 'not B\'s term')
-  assert.equal(act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'Coalition' } }).ok, true); assert.deepEqual(n.accepted, { a: false, b: true }, 'B edited: B signs, A is cleared')
+  assert.equal(act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'Coalition', against: 'C' } }).ok, true); assert.deepEqual(n.accepted, { a: false, b: true }, 'B edited: B signs, A is cleared')
   assert.equal(act(ctx, 'removeTerm', 'A', { id: n.id, termId: t.id }).ok, true); assert.deepEqual(n.accepted, { a: true, b: false })
   assert.equal(act(ctx, 'putTerm', 'C', { id: n.id, term: coop }).ok, false, 'not a party')
 })
@@ -49,7 +49,7 @@ test('term checks: Sanction, unknown or post-alpha axis, overlord / senior / gua
 
 test('alliance chain on the table: a higher link replaces the lower ones and a lower one is refused; Coalition and Guarantee are outside the chain', () => {
   const ctx = mk(), n = open(ctx), all = () => [...n.terms.a, ...n.terms.b].map(t => t.spec.tier)
-  act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Alliance', tier: 'BenevolentNeutrality' } }); act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'Coalition' } })
+  act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Alliance', tier: 'BenevolentNeutrality' } }); act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'Coalition', against: 'C' } })
   assert.equal(act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Alliance', tier: 'Defensive' } }).ok, true); assert.deepEqual(all().sort(), ['Coalition', 'Defensive'], 'Benevolent Neutrality is covered and gone')
   assert.match(act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'BenevolentNeutrality' } }).reasons[0], /covered by Defensive/)
   assert.match(act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Alliance', tier: 'Defensive' } }).reasons[0], /same Alliance link/)
@@ -72,7 +72,7 @@ test('step 7: an AI side signs off at the approval level; both signed -> the ter
   resolveNegotiations(ctx)
   assert.equal(n.state, 'concluded'); assert.deepEqual(n.result.map(r => r.installed), [true])
   const t = ctx.state.diplomacy.treaties.find(x => x.kind === 'Cooperation'); assert.ok(t && t.status === 'active'); assert.deepEqual([...t.parties].sort(), ['A', 'B'])
-  const m = open(ctx); act(ctx, 'putTerm', 'B', { id: m.id, term: { kind: 'Alliance', tier: 'Coalition' } })      // B (AI) edited: B is signed, A (player) is not
+  const m = open(ctx); act(ctx, 'putTerm', 'B', { id: m.id, term: { kind: 'Alliance', tier: 'Coalition', against: 'C' } })      // B (AI) edited: B is signed, A (player) is not
   resolveNegotiations(ctx); assert.equal(m.state, 'open', 'the player has not signed off'); act(ctx, 'acceptTerms', 'A', { id: m.id }); resolveNegotiations(ctx); assert.equal(m.state, 'concluded')
 })
 

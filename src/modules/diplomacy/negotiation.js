@@ -18,7 +18,8 @@ import { mergerCheck, executeMerger, lesserOf } from './merger.js'
 export const NEG_DEFAULTS = { 'neg.walkoutGap': 2, 'neg.withdrawMark': 1, 'neg.peace.relief': 0.2, 'neg.peace.cede': 0.3 }
 export const negKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NEG_DEFAULTS[k]
 export const CHAIN = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']            // a higher link covers the lower ones; Coalition and Guarantee stand outside the chain
-export const PEACE_KINDS = ['Cede', 'Dependency', 'Alliance', 'Confederation', 'Cooperation']      // no Sanction, no Merger as a peace term (alpha)
+export const PEACE_KINDS = ['Cede', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Demand', 'Sanction']      // no Merger as a peace term (alpha); Demand and Sanction added 2026-12-15, confirmed
+// A Sanction term is imposed by the side that puts it on the other side.
 const CATS = ['economic', 'diplomatic', 'military', 'cultural'], KEEP_CLOSED = 20
 const NEG = ctx => (D(ctx).negotiations ??= {})
 export const isPeace = n => n.kind === 'peace'
@@ -29,10 +30,10 @@ export const chainIndex = s => (s.kind === 'Alliance' ? CHAIN.indexOf(s.tier) : 
 export const classOf = t => t.spec.class ?? 'obligatory'
 /** The Proposal view of a term: what `treatyValue`, `ratify` and `executeMerger` read (a Cede term keeps its own `recipient`). */
 export const asProposal = (n, t) => ({ id: t.id, ...t.spec, axes: t.spec.axes ?? [], from: t.by, to: otherOf(n, t.by), subject: t.spec.overlord ? (t.spec.overlord === t.by ? otherOf(n, t.by) : t.by) : undefined, turn: t.turn })
-const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior']) if (s?.[k] !== undefined) o[k] = s[k]
+const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior', 'against']) if (s?.[k] !== undefined) o[k] = s[k]
   if (o.kind === 'Alliance' && o.tier === 'Guarantee') o.guarantor ??= by
   if (peace) { o.class = s?.class ?? 'obligatory'; if (o.kind === 'Cede') { o.province = s.province; o.recipient = s.recipient } }; return o }
-const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient])   // a missing `axes` is an empty list (the stored spec is normalised)
+const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient, x.against])   // a missing `axes` is an empty list (the stored spec is normalised)
 const sameTerm = (x, y) => termKey(x) === termKey(y)
 const fail = reason => ({ ok: false, reasons: [reason] })
 const warOf = (ctx, n) => ctx.state.war.wars.find(w => w.id === n.war)
@@ -42,9 +43,11 @@ const canSign = n => isPeace(n) || tableOf(n).length > 0                       /
 export function checkTerm(ctx, n, by, spec) {
   const other = otherOf(n, by), s = spec, peace = isPeace(n)
   if (!s) return fail('no term given')
-  if (peace) { if (!PEACE_KINDS.includes(s.kind)) return fail('a peace term is a Cede, Dependency, Alliance, Confederation or Cooperation')
+  if (peace) { if (!PEACE_KINDS.includes(s.kind)) return fail('a peace term is a Cede, Dependency, Alliance, Confederation, Cooperation, Demand or Sanction')
     if (!['obligatory', 'optional'].includes(s.class ?? 'obligatory')) return fail('a term is obligatory or optional') }
   else if (!KINDS.includes(s.kind) || s.kind === 'Sanction') return fail('a term is a Dependency, Alliance, Confederation, Cooperation or Merger (a Sanction is imposed, not negotiated)')
+  if (['Demand', 'Sanction'].includes(s.kind) && !(s.axes ?? []).length) return fail(`a ${s.kind} needs at least one axis`)
+  if (s.kind === 'Alliance' && s.tier === 'Coalition' && !(isCountry(ctx, s.against) && ![by, other].includes(s.against))) return fail('a Coalition needs a goal: a third Country it is against')
   if (s.kind === 'Cede') { const from = s.recipient === by ? other : by
     if (![by, other].includes(s.recipient)) return fail('the recipient of a cession must be a party')
     if (ctx.state.world.provinces[s.province]?.owner !== from) return fail('the province must belong to the other party of the cession') }
@@ -58,7 +61,7 @@ export function checkTerm(ctx, n, by, spec) {
     const m = mergerCheck(ctx, s.senior, s.senior === by ? other : by); if (!m.ok) return { ok: false, reasons: m.reasons } }
   const i = chainIndex(s)
   if (i >= 0) { const hi = tableOf(n).map(t => t.spec).find(x => chainIndex(x) >= i); if (hi) return fail(hi.tier === s.tier ? 'the same Alliance link is already on the table' : `covered by ${hi.tier}, which is already on the table`) }
-  if (tableOf(n).some(t => sameTerm(t.spec, s))) return fail('an identical term is on the table')
+  if (tableOf(n).some(t => sameTerm(t.spec, s) && (t.by === by || !['Demand', 'Sanction'].includes(s.kind)))) return fail('an identical term is on the table')
   return { ok: true } }
 
 /** The peace terms in the shape `peaceEvaluation` and `enactPeace` read: {cede: [{province, from, to}], treaties: [Proposal view]}. */
@@ -97,7 +100,8 @@ export function withdraw(ctx, n, by, reason) {
 
 function enact(ctx, p) {
   if (p.kind === 'Merger') return executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })
-  const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject }
+  const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject, against: p.against }
+  if (p.kind === 'Sanction') Object.assign(spec, { imposers: [p.from], target: p.to })
   if (p.kind === 'Alliance' && p.tier === 'Guarantee') spec.parties = [p.guarantor, p.guarantor === p.from ? p.to : p.from]
   return installTreaty(ctx, spec) }
 function conclude(ctx, n) {

@@ -1,6 +1,11 @@
 // economics/actions.js — the Government's economic Events: governmentSell and governmentGrant (economics__kb Rule 23, 2026-11-09), mint (Money, 2026-11-02), borrow (Credit), defaultDebt (Credit: Default/Repudiate, 2026-12-04).
 // Spec: economics__spec.md (Government as seller / grantor, Money, Credit). WRITTEN, NOT YET RUN. All five are Government-only Events, ungated and public (spec decisions, awaiting OK).
 import { covers } from '../../kernel/scope.js'
+import { registerTradeActions } from './trade.js'
+import { registerPlanningActions } from './planning.js'
+import { registerTreasuryActions } from './treasury.js'
+import { registerRitualActions } from './ritual.js'
+import { registerCellEconomy } from './cellActs.js'
 import { scopeCtx } from '../administration/module.js'
 import { addOpinionMod } from '../polity/cellstate.js'
 import { opinionModDecay } from '../polity/transfer.js'
@@ -55,6 +60,11 @@ export function repudiateGovernmentDebts(ctx, country, creditor) {
   return gone.length }
 
 export function registerEconomicsActions(reg) {
+  registerTradeActions(reg)
+  registerPlanningActions(reg)
+  registerTreasuryActions(reg)
+  registerRitualActions(reg)
+  registerCellEconomy(reg)
   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const p = a.params ?? {}, g = govOf(ctx, a)
       if (!g) return no('a Government act')

@@ -1,7 +1,7 @@
 diff --git a/tests/diplomacy.test.js b/tests/diplomacy.test.js
 index 78ecd71..9cb3d19 100644
 --- a/tests/diplomacy.test.js
-+++ b/tests/diplomacy.test.js
++++ b/tests/diplomacy.test.jsgfg
 @@ -66,6 +66,7 @@ test('CBs: state-based while the fact holds (occupation, no timer); structural d
    assert.ok(!activeCBs(x(), 'vantiria', 'kerinia').some(b => b.reason === 'occupied-territory'))
    const kp = Object.keys(c.state.world.provinces).find(q => c.state.world.provinces[q].owner === 'kerinia'); D(c).claims.push({ holder: 'vantiria', target: 'kerinia', province: kp })

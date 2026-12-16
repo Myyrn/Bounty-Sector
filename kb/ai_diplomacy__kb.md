@@ -60,7 +60,7 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
 9. **Negotiation.** The AI accepts, rejects, or makes one counter-step per round, evaluates terms by its satisfaction readout, and withdraws when satisfaction falls under its walk-out threshold. Withdrawing as the stronger party leaves the decaying mark; the AI prices it like any other cost.
 10. **Internal politics on autopilot.** The AI uses only actions the player also has (Allocation Dial defaults, the standing spending dial with its reserve floor). It has no hidden stability number; neglect has the same consequences as it would for a neglectful player. Internal nuance is deferred.
 11. **Fog.** Alpha reads exact data; once fog-of-war exists the AI reads estimates (post-alpha).
-12. **Treaty talks (proposed 2026-12-15)**: an AI Country opens a Negotiation Session and, a turn later, offers one term: Defensive Pact, Benevolent Neutrality or trade Cooperation, the first it would sign itself (and, between AI Countries, the other would sign). Not with a Country it is at war with or shares a CB with. One talk of its own at a time; 4 turns' rest with a partner after a closed one.
+12. **Treaty talks (confirmed 2026-12-15)**: an AI Country opens a Negotiation Session and, a turn later, offers one term: Defensive Pact, Benevolent Neutrality or trade Cooperation, the first it would sign itself (and, between AI Countries, the other would sign). Not with a Country it is at war with or shares a CB with. One talk of its own at a time; 4 turns' rest with a partner after a closed one.
 
 ## Cross-references
 - **Diplomacy** — Action Catalogue, Leverage readouts, CB tiers and persistence, false flags (a self-targeted false flag is post-alpha), Negotiation Session, `diplomacy__kb.md`.

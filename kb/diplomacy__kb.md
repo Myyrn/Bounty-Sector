@@ -59,6 +59,10 @@ ELSE (no kin/titular link): tier → Rights at most
 for that kin-state (Sovereignty tier for its kin population) plus optional
 support as Facilitation Grants.
 
+**Oppressed Nation (proposed 2026-12-16)**: a Nation is oppressed in a Country while that Country's policy toward it is `suppress` and it has people there. Every other Country then holds the Oppression CB: Sovereignty if the Nation is one of its titular Nations, else Rights. State-based: it ends with the policy. The kin-state appeal is unchanged.
+
+**Militaristic disposition (proposed 2026-12-16)**: needs both a war record (`cb.militaristic.wars` wars started) and a Government Portrait Ruthlessness of at least `cb.militaristic.ruthlessness` (0.3, placeholder).
+
 **Restitution CB (designer 2026-12-07; the default itself is Economics', `economics__kb.md`, Credit)**: when a Government repudiates its obligations (the voluntary `defaultDebt`) or defaults on them after the arrears limit, and a creditor cell belongs to **another Country**, that creditor's Country holds a **Rights-tier CB** against the defaulting Country. A creditor of the Government's own Country opens none. The CB is **event-based** (confirmed 2026-12-07): a decaying modifier whose persistence is that of the Rights tier (the debt record is gone, so no grounding fact remains for a state-based one), and it follows the **automatic default too**. It is a CB like any other (diplomatically resolvable, no war-goal license, Rule 1) and the only consequence the designer attached to a foreign default: no separate Reputational Leverage penalty is defined for it.
 
 **CB overreach**: `overreach_magnitude = f(gap between CB tier and actual war goals claimed)`. The penalty is applied **per observer** (settled 2026-11-02): each Country's Reputational Leverage stack toward the overreacher takes a hit scaled by the magnitude and by that observer's closeness to the victim (alliance tier, kin ties, trade dependence) — never global. Curve shape: numbers pass. Unilateral Annexation of occupied territory is a forced-annexation act: Sovereignty-tier CB for the victim plus the per-observer overreach penalty — no separate penalty stack (settled 2026-11-03).
@@ -371,7 +375,7 @@ deniability cost.
 
 **More alpha forms (2026-12-14, Claude's reading where the kb was silent; placeholders)**
 - **Coalition action** (designer, 2026-12-15): an action by a member of a Coalition treaty that falls under the coalition goal. The goal is the third Country the treaty is `against`; a Coalition cannot be made without one. Claude's reading: joining a member's war on that Country and sanctioning it count. A great-power-backed Sanction on it gives each member imposer an Existential CB.
-- **Peace terms Demand and Sanction** (proposed 2026-12-15): a Peace Conference also takes a Demand (the other side grants axes) and a Sanction (falls on the other side), each needing an axis. A Merger is still not a peace term.
+- **Peace terms Demand and Sanction** (confirmed 2026-12-15): a Peace Conference also takes a Demand (the other side grants axes) and a Sanction (falls on the other side), each needing an axis. A Merger is still not a peace term.
 - **No repeated Alliance**: an Alliance already in force between the pair cannot be proposed again.
 - **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
 - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
@@ -411,7 +415,7 @@ deniability cost.
 - **2026-12-04 — proposed (Negotiation Session rev 6, Rule 31)**: AI Countries open and fill a Peace Conference with the player's own acts (designer's instruction; rules in `ai_war__kb.md`); no rule of this file changed, the pointers were corrected; the cession re-check also guards the one-shot Propose Peace (`war__kb.md`).
 - **2026-12-07 — settled (designer; Casus Belli rev 2, Rule 32)**: a Government default on a foreign creditor's debt gives the creditor's Country a **Rights-tier CB, Restitution**; **all three proposals confirmed the same day**: the CB is event-based (a decaying modifier, Rights-tier persistence), the automatic default creates it too, and "Restitution" names the consequence. No separate Reputational Leverage penalty. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls this file's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); whether a debt a Merger passes to a senior opens a CB for a creditor of the lesser (not designed).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
-  - Data Structures > Casus Belli (CB) = 2
+  - Data Structures > Casus Belli (CB) = 3
   - Data Structures > Reputational Leverage = 1
   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
@@ -424,4 +428,4 @@ deniability cost.
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
   - Data Structures > Action Catalogue (2026-11-10) = 2
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
-  - Rules = 9
+  - Rules = 10

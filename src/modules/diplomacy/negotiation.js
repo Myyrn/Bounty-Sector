@@ -18,7 +18,7 @@ import { mergerCheck, executeMerger, lesserOf } from './merger.js'
 export const NEG_DEFAULTS = { 'neg.walkoutGap': 2, 'neg.withdrawMark': 1, 'neg.peace.relief': 0.2, 'neg.peace.cede': 0.3 }
 export const negKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NEG_DEFAULTS[k]
 export const CHAIN = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']            // a higher link covers the lower ones; Coalition and Guarantee stand outside the chain
-export const PEACE_KINDS = ['Cede', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Demand', 'Sanction']      // no Merger as a peace term (alpha); Demand and Sanction added 2026-12-15, proposed
+export const PEACE_KINDS = ['Cede', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Demand', 'Sanction']      // no Merger as a peace term (alpha); Demand and Sanction added 2026-12-15, confirmed
 // A Sanction term is imposed by the side that puts it on the other side.
 const CATS = ['economic', 'diplomatic', 'military', 'cultural'], KEEP_CLOSED = 20
 const NEG = ctx => (D(ctx).negotiations ??= {})

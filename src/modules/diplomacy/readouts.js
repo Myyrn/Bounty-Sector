@@ -1,6 +1,7 @@
 // diplomacy/readouts.js — derived, never stored: Reputational Leverage, Leverage Categories, power ranking, great-power backing, CBs, closeness.
 import { tick, value as stackValue } from '../../kernel/modifiers.js'
 import { D, TIERS, rank, NON_AGGRESSION, treatiesOf, pairKey, partiesOf, countryIds, sum, clamp01 } from './common.js'
+import { parseCellKey } from '../../kernel/ids.js'
 import { effectivePref } from '../polity/cellstate.js'
 import { zoneEdges, throughputCap } from '../economics/derive.js'
 const W = ctx => ctx.state.war
@@ -59,6 +60,18 @@ export function leverage(ctx, a, bOrBloc) {                                     
     cultural: sum(keys.map(k => ctx.derive.polity.weight(k) * (1 - sum(Object.entries(ideal).map(([ax, v]) => Math.abs(effectivePref(ctx.state.polity.cells[k], ax) - v) / 2)) / (Object.keys(ideal).length || 1)))) / tw } }
 
 // ---- Casus Belli: state-based + structural are DERIVED on read; only event-based are stored
+/** Militaristic disposition needs both the war record and a Ruthless Government Portrait; never stored. Without the Portrait service only the record counts. */
+export function militaristic(ctx, country) {
+  if (W(ctx).wars.filter(w => w.a === country && !w.internal && !w.chained).length < ctx.T('cb.militaristic.wars')) return false
+  const p = ctx.derive.polity?.portrait?.(country)
+  return !p || (p.ruthlessness_restraint ?? 0) >= (ctx.ruleset?.tuning?.['cb.militaristic.ruthlessness']?.value ?? CB_DEFAULTS['cb.militaristic.ruthlessness']) }
+/** Nations under a `suppress` policy in `country` that still have people there. */
+export function oppressedNations(ctx, country) {
+  const suppressed = Object.entries(ctx.state.countries[country]?.assimilationPolicy ?? {}).filter(([, p]) => p === 'suppress').map(([n]) => n)
+  if (!suppressed.length) return []
+  const there = Object.entries(ctx.state.polity.cells).filter(([, c]) => c.population > 0 && ctx.derive.worldmap.regionOwner(c.region) === country).map(([k]) => parseCellKey(k).nation)
+  return suppressed.filter(n => there.includes(n)) }
+export const CB_DEFAULTS = { 'cb.militaristic.ruthlessness': 0.3 }
 // Existential CBs are event-based (Great-War-chain trigger, coalition action backed by the great powers): granted through grantCB.
 export function activeCBs(ctx, holder, target) {
   const out = [], P = ctx.state.world.provinces
@@ -68,7 +81,9 @@ export function activeCBs(ctx, holder, target) {
   if (D(ctx).claims.some(c => c.holder === holder && c.target === target && P[c.province]?.owner === target)) out.push({ tier: 'Rights', reason: 'claim', class: 'structural' })                    // long-lasting claims (RelationState.claims)
   const nations = ctx.state.countries[holder]?.titularNations ?? []
   if (nations.length && Object.entries(P).some(([p, pr]) => pr.owner === target && pr.population > 0 && sum(nations.map(n => ctx.derive.worldmap.presence(p, n))) / pr.population >= ctx.T('cb.nationalism.share'))) out.push({ tier: 'Rights', reason: 'nationalism', class: 'structural' })   // titular/kin Nation presence in foreign provinces
-  if (W(ctx).wars.filter(w => w.a === holder && !w.internal && !w.chained).length >= ctx.T('cb.militaristic.wars')) out.push({ tier: 'Rights', reason: 'militaristic-disposition', class: 'structural' })    // war record in the decision history; the Portrait's Ruthlessness is not modelled yet
+  if (militaristic(ctx, holder)) out.push({ tier: 'Rights', reason: 'militaristic-disposition', class: 'structural' })
+  const oppressed = oppressedNations(ctx, target)          // Oppression-of-a-Nation: state-based, while the suppression lasts
+  if (holder !== target && oppressed.length) out.push({ tier: oppressed.some(n => nations.includes(n)) ? 'Sovereignty' : 'Rights', reason: 'oppression', class: 'state' })
   return out }
 export const bestCBRank = (ctx, holder, target) => Math.max(0, ...activeCBs(ctx, holder, target).map(c => rank(c.tier)))
 /** CB external recognition (independent of tier): an active Sanction with `stripsCB` against the holder removes it. */

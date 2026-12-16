@@ -1,4 +1,4 @@
-// ai/aiTalks.js — AI Countries open treaty talks (ai_diplomacy__kb, Treaty talks, PROPOSED 2026-12-15; spec: ai_diplomacy__spec.md). Opt-in with AI-Diplomacy.
+// ai/aiTalks.js — AI Countries open treaty talks (ai_diplomacy__kb, Treaty talks, confirmed 2026-12-15; spec: ai_diplomacy__spec.md). Opt-in with AI-Diplomacy.
 // Same orders as a player: `openNegotiation`, then on a later turn `putTerm` (the session id exists only once opened). Sign-off and walk-out are Diplomacy's step 7.
 // An AI Country keeps at most one talk of its own open. It offers only what it would sign itself and, to another AI, what the other would sign too.
 import { approves } from '../../kernel/stance.js'
